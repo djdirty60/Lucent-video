@@ -278,7 +278,7 @@ def build(meta, source, resume=0):
 
 
 def _trailer_playing():
-    if util.HOME.getProperty("nuvio.trailer.active"):
+    if util.HOME.getProperty("nuvio.trailer.active") or util.HOME.getProperty("lucent.trailers.playing"):
         return True
     if not xbmc.getCondVisibility("Player.HasMedia"):
         return False

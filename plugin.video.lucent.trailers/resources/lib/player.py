@@ -26,6 +26,8 @@ LANGS = ["en", "", "nl", "de", "fr", "es", "it", "pt", "pl", "tr", "sv", "da", "
 BLOCK_MINUTES = 60
 MAX_YOUTUBE = 5
 STATE = "state.json"
+STARTING = "lucent.trailers.starting"   # set when a trailer is handed to Kodi; the service turns it into PLAYING
+PLAYING = "lucent.trailers.playing"     # "1" while a Lucent Trailers trailer plays (no subtitle search, see service.py)
 KODI = int((xbmc.getInfoLabel("System.BuildVersion") or "21").split(".")[0] or 21)
 
 
@@ -203,6 +205,7 @@ def play(handle, params):
         item = None
     if item:
         common.log("trailer found in %.1fs" % (time.time() - started))
+        xbmcgui.Window(10000).setProperty(STARTING, str(int(time.time())))
         xbmcplugin.setResolvedUrl(handle, True, item)
         return
     common.log("no trailer found (%.1fs)" % (time.time() - started))

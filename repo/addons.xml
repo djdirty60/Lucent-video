@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <addons>
-<addon id="plugin.video.lucent" version="1.0.4" name="Lucent Video" provider-name="Wilfried van der Voort">
+<addon id="plugin.video.lucent" version="1.0.5" name="Lucent Video" provider-name="Wilfried van der Voort">
     <requires>
         <import addon="xbmc.python" version="3.0.1"/>
     </requires>
@@ -101,7 +101,8 @@
         <disclaimer lang="nl_NL">Dit product gebruikt de TMDB API, maar is niet goedgekeurd of gecertificeerd door TMDB. Lucent gebruikt Trakt, maar is niet goedgekeurd of gecertificeerd door Trakt.</disclaimer>
         <platform>all</platform>
         <license>MIT</license>
-        <news>1.0.4: the context menu of a film or series has 'Library and lists': one window with ticks to put it on your watchlist, Trakt collection, your own Trakt lists or the Kodi library, or take it off (issue #10).
+        <news>1.0.5: no subtitle search during a trailer of Lucent Trailers (same as for YouTube trailers).
+1.0.4: the context menu of a film or series has 'Library and lists': one window with ticks to put it on your watchlist, Trakt collection, your own Trakt lists or the Kodi library, or take it off (issue #10).
 1.0.3: screensaver clips (such as the Apple TV aerial screensaver) no longer start a subtitle search, so no more searches and downloads on your OpenSubtitles account at night (issue #9).
 1.0.2: Films and Series have 'Recently watched' near the top, and Series also 'In progress': series you started but did not finish (issue #8).
 1.0.1: series get their own choice of what happens when you press play (issue #7); titles per page for lists, watchlists, collections and Trakt lists (20 to 500), and a Home row opened in full shows the whole list (issue #6).
@@ -179,7 +180,8 @@
 1.0.0~rc1: release candidate 1. Background search skips titles that found nothing for 3 hours; the NZB of the two best Usenet releases is fetched while the source list is open; audio languages show per release right away; fast reader 0.1.4 (precise skips from the MKV index, chapter pictures wait for the film).
 1.0.0 beta 1, update 91: searching no longer waits for a slow subtitle source (at most 2 s); Podnapisi removed.
 1.0.0 beta 1, update 90: the skin's own menu on an episode in the series page gets the Lucent options of that episode.</news>
-        <news lang="nl_NL">1.0.4: het contextmenu van een film of serie heeft 'Bibliotheek en lijsten': één venster met vinkjes om hem op je kijklijst, Trakt-collectie, je eigen Trakt-lijsten of de Kodi-bibliotheek te zetten, of eraf te halen (issue #10).
+        <news lang="nl_NL">1.0.5: geen ondertitels zoeken tijdens een trailer van Lucent Trailers (net als bij YouTube-trailers).
+1.0.4: het contextmenu van een film of serie heeft 'Bibliotheek en lijsten': één venster met vinkjes om hem op je kijklijst, Trakt-collectie, je eigen Trakt-lijsten of de Kodi-bibliotheek te zetten, of eraf te halen (issue #10).
 1.0.3: filmpjes van een screensaver (zoals de Apple TV-aerial-screensaver) starten geen ondertitelzoektocht meer, dus 's nachts geen zoekopdrachten en downloads meer op je OpenSubtitles-account (issue #9).
 1.0.2: Films en Series hebben bovenaan 'Laatst bekeken', en Series ook 'Bezig met kijken': series die je begonnen bent maar nog niet uit hebt (issue #8).
 1.0.1: series hebben hun eigen keuze voor wat er gebeurt als je op afspelen drukt (issue #7); titels per pagina voor lijsten, kijklijsten, collecties en Trakt-lijsten (20 tot 500), en een rij van het hoofdscherm die je helemaal opent toont de hele lijst (issue #6).
@@ -257,7 +259,7 @@
         </assets>
     </extension>
 </addon>
-<addon id="plugin.video.lucent.trailers" version="0.1.0" name="Lucent Trailers" provider-name="Wilfried van der Voort">
+<addon id="plugin.video.lucent.trailers" version="0.1.1" name="Lucent Trailers" provider-name="Wilfried van der Voort">
     <requires>
         <import addon="xbmc.python" version="3.0.1"/>
         <import addon="inputstream.adaptive" version="20.0.0"/>
@@ -271,8 +273,10 @@
         <summary lang="nl_NL">Trailers van films en series, zonder de YouTube-add-on</summary>
         <description lang="en_GB">Plays the trailer of a film, series or season without the YouTube add-on and without a key: first the YouTube trailer TMDb names (in your language if there is one, else English; the next one when a trailer does not play), then IMDb's own trailer, and as the last step a YouTube search. Used by Lucent Video and the Lucent skin; other add-ons and skins can use it too. YouTube playback is based on TMDbM Trailers by Angelitto (MIT).</description>
         <description lang="nl_NL">Speelt de trailer van een film, serie of seizoen zonder de YouTube-add-on en zonder sleutel: eerst de YouTube-trailer die TMDb noemt (in jouw taal als die er is, anders Engels; de volgende als een trailer niet speelt), dan de eigen trailer van IMDb, en als laatste een zoekopdracht op YouTube. Gebruikt door Lucent Video en de Lucent-skin; andere add-ons en skins kunnen hem ook gebruiken. Het afspelen via YouTube is gebaseerd op TMDbM Trailers van Angelitto (MIT).</description>
-        <news>0.1.0: first test version.</news>
-        <news lang="nl_NL">0.1.0: eerste testversie.</news>
+        <news>0.1.1: no subtitles during a trailer; Lucent Video and skins can see a trailer is playing (Home property lucent.trailers.playing).
+0.1.0: first test version.</news>
+        <news lang="nl_NL">0.1.1: geen ondertitels tijdens een trailer; Lucent Video en skins zien dat er een trailer speelt (Home-eigenschap lucent.trailers.playing).
+0.1.0: eerste testversie.</news>
         <platform>all</platform>
         <license>MIT</license>
         <source>https://github.com/djdirty60/Lucent-video</source>

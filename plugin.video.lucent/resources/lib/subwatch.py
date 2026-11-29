@@ -336,8 +336,8 @@ class Watcher(xbmc.Player):
         threading.Thread(target=later, daemon=True).start()
 
     def is_youtube(self):
-        """A YouTube video (a trailer, or something started from the YouTube add-on)."""
-        if HOME.getProperty("nuvio.trailer.playing"):
+        """A YouTube video (a trailer, or something started from the YouTube add-on) or a Lucent Trailers trailer."""
+        if HOME.getProperty("nuvio.trailer.playing") or HOME.getProperty("lucent.trailers.playing"):
             return True
         names = [xbmc.getInfoLabel("Player.Filenameandpath"), xbmc.getInfoLabel("Player.Folderpath")]
         try:
@@ -345,7 +345,8 @@ class Watcher(xbmc.Player):
         except RuntimeError:
             pass
         text = " ".join(n for n in names if n).lower()
-        return any(word in text for word in ("plugin.video.youtube", "youtube.com", "googlevideo.com", "youtu.be"))
+        return any(word in text for word in ("plugin.video.youtube", "youtube.com", "googlevideo.com", "youtu.be",
+                                               "plugin.video.lucent.trailers", "media-imdb.com", "imdb-video"))
 
     def is_screensaver(self):
         return screensaver_playing(self)
