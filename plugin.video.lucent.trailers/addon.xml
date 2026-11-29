@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="plugin.video.lucent.trailers" version="0.1.3" name="Lucent Trailers" provider-name="Wilfried van der Voort">
+<addon id="plugin.video.lucent.trailers" version="0.1.4" name="Lucent Trailers" provider-name="Wilfried van der Voort">
     <requires>
         <import addon="xbmc.python" version="3.0.1"/>
         <import addon="inputstream.adaptive" version="20.0.0"/>
@@ -13,11 +13,13 @@
         <summary lang="nl_NL">Trailers van films en series, zonder de YouTube-add-on</summary>
         <description lang="en_GB">Plays the trailer of a film, series or season without the YouTube add-on and without a key: first the YouTube trailer TMDb names (in your language if there is one, else English; the next one when a trailer does not play), then IMDb's own trailer, and as the last step a YouTube search. Used by Lucent Video and the Lucent skin; other add-ons and skins can use it too. YouTube playback is based on TMDbM Trailers by Angelitto (MIT).</description>
         <description lang="nl_NL">Speelt de trailer van een film, serie of seizoen zonder de YouTube-add-on en zonder sleutel: eerst de YouTube-trailer die TMDb noemt (in jouw taal als die er is, anders Engels; de volgende als een trailer niet speelt), dan de eigen trailer van IMDb, en als laatste een zoekopdracht op YouTube. Gebruikt door Lucent Video en de Lucent-skin; andere add-ons en skins kunnen hem ook gebruiken. Het afspelen via YouTube is gebaseerd op TMDbM Trailers van Angelitto (MIT).</description>
-        <news>0.1.3: IMDb: first through IMDb's data service (GraphQL), then the web page; the log says what IMDb sent back when it fails.
+        <news>0.1.4: Home property lucent.trailers.zoom tells a skin how much the trailer is zoomed in (Kodi's zoom does not reach a skin's video window).
+0.1.3: IMDb: first through IMDb's data service (GraphQL), then the web page; the log says what IMDb sent back when it fails.
 0.1.2: no black bars: a trailer wider than the screen fills it (zoom); new setting 'Always zoom in' for bars inside the picture.
 0.1.1: no subtitles during a trailer; Lucent Video and skins can see a trailer is playing (Home property lucent.trailers.playing).
 0.1.0: first test version.</news>
-        <news lang="nl_NL">0.1.3: IMDb: eerst via de gegevensdienst van IMDb (GraphQL), dan de webpagina; het logbestand zegt wat IMDb terugstuurde als het misgaat.
+        <news lang="nl_NL">0.1.4: Home-eigenschap lucent.trailers.zoom vertelt een skin hoeveel de trailer is ingezoomd (Kodi's inzoomen werkt niet in het videovenster van een skin).
+0.1.3: IMDb: eerst via de gegevensdienst van IMDb (GraphQL), dan de webpagina; het logbestand zegt wat IMDb terugstuurde als het misgaat.
 0.1.2: geen zwarte balken: een trailer die breder is dan het scherm vult het scherm (inzoomen); nieuwe instelling 'Altijd inzoomen' voor balken in het beeld zelf.
 0.1.1: geen ondertitels tijdens een trailer; Lucent Video en skins zien dat er een trailer speelt (Home-eigenschap lucent.trailers.playing).
 0.1.0: eerste testversie.</news>

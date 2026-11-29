@@ -17,6 +17,8 @@ import proxy  # noqa: E402
 
 STARTING = "lucent.trailers.starting"
 PLAYING = "lucent.trailers.playing"
+ZOOM = "lucent.trailers.zoom"     # how much a trailer is zoomed in ("1.33"), for skins: Kodi's zoom does not reach a
+                                  # skin's video window, so a skin can make that window this much bigger itself
 
 
 ALWAYS_ZOOM = 1.33        # 'always zoom in': takes away bars burnt into a 16:9 picture of a 2.39:1 film
@@ -58,9 +60,11 @@ def fill_screen():
     screen = _screen_ratio()
     if ratio and ratio > screen * 1.04:
         _view_mode("zoom")
+        home.setProperty(ZOOM, "%.2f" % (ratio / screen))
         common.log("picture %.2f wider than the screen %.2f: zoom" % (ratio, screen))
     elif always:
         _view_mode({"zoom": ALWAYS_ZOOM})
+        home.setProperty(ZOOM, "%.2f" % ALWAYS_ZOOM)
         common.log("always zoom in: %.2fx (picture %.2f)" % (ALWAYS_ZOOM, ratio))
 
 
@@ -69,6 +73,7 @@ class Watcher(xbmc.Player):
     trailer: no subtitle search, no subtitle shown."""
 
     def onAVStarted(self):
+        home.clearProperty(ZOOM)
         started = home.getProperty(STARTING)
         home.clearProperty(STARTING)
         try:
@@ -88,12 +93,15 @@ class Watcher(xbmc.Player):
 
     def onPlayBackStopped(self):
         home.clearProperty(PLAYING)
+        home.clearProperty(ZOOM)
 
     def onPlayBackEnded(self):
         home.clearProperty(PLAYING)
+        home.clearProperty(ZOOM)
 
     def onPlayBackError(self):
         home.clearProperty(PLAYING)
+        home.clearProperty(ZOOM)
 
 home = xbmcgui.Window(10000)
 try:
