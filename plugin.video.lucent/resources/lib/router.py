@@ -1467,8 +1467,9 @@ def _run(argv):
             return xbmc.executebuiltin("Container.Refresh")
         if action == "trailer":
             meta = tmdb.details(params.get("type", "movie"), params["tmdb"])
-            if meta and meta.get("trailer"):
-                return xbmc.executebuiltin("PlayMedia(%s)" % meta["trailer"])
+            path = items.trailer_path(meta) if meta else ""
+            if path:
+                return xbmc.executebuiltin("PlayMedia(%s)" % path)
             return util.notify(T("Geen trailer gevonden", "No trailer found"))
         if action == "remote":
             import remote

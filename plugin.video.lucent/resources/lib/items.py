@@ -13,6 +13,36 @@ def _plain(text):
     return str(text or "")
 
 
+TRAILERS = "plugin.video.lucent.trailers"
+_HAS_TRAILERS = []
+
+
+def has_trailers():
+    """Lucent Trailers is installed (asked once per run: this is called for every list item)."""
+    if not _HAS_TRAILERS:
+        _HAS_TRAILERS.append(xbmc.getCondVisibility("System.HasAddon(%s)" % TRAILERS))
+    return _HAS_TRAILERS[0]
+
+
+def trailer_path(meta):
+    """The trailer to play. With Lucent Trailers installed: its address (the YouTube trailer TMDb names first, then the
+    next one, IMDb or a search when that one does not play); without it: the YouTube add-on, as before."""
+    youtube = meta.get("trailer") or ""
+    if not has_trailers() or not meta.get("tmdb") or meta.get("kind") not in ("movie", "tvshow", "season", "episode"):
+        return youtube
+    if not youtube and not meta.get("imdb"):
+        return ""                                       # nothing on TMDb and no IMDb number: no trailer button
+    params = {"tmdb": meta["tmdb"], "type": "movie" if meta["kind"] == "movie" else "tv"}
+    if meta["kind"] in ("season", "episode") and meta.get("season"):
+        params["season"] = meta["season"]
+    video = urllib.parse.parse_qs(urllib.parse.urlparse(youtube).query).get("video_id")
+    if video:
+        params["video_id"] = video[0]
+    if meta["kind"] == "movie" and meta.get("imdb"):
+        params["imdb"] = meta["imdb"]
+    return "plugin://%s/play/?%s" % (TRAILERS, urllib.parse.urlencode(params))
+
+
 def art_of(meta):
     import posters
     poster = posters.poster(meta, meta.get("poster", ""))       # a poster maker's picture, when one is set up
@@ -35,7 +65,7 @@ def fill_tag(item, meta, playcount=None, resume=None, last_played="", default_id
     tag.setPlot(_plain(meta.get("plot")))
     tag.setTagLine(_plain(meta.get("reason") or meta.get("tagline")))
     tag.setMpaa(_plain(meta.get("mpaa")))
-    tag.setTrailer(_plain(meta.get("trailer")))
+    tag.setTrailer(_plain(trailer_path(meta)))
     if meta.get("year"):
         tag.setYear(int(meta["year"]))
     if meta.get("premiered"):
@@ -122,8 +152,8 @@ def context(meta, watched, resumable=False):
         run(util.T("Bibliotheek en lijsten", "Library and lists"), action="lists", type=meta["kind"], tmdb=meta["tmdb"])
         run(util.T("Op kijklijst", "Add to watchlist"), action="watchlist", value=1, **target)
         run(util.T("Van kijklijst af", "Remove from watchlist"), action="watchlist", value=0, **target)
-        if meta.get("trailer"):
-            entries.append((util.T("Trailer bekijken", "Watch trailer"), "PlayMedia(%s)" % meta["trailer"]))
+        if trailer_path(meta):
+            entries.append((util.T("Trailer bekijken", "Watch trailer"), "PlayMedia(%s)" % trailer_path(meta)))
         entries.append((util.T("Acteurs", "Cast"), "RunPlugin(%s)" % util.url_for(action="cast_popup", type=meta["kind"], tmdb=meta["tmdb"])))
         entries.append((util.T("Vergelijkbare titels", "Similar titles"), "Container.Update(%s)" % util.url_for(
             action="list", name="similar", type=meta["kind"], tmdb=meta["tmdb"])))

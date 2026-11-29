@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <addons>
-<addon id="plugin.video.lucent" version="1.0.5" name="Lucent Video" provider-name="Wilfried van der Voort">
+<addon id="plugin.video.lucent" version="1.0.6" name="Lucent Video" provider-name="Wilfried van der Voort">
     <requires>
         <import addon="xbmc.python" version="3.0.1"/>
     </requires>
@@ -101,7 +101,8 @@
         <disclaimer lang="nl_NL">Dit product gebruikt de TMDB API, maar is niet goedgekeurd of gecertificeerd door TMDB. Lucent gebruikt Trakt, maar is niet goedgekeurd of gecertificeerd door Trakt.</disclaimer>
         <platform>all</platform>
         <license>MIT</license>
-        <news>1.0.5: no subtitle search during a trailer of Lucent Trailers (same as for YouTube trailers).
+        <news>1.0.6: with Lucent Trailers installed, trailers (Trailer button, context menu, library) play through it instead of the YouTube add-on; titles without a YouTube trailer can still get IMDb's.
+1.0.5: no subtitle search during a trailer of Lucent Trailers (same as for YouTube trailers).
 1.0.4: the context menu of a film or series has 'Library and lists': one window with ticks to put it on your watchlist, Trakt collection, your own Trakt lists or the Kodi library, or take it off (issue #10).
 1.0.3: screensaver clips (such as the Apple TV aerial screensaver) no longer start a subtitle search, so no more searches and downloads on your OpenSubtitles account at night (issue #9).
 1.0.2: Films and Series have 'Recently watched' near the top, and Series also 'In progress': series you started but did not finish (issue #8).
@@ -180,7 +181,8 @@
 1.0.0~rc1: release candidate 1. Background search skips titles that found nothing for 3 hours; the NZB of the two best Usenet releases is fetched while the source list is open; audio languages show per release right away; fast reader 0.1.4 (precise skips from the MKV index, chapter pictures wait for the film).
 1.0.0 beta 1, update 91: searching no longer waits for a slow subtitle source (at most 2 s); Podnapisi removed.
 1.0.0 beta 1, update 90: the skin's own menu on an episode in the series page gets the Lucent options of that episode.</news>
-        <news lang="nl_NL">1.0.5: geen ondertitels zoeken tijdens een trailer van Lucent Trailers (net als bij YouTube-trailers).
+        <news lang="nl_NL">1.0.6: staat Lucent Trailers erop, dan spelen trailers (knop Trailer, contextmenu, bibliotheek) daarmee in plaats van met de YouTube-add-on; titels zonder YouTube-trailer kunnen nog die van IMDb krijgen.
+1.0.5: geen ondertitels zoeken tijdens een trailer van Lucent Trailers (net als bij YouTube-trailers).
 1.0.4: het contextmenu van een film of serie heeft 'Bibliotheek en lijsten': één venster met vinkjes om hem op je kijklijst, Trakt-collectie, je eigen Trakt-lijsten of de Kodi-bibliotheek te zetten, of eraf te halen (issue #10).
 1.0.3: filmpjes van een screensaver (zoals de Apple TV-aerial-screensaver) starten geen ondertitelzoektocht meer, dus 's nachts geen zoekopdrachten en downloads meer op je OpenSubtitles-account (issue #9).
 1.0.2: Films en Series hebben bovenaan 'Laatst bekeken', en Series ook 'Bezig met kijken': series die je begonnen bent maar nog niet uit hebt (issue #8).

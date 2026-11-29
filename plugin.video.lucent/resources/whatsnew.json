@@ -2,6 +2,22 @@
  "_comment": "Lucent Video: what's new per update, same item format as the skin's resources/whatsnew.json ([icon, heading nl, text nl, heading en, text en]). 'v' is the add-on version, 'label' what to show.",
  "versions": [
   {
+   "v": "1.0.6",
+   "label": "1.0.6",
+   "label_en": "1.0.6",
+   "date": "2026-11-29",
+   "at": "2026-11-29T20:00Z",
+   "items": [
+    [
+     "play",
+     "Trailers via Lucent Trailers",
+     "Staat de nieuwe add-on Lucent Trailers erop, dan spelen trailers daarmee: zonder de YouTube-add-on, met de volgende trailer of die van IMDb als er een niet speelt. Zonder Lucent Trailers blijft het zoals het was.",
+     "Trailers through Lucent Trailers",
+     "With the new add-on Lucent Trailers installed, trailers play through it: without the YouTube add-on, with the next trailer or IMDb's when one does not play. Without Lucent Trailers nothing changes."
+    ]
+   ]
+  },
+  {
    "v": "1.0.5",
    "label": "1.0.5",
    "label_en": "1.0.5",

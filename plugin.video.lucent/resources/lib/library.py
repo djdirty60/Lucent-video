@@ -23,6 +23,7 @@ import xbmcvfs
 import tmdb
 import tracker
 import users
+import items
 import util
 
 T = util.T
@@ -137,7 +138,7 @@ def ids_block(meta):
 def base_block(meta):
     return (tag("title", meta["title"]) + tag("originaltitle", meta.get("original_title")) + tag("year", meta.get("year"))
             + tag("plot", meta.get("plot")) + tag("tagline", meta.get("tagline")) + tag("runtime", meta.get("runtime"))
-            + tag("premiered", meta.get("premiered")) + tag("trailer", meta.get("trailer")) + tag("mpaa", meta.get("mpaa")) + rating_block(meta) + ids_block(meta) + people_block(meta) + art_block(meta))
+            + tag("premiered", meta.get("premiered")) + tag("trailer", items.trailer_path(meta)) + tag("mpaa", meta.get("mpaa")) + rating_block(meta) + ids_block(meta) + people_block(meta) + art_block(meta))
 
 
 HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
