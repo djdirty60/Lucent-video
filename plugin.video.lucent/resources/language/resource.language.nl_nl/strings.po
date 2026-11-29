@@ -2140,3 +2140,8 @@ msgstr "Hoeveel titels een lijst toont voor 'Volgende pagina': lijsten, kijklijs
 msgctxt "#32612"
 msgid "Films: when you press play"
 msgstr "Films: als je op afspelen drukt"
+
+
+msgctxt "#32613"
+msgid "Library and lists"
+msgstr "Bibliotheek en lijsten"

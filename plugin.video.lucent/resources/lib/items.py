@@ -118,6 +118,8 @@ def context(meta, watched, resumable=False):
         run(util.T("Intro vanzelf overslaan: aan/uit", "Skip intro by itself: on/off"), action="introskip", tmdb=meta["tmdb"])
         run(util.T("Afleveringsvolgorde voor zoeken", "Order of episodes for searching"), action="episode_order", tmdb=meta["tmdb"])
     if meta["kind"] in ("movie", "tvshow"):
+        # one window with ticks for the watchlist, the collection, your own Trakt lists and the library (issue #10)
+        run(util.T("Bibliotheek en lijsten", "Library and lists"), action="lists", type=meta["kind"], tmdb=meta["tmdb"])
         run(util.T("Op kijklijst", "Add to watchlist"), action="watchlist", value=1, **target)
         run(util.T("Van kijklijst af", "Remove from watchlist"), action="watchlist", value=0, **target)
         if meta.get("trailer"):

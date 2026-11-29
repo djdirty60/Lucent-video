@@ -1198,7 +1198,8 @@ def title_menu(params):
             resumable = False
     entries = items.context(meta, seen, resumable)
     if meta["kind"] in ("movie", "tvshow"):
-        entries.insert(0, (T("Bibliotheek en lijsten", "Library and lists"), "RunPlugin(%s)" % util.url_for(action="lists", type=meta["kind"], tmdb=meta["tmdb"])))
+        on_top = [entry for entry in entries if _action_of(entry[1]) == "lists"]       # items.context has it (#10)
+        entries = on_top + [entry for entry in entries if entry not in on_top]
         if params.get("all") != "1":
             # the info page already has buttons for these (Library and lists covers watchlist and library):
             # 'More' only shows what is not on the page yet

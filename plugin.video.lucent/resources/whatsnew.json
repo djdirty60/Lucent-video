@@ -2,6 +2,22 @@
  "_comment": "Lucent Video: what's new per update, same item format as the skin's resources/whatsnew.json ([icon, heading nl, text nl, heading en, text en]). 'v' is the add-on version, 'label' what to show.",
  "versions": [
   {
+   "v": "1.0.4",
+   "label": "1.0.4",
+   "label_en": "1.0.4",
+   "date": "2026-11-29",
+   "at": "2026-11-29T13:30Z",
+   "items": [
+    [
+     "list",
+     "Bibliotheek en lijsten in het contextmenu",
+     "In het contextmenu van een film of serie staat nu 'Bibliotheek en lijsten'. Daar zet je de titel met vinkjes op je kijklijst, je Trakt-collectie, je eigen Trakt-lijsten of in de Kodi-bibliotheek, of haal je hem eraf.",
+     "Library and lists in the context menu",
+     "The context menu of a film or series now has 'Library and lists'. Tick to put the title on your watchlist, your Trakt collection, your own Trakt lists or the Kodi library, or untick to take it off."
+    ]
+   ]
+  },
+  {
    "v": "1.0.3",
    "label": "1.0.3",
    "label_en": "1.0.3",
