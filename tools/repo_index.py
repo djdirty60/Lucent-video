@@ -1,5 +1,5 @@
 """Writes repo/addons.xml and repo/addons.xml.md5 from what is in the repository folder:
-Lucent Video (plugin.video.lucent/addon.xml) and every vfs.lucent and vfs.lucentcheck build in repo/zips/.
+Lucent Video (plugin.video.lucent/addon.xml), Lucent Trailers (plugin.video.lucent.trailers/addon.xml) and every vfs.lucent and vfs.lucentcheck build in repo/zips/.
 
 vfs.lucent comes as one zip per platform and Kodi version (0.1.0+android.armv7.k21 ...). They all stand in
 addons.xml; Kodi only looks at the ones with its own <platform> whose Kodi interfaces it has, and takes the newest."""
@@ -17,6 +17,9 @@ def _body(xml):
 def write(dst):
     out = os.path.join(dst, 'repo')
     parts = [_body(open(os.path.join(dst, 'plugin.video.lucent', 'addon.xml'), encoding='utf-8').read())]
+    trailers = os.path.join(dst, 'plugin.video.lucent.trailers', 'addon.xml')
+    if os.path.exists(trailers):                     # Lucent Trailers (tools/build_trailers.py)
+        parts.append(_body(open(trailers, encoding='utf-8').read()))
     for addon in ('vfs.lucent', 'vfs.lucentcheck'):
         for path in sorted(glob.glob(os.path.join(out, 'zips', addon, '%s-*.zip' % addon))):
             with zipfile.ZipFile(path) as archive:

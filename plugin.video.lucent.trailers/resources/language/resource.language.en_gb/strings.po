@@ -1,0 +1,141 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: en_GB\n"
+
+msgctxt "#30000"
+msgid "General"
+msgstr ""
+
+msgctxt "#30001"
+msgid "Trailer language"
+msgstr ""
+
+msgctxt "#30002"
+msgid "Which language you want first. When there is no trailer in it, the English one is used."
+msgstr ""
+
+msgctxt "#30003"
+msgid "English"
+msgstr ""
+
+msgctxt "#30004"
+msgid "The language of Kodi"
+msgstr ""
+
+msgctxt "#30005"
+msgid "Dutch"
+msgstr ""
+
+msgctxt "#30006"
+msgid "German"
+msgstr ""
+
+msgctxt "#30007"
+msgid "French"
+msgstr ""
+
+msgctxt "#30008"
+msgid "Spanish"
+msgstr ""
+
+msgctxt "#30009"
+msgid "Italian"
+msgstr ""
+
+msgctxt "#30010"
+msgid "Portuguese"
+msgstr ""
+
+msgctxt "#30011"
+msgid "Polish"
+msgstr ""
+
+msgctxt "#30012"
+msgid "Turkish"
+msgstr ""
+
+msgctxt "#30013"
+msgid "Swedish"
+msgstr ""
+
+msgctxt "#30014"
+msgid "Danish"
+msgstr ""
+
+msgctxt "#30015"
+msgid "Norwegian"
+msgstr ""
+
+msgctxt "#30016"
+msgid "Finnish"
+msgstr ""
+
+msgctxt "#30020"
+msgid "Best quality"
+msgstr ""
+
+msgctxt "#30021"
+msgid "The highest quality the trailer is played in. Automatic follows your screen."
+msgstr ""
+
+msgctxt "#30022"
+msgid "Automatic"
+msgstr ""
+
+msgctxt "#30023"
+msgid "720p"
+msgstr ""
+
+msgctxt "#30024"
+msgid "1080p"
+msgstr ""
+
+msgctxt "#30025"
+msgid "4K"
+msgstr ""
+
+msgctxt "#30030"
+msgid "Look first at"
+msgstr ""
+
+msgctxt "#30031"
+msgid "Where the trailer is looked for first. The other one is the reserve."
+msgstr ""
+
+msgctxt "#30032"
+msgid "YouTube (via TMDb)"
+msgstr ""
+
+msgctxt "#30033"
+msgid "IMDb"
+msgstr ""
+
+msgctxt "#30034"
+msgid "Search YouTube as the last step"
+msgstr ""
+
+msgctxt "#30035"
+msgid "When TMDb and IMDb have no trailer that plays, search YouTube for 'title year official trailer' (only when the title matches)."
+msgstr ""
+
+msgctxt "#30040"
+msgid "Own TMDb key (optional)"
+msgstr ""
+
+msgctxt "#30041"
+msgid "Lucent Trailers has its own key. Fill in yours only if you want to."
+msgstr ""
+
+msgctxt "#30050"
+msgid "Test"
+msgstr ""
+
+msgctxt "#30051"
+msgid "Play a test trailer (Inception)"
+msgstr ""
+
+msgctxt "#30052"
+msgid "Plays the trailer of Inception, to see that everything works."
+msgstr ""
+

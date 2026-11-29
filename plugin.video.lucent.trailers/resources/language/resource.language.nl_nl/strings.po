@@ -1,0 +1,141 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: nl_NL\n"
+
+msgctxt "#30000"
+msgid "General"
+msgstr "Algemeen"
+
+msgctxt "#30001"
+msgid "Trailer language"
+msgstr "Taal van de trailer"
+
+msgctxt "#30002"
+msgid "Which language you want first. When there is no trailer in it, the English one is used."
+msgstr "Welke taal je het liefst hebt. Is er geen trailer in die taal, dan wordt de Engelse gebruikt."
+
+msgctxt "#30003"
+msgid "English"
+msgstr "Engels"
+
+msgctxt "#30004"
+msgid "The language of Kodi"
+msgstr "De taal van Kodi"
+
+msgctxt "#30005"
+msgid "Dutch"
+msgstr "Nederlands"
+
+msgctxt "#30006"
+msgid "German"
+msgstr "Duits"
+
+msgctxt "#30007"
+msgid "French"
+msgstr "Frans"
+
+msgctxt "#30008"
+msgid "Spanish"
+msgstr "Spaans"
+
+msgctxt "#30009"
+msgid "Italian"
+msgstr "Italiaans"
+
+msgctxt "#30010"
+msgid "Portuguese"
+msgstr "Portugees"
+
+msgctxt "#30011"
+msgid "Polish"
+msgstr "Pools"
+
+msgctxt "#30012"
+msgid "Turkish"
+msgstr "Turks"
+
+msgctxt "#30013"
+msgid "Swedish"
+msgstr "Zweeds"
+
+msgctxt "#30014"
+msgid "Danish"
+msgstr "Deens"
+
+msgctxt "#30015"
+msgid "Norwegian"
+msgstr "Noors"
+
+msgctxt "#30016"
+msgid "Finnish"
+msgstr "Fins"
+
+msgctxt "#30020"
+msgid "Best quality"
+msgstr "Beste kwaliteit"
+
+msgctxt "#30021"
+msgid "The highest quality the trailer is played in. Automatic follows your screen."
+msgstr "De hoogste kwaliteit waarin de trailer speelt. Automatisch volgt je scherm."
+
+msgctxt "#30022"
+msgid "Automatic"
+msgstr "Automatisch"
+
+msgctxt "#30023"
+msgid "720p"
+msgstr "720p"
+
+msgctxt "#30024"
+msgid "1080p"
+msgstr "1080p"
+
+msgctxt "#30025"
+msgid "4K"
+msgstr "4K"
+
+msgctxt "#30030"
+msgid "Look first at"
+msgstr "Eerst kijken bij"
+
+msgctxt "#30031"
+msgid "Where the trailer is looked for first. The other one is the reserve."
+msgstr "Waar de trailer eerst gezocht wordt. De andere is de reserve."
+
+msgctxt "#30032"
+msgid "YouTube (via TMDb)"
+msgstr "YouTube (via TMDb)"
+
+msgctxt "#30033"
+msgid "IMDb"
+msgstr "IMDb"
+
+msgctxt "#30034"
+msgid "Search YouTube as the last step"
+msgstr "Als laatste zoeken op YouTube"
+
+msgctxt "#30035"
+msgid "When TMDb and IMDb have no trailer that plays, search YouTube for 'title year official trailer' (only when the title matches)."
+msgstr "Als TMDb en IMDb geen trailer hebben die speelt, zoeken op YouTube naar 'titel jaar official trailer' (alleen als de titel klopt)."
+
+msgctxt "#30040"
+msgid "Own TMDb key (optional)"
+msgstr "Eigen TMDb-sleutel (niet nodig)"
+
+msgctxt "#30041"
+msgid "Lucent Trailers has its own key. Fill in yours only if you want to."
+msgstr "Lucent Trailers heeft een eigen sleutel. Vul alleen je eigen in als je dat wilt."
+
+msgctxt "#30050"
+msgid "Test"
+msgstr "Test"
+
+msgctxt "#30051"
+msgid "Play a test trailer (Inception)"
+msgstr "Testtrailer afspelen (Inception)"
+
+msgctxt "#30052"
+msgid "Plays the trailer of Inception, to see that everything works."
+msgstr "Speelt de trailer van Inception, om te zien of alles werkt."
+

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<settings version="1">
+  <section id="plugin.video.lucent.trailers">
+    <category id="general" label="30000">
+      <group id="1">
+        <setting id="language" type="integer" label="30001" help="30002">
+          <level>0</level><default>0</default>
+          <constraints><options>
+            <option label="30003">0</option><option label="30004">1</option><option label="30005">2</option>
+            <option label="30006">3</option><option label="30007">4</option><option label="30008">5</option>
+            <option label="30009">6</option><option label="30010">7</option><option label="30011">8</option>
+            <option label="30012">9</option><option label="30013">10</option><option label="30014">11</option>
+            <option label="30015">12</option><option label="30016">13</option>
+          </options></constraints>
+          <control type="spinner" format="string"/>
+        </setting>
+        <setting id="max_res" type="integer" label="30020" help="30021">
+          <level>0</level><default>0</default>
+          <constraints><options>
+            <option label="30022">0</option><option label="30023">1</option><option label="30024">2</option><option label="30025">3</option>
+          </options></constraints>
+          <control type="spinner" format="string"/>
+        </setting>
+        <setting id="order" type="integer" label="30030" help="30031">
+          <level>0</level><default>0</default>
+          <constraints><options><option label="30032">0</option><option label="30033">1</option></options></constraints>
+          <control type="spinner" format="string"/>
+        </setting>
+        <setting id="search" type="boolean" label="30034" help="30035">
+          <level>0</level><default>true</default><control type="toggle"/>
+        </setting>
+        <setting id="tmdb_key" type="string" label="30040" help="30041">
+          <level>2</level><default/><constraints><allowempty>true</allowempty></constraints>
+          <control type="edit" format="string"><heading>30040</heading><hidden>true</hidden></control>
+        </setting>
+      </group>
+      <group id="2" label="30050">
+        <setting id="test" type="action" label="30051" help="30052">
+          <level>0</level><data>PlayMedia(plugin://plugin.video.lucent.trailers/play/?tmdb=27205&amp;type=movie)</data>
+          <constraints><allowempty>true</allowempty></constraints>
+          <control type="button" format="action"><close>true</close></control>
+        </setting>
+      </group>
+    </category>
+  </section>
+</settings>
