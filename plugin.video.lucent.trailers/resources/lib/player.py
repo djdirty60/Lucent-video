@@ -113,7 +113,7 @@ def youtube_item(video_id, label):
 def imdb_item(imdb_id, label):
     try:
         url, name = imdb.trailer(imdb_id, max_height())
-    except (common.WebError, ValueError) as error:
+    except (common.WebError, ValueError, KeyError, TypeError) as error:
         common.log("IMDb %s: %s" % (imdb_id, error))
         return None
     if not url:
