@@ -29,6 +29,12 @@
         <setting id="search" type="boolean" label="30034" help="30035">
           <level>0</level><default>true</default><control type="toggle"/>
         </setting>
+        <setting id="fill_wide" type="boolean" label="30060" help="30061">
+          <level>0</level><default>true</default><control type="toggle"/>
+        </setting>
+        <setting id="zoom_always" type="boolean" label="30062" help="30063">
+          <level>0</level><default>false</default><control type="toggle"/>
+        </setting>
         <setting id="tmdb_key" type="string" label="30040" help="30041">
           <level>2</level><default/><constraints><allowempty>true</allowempty></constraints>
           <control type="edit" format="string"><heading>30040</heading><hidden>true</hidden></control>

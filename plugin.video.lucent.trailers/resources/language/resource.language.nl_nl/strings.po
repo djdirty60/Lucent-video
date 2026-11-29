@@ -139,3 +139,19 @@ msgctxt "#30052"
 msgid "Plays the trailer of Inception, to see that everything works."
 msgstr "Speelt de trailer van Inception, om te zien of alles werkt."
 
+msgctxt "#30060"
+msgid "No black bars with a wide trailer"
+msgstr "Geen zwarte balken bij een brede trailer"
+
+msgctxt "#30061"
+msgid "A trailer wider than your screen (a 2.39:1 film) fills the screen; a little of the left and right side falls off."
+msgstr "Een trailer die breder is dan je scherm (een film in 2.39:1) vult het scherm; links en rechts valt een stukje weg."
+
+msgctxt "#30062"
+msgid "Always zoom in (also bars in the picture)"
+msgstr "Altijd inzoomen (ook ingebrande balken)"
+
+msgctxt "#30063"
+msgid "Many trailers have the black bars inside the picture; Kodi cannot see that. This zooms in 1.33 times on every trailer: the bars go, but with a trailer without bars a part of the picture falls off."
+msgstr "Veel trailers hebben de zwarte balken in het beeld zelf; dat kan Kodi niet zien. Dit zoomt bij elke trailer 1,33 keer in: de balken gaan weg, maar bij een trailer zonder balken valt een deel van het beeld weg."
+

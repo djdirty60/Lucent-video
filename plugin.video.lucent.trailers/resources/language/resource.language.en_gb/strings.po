@@ -139,3 +139,19 @@ msgctxt "#30052"
 msgid "Plays the trailer of Inception, to see that everything works."
 msgstr ""
 
+msgctxt "#30060"
+msgid "No black bars with a wide trailer"
+msgstr ""
+
+msgctxt "#30061"
+msgid "A trailer wider than your screen (a 2.39:1 film) fills the screen; a little of the left and right side falls off."
+msgstr ""
+
+msgctxt "#30062"
+msgid "Always zoom in (also bars in the picture)"
+msgstr ""
+
+msgctxt "#30063"
+msgid "Many trailers have the black bars inside the picture; Kodi cannot see that. This zooms in 1.33 times on every trailer: the bars go, but with a trailer without bars a part of the picture falls off."
+msgstr ""
+
