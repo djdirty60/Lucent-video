@@ -247,6 +247,24 @@ def hide_foreign():
     xbmc.log(f"[lucent.video] subtitles: {current.get('language') or 'unknown'} from the film switched off while looking for yours", xbmc.LOGINFO)
 
 
+# screensaver clips: Apple's aerial servers, and clips a screensaver add-on keeps in its own folder
+SCREENSAVER_WORDS = ("sylvan.apple.com", "a1.phobos.apple.com", "a2.phobos.apple.com", "screensaver.")
+
+
+def screensaver_playing(player=None):
+    """A screensaver clip (issue #9): the Apple TV aerial screensaver and the like play their clips through Kodi's
+    own player, so they look like any video. Those never get a subtitle search or a sound or subtitle choice."""
+    if xbmc.getCondVisibility("System.ScreenSaverActive"):
+        return True
+    names = [xbmc.getInfoLabel("Player.Filenameandpath"), xbmc.getInfoLabel("Player.Folderpath")]
+    try:
+        names.append((player or xbmc.Player()).getPlayingFile())
+    except RuntimeError:
+        pass
+    text = " ".join(n for n in names if n).lower()
+    return any(word in text for word in SCREENSAVER_WORDS)
+
+
 class Watcher(xbmc.Player):
     def __init__(self):
         super().__init__()
@@ -329,15 +347,26 @@ class Watcher(xbmc.Player):
         text = " ".join(n for n in names if n).lower()
         return any(word in text for word in ("plugin.video.youtube", "youtube.com", "googlevideo.com", "youtu.be"))
 
+    def is_screensaver(self):
+        return screensaver_playing(self)
+
+    def skip(self):
+        if self.is_youtube():
+            return True                                  # trailers and other YouTube videos: never search subtitles
+        if self.is_screensaver():
+            xbmc.log("[lucent.video] subtitles: a screensaver clip: no subtitle search", xbmc.LOGDEBUG)
+            return True
+        return False
+
     def look(self):
         xbmc.log("[lucent.video] subtitles: a video started: checking sound and subtitle", xbmc.LOGDEBUG)
         if not self.isPlayingVideo() or xbmc.getCondVisibility("VideoPlayer.Content(livetv) | Player.IsInternetStream + String.IsEmpty(VideoPlayer.Title)"):
             return
-        if self.is_youtube():
-            return                                       # trailers and other YouTube videos: never search subtitles
+        if self.skip():
+            return
         if self.monitor.waitForAbort(4):                  # let Kodi pick the streams and the subtitle first
             return
-        if not self.isPlayingVideo() or self.is_youtube():
+        if not self.isPlayingVideo() or self.skip():
             return
         remembered = HOME.getProperty("lucent.video.memory") == "1"     # streammem.py sets this series' own choice
         try:

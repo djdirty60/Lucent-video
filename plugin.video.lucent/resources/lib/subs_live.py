@@ -855,6 +855,9 @@ def background():
     mine = my_code()
     try:
         import subwatch
+        if subwatch.screensaver_playing(player):
+            log("background: a screensaver clip - no subtitle search")
+            return
         if subwatch.audio_is_mine():
             log("background: the sound is in your language - no subtitle")
             return
@@ -1057,6 +1060,9 @@ def open_once(auto=False):
     if auto:
         if not settled(xbmc.Monitor(), xbmc.Player()):
             return
+        import subwatch
+        if subwatch.screensaver_playing():
+            return                                         # a screensaver clip (issue #9): no list
         import subs_extra
         subs_extra.wait_ready()
         if use_prefetched(my_code()) or use_saved_ai(my_code()):
