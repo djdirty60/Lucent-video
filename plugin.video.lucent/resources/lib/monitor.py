@@ -141,13 +141,21 @@ class Watcher(xbmc.Player):
 
     def _series_streams(self, meta):
         import streammem
+        chained = time.time() - getattr(self, "next_at", 0.0) < 180
+        self.next_at = 0.0
         if streammem.has_memory(meta):
             util.HOME.setProperty("lucent.video.memory", "1")      # the general language rules (subwatch.py) step aside
-        if not xbmc.Monitor().waitForAbort(7) and self.current is meta:
+        if xbmc.Monitor().waitForAbort(7) or self.current is not meta:
+            return
+        try:
+            streammem.apply(meta)
+        except Exception as error:      # noqa: BLE001 - never break playback
+            util.log("series sound/subtitle: %s" % type(error).__name__)
+        if chained and not xbmc.Monitor().waitForAbort(1) and self.current is meta:
             try:
-                streammem.apply(meta)
-            except Exception as error:      # noqa: BLE001 - never break playback
-                util.log("series sound/subtitle: %s" % type(error).__name__)
+                streammem.restart_subtitle()
+            except Exception as error:      # noqa: BLE001
+                util.log("subtitle restart: %s" % type(error).__name__)
 
     def watch_buffering(self, meta):
         """Keeps loading? Offer once to continue with a much smaller version of the same title, at the same place."""
@@ -325,6 +333,7 @@ class Watcher(xbmc.Player):
     def play_next(self, meta):
         following, self.following = self.following, None
         self.auto_next = False
+        self.next_at = time.time()          # started while this one is still playing: its subtitle needs a fresh start
         xbmc.executebuiltin("RunPlugin(%s)" % util.url_for(action="play", type="episode", tmdb=meta["tmdb"], season=following["season"],
                                                            episode=following["episode"], autoplay=1, **{"with": ",".join(meta.get("together") or [])}))
 

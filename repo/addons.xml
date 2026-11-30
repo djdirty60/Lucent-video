@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <addons>
-<addon id="plugin.video.lucent" version="1.0.9" name="Lucent Video" provider-name="Wilfried van der Voort">
+<addon id="plugin.video.lucent" version="1.0.10" name="Lucent Video" provider-name="Wilfried van der Voort">
     <requires>
         <import addon="xbmc.python" version="3.0.1"/>
     </requires>
@@ -101,7 +101,8 @@
         <disclaimer lang="nl_NL">Dit product gebruikt de TMDB API, maar is niet goedgekeurd of gecertificeerd door TMDB. Lucent gebruikt Trakt, maar is niet goedgekeurd of gecertificeerd door Trakt.</disclaimer>
         <platform>all</platform>
         <license>MIT</license>
-        <news>1.0.9: fixed an error in the log when Easynews switched to its own server after a dropped link (the address with your login could not be opened for the server check); Kodi 22 no longer logs an error for TMDb's language code 'cn' (Cantonese) and similar codes.
+        <news>1.0.10: when the next episode starts by itself, the subtitle is started again a few seconds later, so Kodi places it anew (it could stay at the top of the screen until you stopped and started again).
+1.0.9: fixed an error in the log when Easynews switched to its own server after a dropped link (the address with your login could not be opened for the server check); Kodi 22 no longer logs an error for TMDb's language code 'cn' (Cantonese) and similar codes.
 1.0.8: 'Next episode' now shows where the end credits begin, not only in the last seconds: from TheIntroDB (also when Skip credits is off), from a chapter named Credits/Outro or the last chapter of the file, or learned per series from where you stop; new action credits_mark ('Credits start here') remembers it for the series and can send it to TheIntroDB; 'Forget the credits' in the series menu.
 1.0.7: a film or episode whose sources were found beforehand shows its picture and sound in Kodi's stream details (4K, HDR, Dolby Vision, Atmos, 7.1, language; Kodi 22 also the Dolby Vision profile), so badges are right before you press play; up to five extra backgrounds per title (fanart1-5); Kodi 22: original language of films and series.
 1.0.6: with Lucent Trailers installed, trailers (Trailer button, context menu, library) play through it instead of the YouTube add-on; titles without a YouTube trailer can still get IMDb's.
@@ -184,7 +185,8 @@
 1.0.0~rc1: release candidate 1. Background search skips titles that found nothing for 3 hours; the NZB of the two best Usenet releases is fetched while the source list is open; audio languages show per release right away; fast reader 0.1.4 (precise skips from the MKV index, chapter pictures wait for the film).
 1.0.0 beta 1, update 91: searching no longer waits for a slow subtitle source (at most 2 s); Podnapisi removed.
 1.0.0 beta 1, update 90: the skin's own menu on an episode in the series page gets the Lucent options of that episode.</news>
-        <news lang="nl_NL">1.0.9: foutmelding in het logboek opgelost als Easynews na een weggevallen verbinding overschakelt op de eigen server (het adres met je login kon niet geopend worden voor de servercontrole); Kodi 22 geeft geen fout meer bij de taalcode 'cn' (Kantonees) van TMDb en vergelijkbare codes.
+        <news lang="nl_NL">1.0.10: start de volgende aflevering vanzelf, dan wordt de ondertitel een paar seconden later opnieuw gestart, zodat Kodi hem opnieuw plaatst (hij kon bovenaan het beeld blijven staan tot je stopte en opnieuw startte).
+1.0.9: foutmelding in het logboek opgelost als Easynews na een weggevallen verbinding overschakelt op de eigen server (het adres met je login kon niet geopend worden voor de servercontrole); Kodi 22 geeft geen fout meer bij de taalcode 'cn' (Kantonees) van TMDb en vergelijkbare codes.
 1.0.8: 'Volgende aflevering' verschijnt nu waar de aftiteling begint, niet pas in de laatste seconden: via TheIntroDB (ook als Aftiteling overslaan uit staat), via een hoofdstuk met de naam Credits/Outro of het laatste hoofdstuk van het bestand, of geleerd per serie uit waar je stopt; nieuwe actie credits_mark ('Aftiteling begint hier') onthoudt het voor de serie en kan het naar TheIntroDB sturen; 'Aftiteling vergeten' in het seriemenu.
 1.0.7: een film of aflevering waarvan de bronnen al gevonden zijn, toont beeld en geluid in de streamgegevens van Kodi (4K, HDR, Dolby Vision, Atmos, 7.1, taal; Kodi 22 ook het Dolby Vision-profiel), zodat de badges al kloppen voor je op afspelen drukt; tot vijf extra achtergronden per titel (fanart1-5); Kodi 22: originele taal van films en series.
 1.0.6: staat Lucent Trailers erop, dan spelen trailers (knop Trailer, contextmenu, bibliotheek) daarmee in plaats van met de YouTube-add-on; titels zonder YouTube-trailer kunnen nog die van IMDb krijgen.

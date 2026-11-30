@@ -63,3 +63,17 @@ def apply(meta):
         if same:
             _rpc("Player.SetSubtitle", {"playerid": 1, "subtitle": same[0]["index"], "enable": True})
     util.log("series %s: remembered sound and subtitle set" % meta["tmdb"])
+
+
+def restart_subtitle():
+    """The next episode started while the previous one was still on screen: Kodi then sometimes keeps the subtitle
+    place of the previous video (the subtitle stood at the top until you stopped and started again). Turning the
+    subtitle off and choosing it again makes Kodi place it anew."""
+    props = _rpc("Player.GetProperties", {"playerid": 1, "properties": ["currentsubtitle", "subtitleenabled"]})
+    current = props.get("currentsubtitle") or {}
+    if not props.get("subtitleenabled") or current.get("index") is None:
+        return
+    _rpc("Player.SetSubtitle", {"playerid": 1, "subtitle": "off"})
+    xbmc.Monitor().waitForAbort(0.4)
+    _rpc("Player.SetSubtitle", {"playerid": 1, "subtitle": current["index"], "enable": True})
+    util.log("next episode: subtitle %s started again (placed anew)" % current["index"])
