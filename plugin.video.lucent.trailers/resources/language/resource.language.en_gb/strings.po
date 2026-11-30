@@ -163,3 +163,10 @@ msgctxt "#30071"
 msgid "When YouTube has the trailer in HDR (VP9 HDR) and you use Kodi 22: play that version. Needs a box and TV that show HDR; off when a trailer stays black or looks pale."
 msgstr ""
 
+msgctxt "#30072"
+msgid "Smooth in a small window"
+msgstr ""
+
+msgctxt "#30073"
+msgid "A trailer of 24 frames a second judders in a skin's small window, because Kodi stays at 60 Hz there. When TMDb also has a trailer of the same kind and language at 30 or 60 frames a second, that one is chosen. In full screen every trailer plays smoothly."
+msgstr ""

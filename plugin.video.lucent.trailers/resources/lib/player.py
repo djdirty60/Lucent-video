@@ -9,6 +9,7 @@ Order (Settings > 'Look first at'):
 With 'IMDb first' step 2 comes before 1. When YouTube asks this address to prove it is not a robot, YouTube is left
 alone for an hour (BLOCK_MINUTES) and IMDb is used right away."""
 import re
+import threading
 import time
 
 import xbmc
@@ -25,6 +26,8 @@ T = common.T
 LANGS = ["en", "", "nl", "de", "fr", "es", "it", "pt", "pl", "tr", "sv", "da", "no", "fi"]
 BLOCK_MINUTES = 60
 MAX_YOUTUBE = 5
+SMOOTH_FPS = (30, 60)                   # these fit 60 Hz evenly: smooth in the skin's small window (Kodi keeps 60 Hz there)
+SMOOTH_LOOK = 3                         # how many other trailers of the same kind and language are looked at
 STATE = "state.json"
 STARTING = "lucent.trailers.starting"   # set when a trailer is handed to Kodi; the service turns it into PLAYING
 PLAYING = "lucent.trailers.playing"     # "1" while a Lucent Trailers trailer plays (no subtitle search, see service.py)
@@ -73,10 +76,70 @@ def _item(label, path):
     return item
 
 
-def youtube_item(video_id, label):
+def fps_of(data):
+    """Frames per second of the picture Lucent Trailers would play (the highest height under the limit), 0 unknown."""
+    videos = [f for f in data.get("formats") or [] if f.get("kind") == "video" and f.get("height")]
+    under = [f for f in videos if f["height"] <= max_height()] or videos
+    if not under:
+        return 0
+    top = max(f["height"] for f in under)
+    return max(f.get("fps") or 0 for f in under if f["height"] == top)
+
+
+def height_of(data):
+    videos = [f["height"] for f in data.get("formats") or [] if f.get("kind") == "video" and f.get("height")]
+    under = [h for h in videos if h <= max_height()] or videos
+    return max(under) if under else 0
+
+
+def smooth_first(entries, extracted):
+    """'Smooth in the small window': most trailers are 24 frames a second, which does not fit the 60 Hz that Kodi
+    keeps in a skin's small window (it judders there). When the first trailer is not 30 or 60 frames a second,
+    the next few of the same kind (Trailer, Teaser ...) and language are looked at, at the same time; the first of
+    those that is 30 or 60 frames a second, in at least the same picture height, goes first. Otherwise nothing
+    changes. entries: [(id, kind, language)]; extracted: {id: data} is filled for the ones looked at."""
+    if not entries:
+        return []
+    ids = [e[0] for e in entries]
+    first, kind, lang = entries[0]
+    try:
+        extracted[first] = youtube.extract(first)
+    except youtube.Unavailable:
+        return ids
+    fps = fps_of(extracted[first])
+    if not fps or fps in SMOOTH_FPS:
+        return ids
+    others = [e[0] for e in entries[1:] if e[1] == kind and e[2] == lang][:SMOOTH_LOOK]
+    if not others:
+        common.log("smooth: %s is %d frames a second, no other %s to choose" % (first, fps, kind or "trailer"))
+        return ids
+    found = {}
+
+    def look(video_id):
+        try:
+            found[video_id] = youtube.extract(video_id)
+        except Exception:  # noqa: BLE001 - one that does not play is simply not chosen
+            pass
+    threads = [threading.Thread(target=look, args=(v,), daemon=True) for v in others]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(4)
+    extracted.update(found)
+    need = min(height_of(extracted[first]), 1080)
+    for video_id in others:
+        data = found.get(video_id)
+        if data and fps_of(data) in SMOOTH_FPS and height_of(data) >= need:
+            common.log("smooth: %s is %d frames a second: %s (%d) goes first" % (first, fps, video_id, fps_of(data)))
+            return [video_id] + [i for i in ids if i != video_id]
+    common.log("smooth: %s is %d frames a second; none of %d others is 30 or 60" % (first, fps, len(others)))
+    return ids
+
+
+def youtube_item(video_id, label, data=None):
     """A ListItem for one YouTube video, or None. Raises youtube.Blocked."""
     try:
-        data = youtube.extract(video_id)
+        data = data or youtube.extract(video_id)
     except youtube.Unavailable as error:
         common.log("YouTube %s does not play: %s" % (video_id, str(error)[:100]))
         return None
@@ -166,11 +229,25 @@ def find(params):
     label = "%s - Trailer" % title if title else "Trailer"
     langs = languages()
 
+    extracted = {}
+
     def youtube_list():
-        ids = [video_id] if video_id else []
-        if tmdb_id:
-            ids += [v[0] for v in tmdb.videos(tmdb_id, kind, langs, season)]
-        return list(dict.fromkeys(ids))[:MAX_YOUTUBE]
+        listed = tmdb.videos(tmdb_id, kind, langs, season) if tmdb_id else []
+        entries = [(v[0], v[3], v[2]) for v in listed]
+        if video_id:
+            known = [e for e in entries if e[0] == video_id]
+            entries = known[:1] + [e for e in entries if e[0] != video_id]
+            if not known:
+                same = entries[0][1:] if entries else ("Trailer", "")
+                entries.insert(0, (video_id,) + tuple(same))
+        seen, unique = set(), []
+        for entry in entries:
+            if entry[0] not in seen:
+                seen.add(entry[0])
+                unique.append(entry)
+        if common.setting("smooth") != "false":
+            return smooth_first(unique, extracted)[:MAX_YOUTUBE]
+        return [e[0] for e in unique][:MAX_YOUTUBE]
 
     steps = ["youtube", "imdb", "search"]
     if common.number("order", 0) == 1:
@@ -189,7 +266,7 @@ def find(params):
                 continue
             ids = youtube_list() if step == "youtube" else search_ids(title, year)
             for each in ids:
-                item = youtube_item(each, label)
+                item = youtube_item(each, label, extracted.get(each))
                 if item:
                     return item
         except youtube.Blocked as error:

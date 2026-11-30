@@ -30,7 +30,7 @@ def kind_path(kind):
 
 
 def videos(tmdb_id, kind, languages, season=None):
-    """[(youtube id, name, language)] in order: your languages in order, then any other; official trailers first."""
+    """[(youtube id, name, language, type)] in order: your languages in order, then any other; official trailers first."""
     want = ",".join(dict.fromkeys(list(languages) + ["null"]))
     found = []
     paths = []
@@ -57,7 +57,7 @@ def videos(tmdb_id, kind, languages, season=None):
     for video in found:
         if video["key"] not in seen:
             seen.add(video["key"])
-            out.append((video["key"], video.get("name") or "", video.get("iso_639_1") or ""))
+            out.append((video["key"], video.get("name") or "", video.get("iso_639_1") or "", video.get("type") or ""))
     return out
 
 
