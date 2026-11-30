@@ -173,9 +173,14 @@ def final_server(source):
     head.setdefault("User-Agent", "Lucent-Video/0.1")
     head["Range"] = "bytes=0-0"
     try:
+        parts = urllib.parse.urlsplit(url)
+        if parts.username is not None:          # user:password@host (Easynews' own address): urllib cannot open that itself
+            login = "%s:%s" % (urllib.parse.unquote(parts.username), urllib.parse.unquote(parts.password or ""))
+            head.setdefault("Authorization", "Basic " + base64.b64encode(login.encode("utf-8")).decode("ascii"))
+            url = urllib.parse.urlunsplit(parts._replace(netloc=parts.hostname + (":%d" % parts.port if parts.port else "")))
         with urllib.request.urlopen(urllib.request.Request(url, headers=head), timeout=10) as response:
             return urllib.parse.urlsplit(response.geturl()).hostname or "?"
-    except (urllib.error.URLError, OSError, ValueError) as error:
+    except Exception as error:      # noqa: BLE001 - only a log line; never an error with the address in it
         return "? (%s)" % type(error).__name__
 
 
@@ -242,7 +247,7 @@ def followed(url):
     try:
         with urllib.request.urlopen(urllib.request.Request(address, headers=head), timeout=6) as response:
             final, status = response.geturl(), response.status
-    except (urllib.error.URLError, OSError, ValueError) as error:
+    except Exception as error:      # noqa: BLE001 - also http.client.InvalidURL (a login in the address)
         util.log("playback link not followed (%s): played as it is" % type(error).__name__)
         return url
     before, after = urllib.parse.urlsplit(address).hostname, urllib.parse.urlsplit(final).hostname

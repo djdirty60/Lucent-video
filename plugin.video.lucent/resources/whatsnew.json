@@ -2,6 +2,22 @@
  "_comment": "Lucent Video: what's new per update, same item format as the skin's resources/whatsnew.json ([icon, heading nl, text nl, heading en, text en]). 'v' is the add-on version, 'label' what to show.",
  "versions": [
   {
+   "v": "1.0.9",
+   "label": "1.0.9",
+   "label_en": "1.0.9",
+   "date": "2026-11-30",
+   "at": "2026-11-30T15:00Z",
+   "items": [
+    [
+     "tools",
+     "Twee foutjes in het logboek weg",
+     "Valt een Easynews-verbinding weg en speelt Lucent verder via de eigen server van Easynews, dan kwam er een foutmelding in het logboek. Het afspelen ging gewoon door; nu is de melding weg. Ook geeft Kodi 22 geen fout meer bij titels in het Kantonees.",
+     "Two log errors gone",
+     "When an Easynews link dropped and Lucent went on via Easynews' own server, an error appeared in the log. Playing went on; now the error is gone. Kodi 22 also no longer logs an error for titles in Cantonese."
+    ]
+   ]
+  },
+  {
    "v": "1.0.8",
    "label": "1.0.8",
    "label_en": "1.0.8",

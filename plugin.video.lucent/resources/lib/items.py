@@ -81,6 +81,8 @@ def extra_fanart(item, tag, meta, art):
             pass
 
 
+# TMDb's own language codes that Kodi 22 does not know (it logs an error for each): cn = Cantonese, xx = no language
+LANG_FIX = {"cn": "yue", "xx": "", "sh": "hbs", "mo": "ro"}
 _CREDITS = []
 
 
@@ -141,8 +143,9 @@ def fill_tag(item, meta, playcount=None, resume=None, last_played="", default_id
     tag.setTitle(_plain(meta.get("title")))
     if meta.get("original_title") and meta["original_title"] != meta.get("title"):
         tag.setOriginalTitle(meta["original_title"])
-    if meta.get("lang") and hasattr(tag, "setOriginalLanguage"):      # Kodi 22
-        tag.setOriginalLanguage(meta["lang"])
+    language = LANG_FIX.get(meta.get("lang") or "", meta.get("lang"))
+    if language and hasattr(tag, "setOriginalLanguage"):              # Kodi 22
+        tag.setOriginalLanguage(language)
     tag.setPlot(_plain(meta.get("plot")))
     tag.setTagLine(_plain(meta.get("reason") or meta.get("tagline")))
     tag.setMpaa(_plain(meta.get("mpaa")))
