@@ -6,6 +6,7 @@ import time
 
 import xbmc
 
+import creditsend
 import library
 import libwatch
 import newseason
@@ -13,6 +14,8 @@ import remote
 import tmdb
 import tracker
 import util
+
+T = util.T
 
 # only loaded the first time they are needed: the service stays small while nothing plays
 alerts, dialogs, learn, player, prefetch, scrapers = (util.lazy(n) for n in ("alerts", "dialogs", "learn", "player", "prefetch", "scrapers"))
@@ -41,6 +44,7 @@ class Watcher(xbmc.Player):
         import skipper
         self.marker = skipper.Marker()  # adding a missing intro to TheIntroDB at a pause
         self.skip_parts = None
+        self.credit_lead, self.credit_checked = 0, 0.0
 
     def percent(self):
         return min(100.0, self.position * 100.0 / self.total) if self.total else 0.0
@@ -88,6 +92,7 @@ class Watcher(xbmc.Player):
         util.HOME.clearProperty(player.HANDOFF)
         util.log("start: picture %.1f s after the choice (%s)" % (time.time() - now.get("started", time.time()), now.get("service") or "?"))
         self.current, self.asked_next, self.following, self.auto_next, self.prefetched = now, False, None, False, False
+        self.credit_lead, self.credit_checked = 0, 0.0     # where the end credits begin (creditsend.py)
         try:
             self.position = self.getTime()           # Kodi may already have started at the resume point itself
         except RuntimeError:
@@ -334,6 +339,7 @@ class Watcher(xbmc.Player):
             self._try_elsewhere(meta, position)
             return
         self.following, self.auto_next = None, False
+        self._learn_credits(meta)
         self.finish()
         if util.flag("memory_tidy"):
             import memory
@@ -461,14 +467,53 @@ class Watcher(xbmc.Player):
         if not getattr(self, "learned", True) and self.position - float(meta.get("resume") or 0) >= learn.GOOD_AFTER:
             self.learned = True
             learn.record(meta.get("learn"), True)
-        if meta["kind"] == "episode" and not self.prefetched and util.flag("next_episode") and self.total and self.total - self.position <= PREFETCH_BEFORE_END:
+        if util.HOME.getProperty("lucent.video.creditsmark"):        # the button 'Credits start here' (action=credits_mark)
+            util.HOME.clearProperty("lucent.video.creditsmark")
+            self.mark_credits(meta)
+            return
+        if meta["kind"] == "episode" and not self.prefetched and util.flag("next_episode") and self.total \
+                and self.total - self.position <= max(PREFETCH_BEFORE_END, self.credit_lead + 60):
             self.prefetched = True
             threading.Thread(target=self.prefetch, args=(meta,), daemon=True).start()
         if self.dialog:
             self.follow_dialog(meta)
             return
-        if meta["kind"] == "episode" and not self.asked_next and util.flag("next_episode") and self.total \
-                and self.total - self.position <= util.number("next_seconds", 45):
+        if meta["kind"] != "episode" or self.asked_next or not util.flag("next_episode") or not self.total:
+            return
+        left = self.total - self.position
+        if self.position > 60 and time.time() - self.credit_checked > 30 and left < 900:
+            self.credit_checked = time.time()            # chapters and TheIntroDB are known by now; looked at twice a minute
+            lead, why = creditsend.lead(meta, self.total, self.skip_parts)
+            if lead and lead != self.credit_lead:
+                util.log("next episode: card %ds before the end (%s)" % (lead, why))
+            self.credit_lead = lead
+        named = left <= creditsend.LONGEST and creditsend.in_credits_chapter()
+        if named or left <= max(util.number("next_seconds", 45), self.credit_lead):
+            if named:
+                util.log("next episode: the credits chapter began (%ds before the end)" % left)
+            self.asked_next = True
+            self.open_next(meta)
+
+    def _learn_credits(self, meta):
+        """You stopped (watched) in the last minutes of an episode: the credits begin about there."""
+        if not meta or meta.get("kind") != "episode" or self.total < 600:
+            return
+        left = self.total - self.position
+        if self.percent() >= util.watched_at() and left <= creditsend.LEARN_LONGEST:
+            creditsend.remember(meta, left)
+
+    def mark_credits(self, meta):
+        """'Credits start here': counts for the whole series from now on, opens 'Next episode' and offers TheIntroDB."""
+        if not meta or meta.get("kind") != "episode" or not self.total:
+            return util.notify(T("Alleen bij afleveringen van Lucent", "Only with episodes of Lucent"))
+        left = self.total - self.position
+        if not creditsend.remember(meta, left, marked=True):
+            return util.notify(T("Dat is te ver van het einde voor de aftiteling", "That is too far from the end for the credits"))
+        util.notify(T("Onthouden voor deze serie: aftiteling %d:%02d voor het einde", "Kept for this series: credits %d:%02d before the end")
+                    % (int(left) // 60, int(left) % 60))
+        self.credit_lead = int(left)
+        threading.Thread(target=creditsend.submit, args=(dict(meta), self.position, self.total), daemon=True).start()
+        if not self.asked_next and not self.dialog and util.flag("next_episode"):
             self.asked_next = True
             self.open_next(meta)
 

@@ -1480,6 +1480,12 @@ def _run(argv):
         if action == "newseason_now":
             import newseason
             return newseason.run()
+        if action == "credits_mark":                  # button on the player screen: the end credits start here
+            return util.HOME.setProperty("lucent.video.creditsmark", "1")
+        if action == "credits_forget":                # series menu: forget where its credits begin
+            import creditsend
+            creditsend.forget({"tmdb": params.get("tmdb")})
+            return util.notify(T("Aftiteling van deze serie vergeten", "Credits of this series forgotten"))
         if action == "intro_mark":                    # button on the player screen: start / end of a missing intro
             return util.HOME.setProperty("lucent.video.intromark", "1")
         if action == "introskip":

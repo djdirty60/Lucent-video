@@ -931,8 +931,8 @@ msgid "At the end of an episode a card appears to start the next one."
 msgstr "Aan het eind van een aflevering verschijnt een kaartje om de volgende te starten."
 
 msgctxt "#32357"
-msgid "How many seconds before the end the next-episode card appears."
-msgstr "Hoeveel seconden voor het einde het kaartje voor de volgende aflevering verschijnt."
+msgid "How many seconds before the end the next-episode card appears when Lucent does not know where the credits begin (TheIntroDB, chapters or learned per series)."
+msgstr "Hoeveel seconden voor het einde het kaartje voor de volgende aflevering verschijnt, als Lucent niet weet waar de aftiteling begint (TheIntroDB, hoofdstukken of geleerd per serie)."
 
 msgctxt "#32358"
 msgid "After this many episodes in a row Lucent asks if you are still watching. 0 = never."

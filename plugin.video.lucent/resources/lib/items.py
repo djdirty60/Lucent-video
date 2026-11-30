@@ -81,6 +81,17 @@ def extra_fanart(item, tag, meta, art):
             pass
 
 
+_CREDITS = []
+
+
+def _credits_known(show):
+    """Lucent knows where the credits of this series begin (creditsend.py): its menu can forget that."""
+    if not _CREDITS:
+        import creditsend
+        _CREDITS.append(util.load_json(creditsend.STORE, {}))
+    return str(show) in _CREDITS[0]
+
+
 TRAILERS = "plugin.video.lucent.trailers"
 _HAS_TRAILERS = []
 
@@ -216,6 +227,8 @@ def context(meta, watched, resumable=False):
         run(util.T("Seizoen klaarzetten", "Get season ready"), action="season_ready", tmdb=meta["tmdb"], season=meta["season"])
     if meta["kind"] in ("tvshow", "episode", "season"):
         run(util.T("Intro vanzelf overslaan: aan/uit", "Skip intro by itself: on/off"), action="introskip", tmdb=meta["tmdb"])
+        if _credits_known(meta["tmdb"]):
+            run(util.T("Aftiteling vergeten", "Forget the credits"), action="credits_forget", tmdb=meta["tmdb"])
         run(util.T("Afleveringsvolgorde voor zoeken", "Order of episodes for searching"), action="episode_order", tmdb=meta["tmdb"])
     if meta["kind"] in ("movie", "tvshow"):
         # one window with ticks for the watchlist, the collection, your own Trakt lists and the library (issue #10)

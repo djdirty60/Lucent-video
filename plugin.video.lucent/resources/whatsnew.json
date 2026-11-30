@@ -2,6 +2,29 @@
  "_comment": "Lucent Video: what's new per update, same item format as the skin's resources/whatsnew.json ([icon, heading nl, text nl, heading en, text en]). 'v' is the add-on version, 'label' what to show.",
  "versions": [
   {
+   "v": "1.0.8",
+   "label": "1.0.8",
+   "label_en": "1.0.8",
+   "date": "2026-11-30",
+   "at": "2026-11-30T15:00Z",
+   "items": [
+    [
+     "tv",
+     "Volgende aflevering bij de aftiteling",
+     "Het kaartje Volgende aflevering komt nu waar de aftiteling begint, en niet pas in de laatste 45 seconden. Lucent kijkt naar TheIntroDB, naar de hoofdstukken van het bestand (een hoofdstuk Credits of Outro, of het laatste hoofdstuk) en leert per serie waar jij stopt. Weet Lucent het niet, dan blijft het bij de seconden uit Instellingen.",
+     "Next episode at the credits",
+     "The Next episode card now comes where the end credits begin, not only in the last 45 seconds. Lucent looks at TheIntroDB, at the chapters of the file (a chapter called Credits or Outro, or the last chapter) and learns per series where you stop. When Lucent does not know, it stays with the seconds from Settings."
+    ],
+    [
+     "info",
+     "Aftiteling begint hier",
+     "Een nieuwe knop (als de skin hem toont) onthoudt voor de hele serie waar de aftiteling begint en opent meteen Volgende aflevering. Met een eigen TheIntroDB-sleutel kun je het ook aanmelden. Verkeerd onthouden? Kies Aftiteling vergeten in het menu van de serie.",
+     "Credits start here",
+     "A new button (when the skin shows it) remembers for the whole series where the credits begin and opens Next episode at once. With your own TheIntroDB key you can also send it in. Remembered wrong? Choose Forget the credits in the series menu."
+    ]
+   ]
+  },
+  {
    "v": "1.0.7",
    "label": "1.0.7",
    "label_en": "1.0.7",
