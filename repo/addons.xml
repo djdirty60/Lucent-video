@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <addons>
-<addon id="plugin.video.lucent" version="1.0.10" name="Lucent Video" provider-name="Wilfried van der Voort">
+<addon id="plugin.video.lucent" version="1.0.11" name="Lucent Video" provider-name="Wilfried van der Voort">
     <requires>
         <import addon="xbmc.python" version="3.0.1"/>
     </requires>
@@ -101,7 +101,8 @@
         <disclaimer lang="nl_NL">Dit product gebruikt de TMDB API, maar is niet goedgekeurd of gecertificeerd door TMDB. Lucent gebruikt Trakt, maar is niet goedgekeurd of gecertificeerd door Trakt.</disclaimer>
         <platform>all</platform>
         <license>MIT</license>
-        <news>1.0.10: when the next episode starts by itself, the subtitle is started again a few seconds later, so Kodi places it anew (it could stay at the top of the screen until you stopped and started again).
+        <news>1.0.11: before a film or episode starts, Kodi's 'Sync playback to display' goes back off when Lucent Trailers turned it on for a trailer in a small window, so Dolby and DTS pass-through keep working.
+1.0.10: when the next episode starts by itself, the subtitle is started again a few seconds later, so Kodi places it anew (it could stay at the top of the screen until you stopped and started again).
 1.0.9: fixed an error in the log when Easynews switched to its own server after a dropped link (the address with your login could not be opened for the server check); Kodi 22 no longer logs an error for TMDb's language code 'cn' (Cantonese) and similar codes.
 1.0.8: 'Next episode' now shows where the end credits begin, not only in the last seconds: from TheIntroDB (also when Skip credits is off), from a chapter named Credits/Outro or the last chapter of the file, or learned per series from where you stop; new action credits_mark ('Credits start here') remembers it for the series and can send it to TheIntroDB; 'Forget the credits' in the series menu.
 1.0.7: a film or episode whose sources were found beforehand shows its picture and sound in Kodi's stream details (4K, HDR, Dolby Vision, Atmos, 7.1, language; Kodi 22 also the Dolby Vision profile), so badges are right before you press play; up to five extra backgrounds per title (fanart1-5); Kodi 22: original language of films and series.
@@ -185,7 +186,8 @@
 1.0.0~rc1: release candidate 1. Background search skips titles that found nothing for 3 hours; the NZB of the two best Usenet releases is fetched while the source list is open; audio languages show per release right away; fast reader 0.1.4 (precise skips from the MKV index, chapter pictures wait for the film).
 1.0.0 beta 1, update 91: searching no longer waits for a slow subtitle source (at most 2 s); Podnapisi removed.
 1.0.0 beta 1, update 90: the skin's own menu on an episode in the series page gets the Lucent options of that episode.</news>
-        <news lang="nl_NL">1.0.10: start de volgende aflevering vanzelf, dan wordt de ondertitel een paar seconden later opnieuw gestart, zodat Kodi hem opnieuw plaatst (hij kon bovenaan het beeld blijven staan tot je stopte en opnieuw startte).
+        <news lang="nl_NL">1.0.11: voordat een film of aflevering start, gaat 'Afspelen synchroniseren met beeldscherm' van Kodi weer uit als Lucent Trailers die aanzette voor een trailer in een klein venster, zodat Dolby en DTS doorgeven blijft werken.
+1.0.10: start de volgende aflevering vanzelf, dan wordt de ondertitel een paar seconden later opnieuw gestart, zodat Kodi hem opnieuw plaatst (hij kon bovenaan het beeld blijven staan tot je stopte en opnieuw startte).
 1.0.9: foutmelding in het logboek opgelost als Easynews na een weggevallen verbinding overschakelt op de eigen server (het adres met je login kon niet geopend worden voor de servercontrole); Kodi 22 geeft geen fout meer bij de taalcode 'cn' (Kantonees) van TMDb en vergelijkbare codes.
 1.0.8: 'Volgende aflevering' verschijnt nu waar de aftiteling begint, niet pas in de laatste seconden: via TheIntroDB (ook als Aftiteling overslaan uit staat), via een hoofdstuk met de naam Credits/Outro of het laatste hoofdstuk van het bestand, of geleerd per serie uit waar je stopt; nieuwe actie credits_mark ('Aftiteling begint hier') onthoudt het voor de serie en kan het naar TheIntroDB sturen; 'Aftiteling vergeten' in het seriemenu.
 1.0.7: een film of aflevering waarvan de bronnen al gevonden zijn, toont beeld en geluid in de streamgegevens van Kodi (4K, HDR, Dolby Vision, Atmos, 7.1, taal; Kodi 22 ook het Dolby Vision-profiel), zodat de badges al kloppen voor je op afspelen drukt; tot vijf extra achtergronden per titel (fanart1-5); Kodi 22: originele taal van films en series.
@@ -269,7 +271,7 @@
         </assets>
     </extension>
 </addon>
-<addon id="plugin.video.lucent.trailers" version="0.1.6" name="Lucent Trailers" provider-name="Wilfried van der Voort">
+<addon id="plugin.video.lucent.trailers" version="0.1.7" name="Lucent Trailers" provider-name="Wilfried van der Voort">
     <requires>
         <import addon="xbmc.python" version="3.0.1"/>
         <import addon="inputstream.adaptive" version="20.0.0"/>
@@ -283,14 +285,16 @@
         <summary lang="nl_NL">Trailers van films en series, zonder de YouTube-add-on</summary>
         <description lang="en_GB">Plays the trailer of a film, series or season without the YouTube add-on and without a key: first the YouTube trailer TMDb names (in your language if there is one, else English; the next one when a trailer does not play), then IMDb's own trailer, and as the last step a YouTube search. Used by Lucent Video and the Lucent skin; other add-ons and skins can use it too. YouTube playback is based on TMDbM Trailers by Angelitto (MIT).</description>
         <description lang="nl_NL">Speelt de trailer van een film, serie of seizoen zonder de YouTube-add-on en zonder sleutel: eerst de YouTube-trailer die TMDb noemt (in jouw taal als die er is, anders Engels; de volgende als een trailer niet speelt), dan de eigen trailer van IMDb, en als laatste een zoekopdracht op YouTube. Gebruikt door Lucent Video en de Lucent-skin; andere add-ons en skins kunnen hem ook gebruiken. Het afspelen via YouTube is gebaseerd op TMDbM Trailers van Angelitto (MIT).</description>
-        <news>0.1.6: new setting 'Smooth in a small window' (on): a 24 frames a second trailer judders in a skin's small window, where Kodi stays at 60 Hz; when TMDb has another trailer of the same kind and language at 30 or 60 frames a second, that one plays first.
+        <news>0.1.7: while a trailer plays in a skin's small window, Kodi's 'Sync playback to display' is turned on (Kodi then shows the picture in step with the 60 Hz screen), and put back right after; part of 'Smooth in a small window'.
+0.1.6: new setting 'Smooth in a small window' (on): a 24 frames a second trailer judders in a skin's small window, where Kodi stays at 60 Hz; when TMDb has another trailer of the same kind and language at 30 or 60 frames a second, that one plays first.
 0.1.5: new setting 'HDR trailers (Kodi 22)': plays YouTube's HDR version (VP9 HDR) when there is one; HDR streams no longer slip into the normal 4K picture.
 0.1.4: Home property lucent.trailers.zoom tells a skin how much the trailer is zoomed in (Kodi's zoom does not reach a skin's video window).
 0.1.3: IMDb: first through IMDb's data service (GraphQL), then the web page; the log says what IMDb sent back when it fails.
 0.1.2: no black bars: a trailer wider than the screen fills it (zoom); new setting 'Always zoom in' for bars inside the picture.
 0.1.1: no subtitles during a trailer; Lucent Video and skins can see a trailer is playing (Home property lucent.trailers.playing).
 0.1.0: first test version.</news>
-        <news lang="nl_NL">0.1.6: nieuwe instelling 'Vloeiend in een klein venster' (aan): een trailer van 24 beelden per seconde hapert in het kleine venster van een skin, waar Kodi op 60 Hz blijft; heeft TMDb een andere trailer van dezelfde soort en taal met 30 of 60 beelden per seconde, dan speelt die eerst.
+        <news lang="nl_NL">0.1.7: zolang een trailer in het kleine venster van een skin speelt, staat 'Afspelen synchroniseren met beeldscherm' van Kodi aan (Kodi toont het beeld dan in de maat van het 60 Hz-scherm), en daarna meteen weer terug; onderdeel van 'Vloeiend in een klein venster'.
+0.1.6: nieuwe instelling 'Vloeiend in een klein venster' (aan): een trailer van 24 beelden per seconde hapert in het kleine venster van een skin, waar Kodi op 60 Hz blijft; heeft TMDb een andere trailer van dezelfde soort en taal met 30 of 60 beelden per seconde, dan speelt die eerst.
 0.1.5: nieuwe instelling 'HDR-trailers (Kodi 22)': speelt de HDR-versie van YouTube (VP9 HDR) als die er is; HDR-beeld komt niet meer per ongeluk in het gewone 4K-beeld.
 0.1.4: Home-eigenschap lucent.trailers.zoom vertelt een skin hoeveel de trailer is ingezoomd (Kodi's inzoomen werkt niet in het videovenster van een skin).
 0.1.3: IMDb: eerst via de gegevensdienst van IMDb (GraphQL), dan de webpagina; het logbestand zegt wat IMDb terugstuurde als het misgaat.

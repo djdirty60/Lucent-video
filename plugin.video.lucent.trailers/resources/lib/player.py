@@ -16,6 +16,7 @@ import xbmc
 import xbmcgui
 import xbmcplugin
 
+import clock
 import common
 import imdb
 import proxy
@@ -283,6 +284,8 @@ def play(handle, params):
         item = None
     if item:
         common.log("trailer found in %.1fs" % (time.time() - started))
+        if common.setting("smooth") != "false" and clock.windowed():
+            clock.on()                                  # Kodi reads it when the video opens: before setResolvedUrl
         xbmcgui.Window(10000).setProperty(STARTING, str(int(time.time())))
         xbmcplugin.setResolvedUrl(handle, True, item)
         return

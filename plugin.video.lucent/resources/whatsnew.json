@@ -2,6 +2,22 @@
  "_comment": "Lucent Video: what's new per update, same item format as the skin's resources/whatsnew.json ([icon, heading nl, text nl, heading en, text en]). 'v' is the add-on version, 'label' what to show.",
  "versions": [
   {
+   "v": "1.0.11",
+   "label": "1.0.11",
+   "label_en": "1.0.11",
+   "date": "2026-11-30",
+   "at": "2026-11-30T21:00Z",
+   "items": [
+    [
+     "play",
+     "Trailer en film werken samen",
+     "Lucent Trailers zet tijdens een trailer in het kleine venster 'Afspelen synchroniseren met beeldscherm' van Kodi aan, voor vloeiender beeld. Start je daarna een film of aflevering, dan zet Lucent Video die instelling eerst weer uit, zodat Dolby en DTS gewoon naar je versterker gaan.",
+     "Trailer and film work together",
+     "During a trailer in the small window Lucent Trailers turns on Kodi's 'Sync playback to display', for smoother picture. When you then start a film or episode, Lucent Video turns that setting off first, so Dolby and DTS still go to your amplifier."
+    ]
+   ]
+  },
+  {
    "v": "1.0.10",
    "label": "1.0.10",
    "label_en": "1.0.10",

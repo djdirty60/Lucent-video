@@ -168,5 +168,5 @@ msgid "Smooth in a small window"
 msgstr ""
 
 msgctxt "#30073"
-msgid "A trailer of 24 frames a second judders in a skin's small window, because Kodi stays at 60 Hz there. When TMDb also has a trailer of the same kind and language at 30 or 60 frames a second, that one is chosen. In full screen every trailer plays smoothly."
+msgid "A trailer of 24 frames a second can judder in a skin's small window, because Kodi stays at 60 Hz there. When TMDb also has a trailer of the same kind and language at 30 or 60 frames a second, that one is chosen, and while a trailer plays in a small window Kodi's 'Sync playback to display' is on (put back right after). In full screen every trailer plays smoothly."
 msgstr ""

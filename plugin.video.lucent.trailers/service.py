@@ -12,6 +12,7 @@ import json  # noqa: E402
 import re  # noqa: E402
 import time  # noqa: E402
 
+import clock  # noqa: E402
 import common  # noqa: E402
 import proxy  # noqa: E402
 
@@ -81,6 +82,8 @@ class Watcher(xbmc.Player):
         except RuntimeError:
             path = ""
         ours = (started.isdigit() and time.time() - int(started) < 60) or "/m/yt_" in path
+        if not ours:
+            clock.off("something else plays")
         if ours:
             home.setProperty(PLAYING, "1")
             try:
@@ -94,16 +97,20 @@ class Watcher(xbmc.Player):
     def onPlayBackStopped(self):
         home.clearProperty(PLAYING)
         home.clearProperty(ZOOM)
+        clock.off("trailer stopped")
 
     def onPlayBackEnded(self):
         home.clearProperty(PLAYING)
         home.clearProperty(ZOOM)
+        clock.off("trailer stopped")
 
     def onPlayBackError(self):
         home.clearProperty(PLAYING)
         home.clearProperty(ZOOM)
+        clock.off("trailer stopped")
 
 home = xbmcgui.Window(10000)
+clock.off("Kodi started")                      # turned on for a trailer and not put back (Kodi stopped or crashed)
 try:
     server, port = proxy.start()
 except OSError as error:
@@ -114,6 +121,7 @@ if server:
     common.log("stream server on port %d" % port)
     watcher = Watcher()
     xbmc.Monitor().waitForAbort()
+    clock.off("Kodi stops")
     home.clearProperty(PLAYING)
     home.clearProperty(proxy.PORT_PROPERTY)
     server.shutdown()

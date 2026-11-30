@@ -297,6 +297,7 @@ def _no_trailer(limit=3.0):
     """The Lucent skin plays trailers on posters. A trailer still stopping while the film starts can disturb the
     switch to Dolby Vision on some boxes, so stop it and wait until it is really gone (at most a few seconds).
     The skin sets Home property nuvio.trailer.active while a trailer is on."""
+    _trailer_clock_back()
     if not _trailer_playing():
         return
     xbmc.executebuiltin("PlayerControl(Stop)")
@@ -306,6 +307,19 @@ def _no_trailer(limit=3.0):
             return
         waited += 0.1
     util.log("trailer stopped before the film (%.1fs)" % waited)
+
+
+def _trailer_clock_back():
+    """Lucent Trailers turns Kodi's 'Sync playback to display' on while a trailer plays in a small window (Home
+    property lucent.trailers.clock = "1") and back off when it stops. With it on Kodi allows no pass-through sound
+    (Dolby, DTS), and Kodi reads it when the film opens: so it goes back off here, before the film is handed over."""
+    if util.HOME.getProperty("lucent.trailers.clock") != "1":
+        return
+    import json
+    xbmc.executeJSONRPC(json.dumps({"jsonrpc": "2.0", "id": 1, "method": "Settings.SetSettingValue",
+                                    "params": {"setting": "videoplayer.usedisplayasclock", "value": False}}))
+    util.HOME.clearProperty("lucent.trailers.clock")
+    util.log("trailer: Kodi's sync to display put back off before the film")
 
 
 def lighter_than(source, order):
