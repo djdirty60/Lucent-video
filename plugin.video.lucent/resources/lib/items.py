@@ -13,6 +13,74 @@ def _plain(text):
     return str(text or "")
 
 
+# ---------------------------------------------------------------- picture and sound before you press play (Kodi 22)
+_PREFETCH = []
+SIZES = {"4k": (3840, 2160), "1440p": (2560, 1440), "1080p": (1920, 1080), "720p": (1280, 720)}
+VIDEO_CODECS = (("hevc", "hevc"), ("av1", "av1"), ("avc", "h264"))
+AUDIO_CODECS = (("truehd", "truehd"), ("dtsx", "dtshd_ma"), ("dtsma", "dtshd_ma"), ("dtshd", "dtshd_hra"), ("dts", "dts"),
+                ("ddplus", "eac3"), ("dd", "ac3"), ("flac", "flac"), ("opus", "opus"), ("pcm", "pcm"), ("aac", "aac"))
+CHANNELS = {"71": 8, "51": 6, "20": 2}
+
+
+def _prefetched(meta):
+    """The best source found beforehand for this film or episode (prefetch.py), or None. Read once per run."""
+    if not _PREFETCH:
+        import prefetch
+        store = util.load_json(prefetch.FILE, {})
+        _PREFETCH.append({k: v for k, v in store.items() if prefetch._fresh(v)})
+    import prefetch
+    entry = _PREFETCH[0].get(prefetch.key_of(meta["kind"], meta["tmdb"], meta.get("season"), meta.get("episode")))
+    sources = (entry or {}).get("sources") or []
+    return sources[0] if sources else None
+
+
+def stream_details(tag, meta):
+    """With a source found beforehand: its picture and sound as Kodi stream details, so the skin's badges (4K, HDR,
+    Dolby Vision, Atmos, 7.1, language) are right before you press play. Kodi 22 also takes the Dolby Vision
+    profile (7FEL)."""
+    if meta.get("kind") not in ("movie", "episode") or not meta.get("tmdb"):
+        return
+    try:
+        source = _prefetched(meta)
+    except (OSError, ValueError, KeyError, TypeError):
+        return
+    if not source:
+        return
+    import ranking
+    tags = ranking.tags_of(source)
+    width, height = SIZES.get(next((t for t in ("4k", "1440p", "1080p", "720p") if t in tags), ""), (0, 0))
+    codec = next((name for t, name in VIDEO_CODECS if t in tags), "")
+    hdr = "dolbyvision" if "dv" in tags else "hlg" if "hlg" in tags else "hdr10" if "hdr" in tags else ""
+    detail = "7FEL" if "fel" in tags else ""
+    duration = int(meta.get("runtime") or 0) * 60
+    try:
+        video = xbmc.VideoStreamDetail(width, height, 0.0, duration, codec, "", "", hdr, detail)
+    except TypeError:                                   # Kodi 21: no Dolby Vision detail yet
+        video = xbmc.VideoStreamDetail(width, height, 0.0, duration, codec, "", "", hdr)
+    tag.addVideoStream(video)
+    sound = next((name for t, name in AUDIO_CODECS if t in tags), "")
+    if "atmos" in tags and sound in ("", "eac3"):
+        sound = "eac3" if "ddplus" in tags else "truehd"
+    channels = next((n for t, n in CHANNELS.items() if t in tags), 0)
+    language = "nl" if "nl" in tags else (meta.get("lang") or "")
+    if sound or channels:
+        tag.addAudioStream(xbmc.AudioStreamDetail(channels, sound, language))
+
+
+def extra_fanart(item, tag, meta, art):
+    """More backgrounds than one: fanart1, fanart2 ... (the usual names skins read for a slideshow), and in Kodi 22
+    also the list of available fanart."""
+    more = [u for u in ((meta.get("gallery") or {}).get("fanart") or []) if u and u != meta.get("fanart")][:5]
+    if not more:
+        return
+    art.update({"fanart%d" % n: url for n, url in enumerate(more, 1)})
+    if hasattr(tag, "setAvailableFanart"):
+        try:
+            tag.setAvailableFanart([{"image": url} for url in [meta.get("fanart")] + more if url])
+        except (TypeError, RuntimeError):
+            pass
+
+
 TRAILERS = "plugin.video.lucent.trailers"
 _HAS_TRAILERS = []
 
@@ -62,6 +130,8 @@ def fill_tag(item, meta, playcount=None, resume=None, last_played="", default_id
     tag.setTitle(_plain(meta.get("title")))
     if meta.get("original_title") and meta["original_title"] != meta.get("title"):
         tag.setOriginalTitle(meta["original_title"])
+    if meta.get("lang") and hasattr(tag, "setOriginalLanguage"):      # Kodi 22
+        tag.setOriginalLanguage(meta["lang"])
     tag.setPlot(_plain(meta.get("plot")))
     tag.setTagLine(_plain(meta.get("reason") or meta.get("tagline")))
     tag.setMpaa(_plain(meta.get("mpaa")))
@@ -205,8 +275,10 @@ def title_item(meta, watched=False, resume=None, last_played="", counts=None):
         picture = posters.episode_url(meta, watched)       # the poster maker's episode picture, when one is set up
         if picture:
             art["thumb"] = picture
+    extra_fanart(item, item.getVideoInfoTag(), meta, art)
     item.setArt(art)
     fill_tag(item, meta, 1 if watched else 0, resume, last_played)
+    stream_details(item.getVideoInfoTag(), meta)
     item.setProperty("tmdb_id", str(meta["tmdb"]))
     item.setProperty("lucent_video", "1")
     if kind in ("movie", "tvshow"):

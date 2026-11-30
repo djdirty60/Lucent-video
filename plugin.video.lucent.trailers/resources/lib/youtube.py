@@ -109,8 +109,9 @@ def _format(item):
     return fmt
 
 
-def pick(data, max_height):
-    """The picture streams to offer: H.264 up to 1080p; VP9 only above what H.264 covers (YouTube has no H.264 above
+def pick(data, max_height, hdr=False):
+    """With hdr: only the HDR picture streams (VP9 profile 2, 'vp09.02...') when the video has them.
+The picture streams to offer: H.264 up to 1080p; VP9 only above what H.264 covers (YouTube has no H.264 above
     1080p). The highest height under the limit is the target; lower ones stay so the player can step down."""
     videos = [f for f in data["formats"] if f["kind"] == "video"]
     if not videos:
@@ -118,9 +119,16 @@ def pick(data, max_height):
     heights = sorted({f["height"] for f in videos if f["height"]})
     under = [h for h in heights if h <= max_height]
     target = max(under) if under else min(heights)
+    if hdr:
+        bright = [f for f in videos if f["codecs"].startswith("vp09.02") and f["height"] <= target]
+        if bright:
+            audio = sorted((f for f in data["formats"] if f["kind"] == "audio" and f["mime"] == "audio/mp4"),
+                           key=lambda f: -f["bitrate"])[:2]
+            return bright, audio
     avc = [f for f in videos if f["codecs"].startswith("avc1") and f["height"] <= target]
     avc_heights = {f["height"] for f in avc}
-    vp9 = [f for f in videos if f["codecs"].startswith("vp") and f["height"] <= target and f["height"] not in avc_heights]
+    vp9 = [f for f in videos if f["codecs"].startswith("vp") and not f["codecs"].startswith("vp09.02")
+           and f["height"] <= target and f["height"] not in avc_heights]     # vp09.02 = HDR: only with the HDR setting
     if max_height < 1440:
         vp9 = []                                        # VP9 only when 4K is allowed: software VP9 is slow on weak boxes
     audio = sorted((f for f in data["formats"] if f["kind"] == "audio" and f["mime"] == "audio/mp4"),
@@ -128,9 +136,13 @@ def pick(data, max_height):
     return avc + vp9, audio
 
 
-def manifest(data, max_height, relay):
+def has_hdr(data):
+    return any(f["kind"] == "video" and f["codecs"].startswith("vp09.02") for f in data["formats"])
+
+
+def manifest(data, max_height, relay, hdr=False):
     """A DASH manifest (MPD) for InputStream Adaptive. relay(url) gives the address through the local proxy."""
-    videos, audio = pick(data, max_height)
+    videos, audio = pick(data, max_height, hdr)
     if not videos or not audio:
         return None, 0, 0
 

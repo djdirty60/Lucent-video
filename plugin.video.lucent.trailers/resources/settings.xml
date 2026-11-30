@@ -29,6 +29,9 @@
         <setting id="search" type="boolean" label="30034" help="30035">
           <level>0</level><default>true</default><control type="toggle"/>
         </setting>
+        <setting id="hdr" type="boolean" label="30070" help="30071">
+          <level>0</level><default>false</default><control type="toggle"/>
+        </setting>
         <setting id="fill_wide" type="boolean" label="30060" help="30061">
           <level>0</level><default>true</default><control type="toggle"/>
         </setting>

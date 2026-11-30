@@ -84,7 +84,8 @@ def youtube_item(video_id, label):
 
     def relay(url):
         return proxy.relay_url(port, url) if port else url
-    mpd, width, height = youtube.manifest(data, max_height(), relay)
+    hdr = KODI >= 22 and common.setting("hdr") == "true" and youtube.has_hdr(data)
+    mpd, width, height = youtube.manifest(data, max_height(), relay, hdr)
     if mpd:
         path = proxy.write_mpd("yt_%s.mpd" % video_id, mpd)
         item = _item(label or data["title"], proxy.mpd_url(port, "yt_%s.mpd" % video_id) if port else path)
@@ -98,7 +99,7 @@ def youtube_item(video_id, label):
                              "&".join("%s=%s" % (k, common.quote(v)) for k, v in youtube.STREAM_HEADERS.items()))
         if width and height:
             item.setProperty("inputstream.adaptive.stream_res", "%dx%d" % (width, height))
-        common.log("YouTube %s: DASH up to %dp%s" % (video_id, height, "" if port else " (without proxy)"))
+        common.log("YouTube %s: DASH up to %dp%s%s" % (video_id, height, " HDR" if hdr else "", "" if port else " (without proxy)"))
         return item
     single = youtube.muxed(data)
     if single:
