@@ -32,10 +32,14 @@ def windowed():
 def on():
     """Before a trailer starts in a small window: sync to the display, when it is off."""
     try:
-        value = (_rpc("Settings.GetSettingValue", {"setting": SETTING}) or {}).get("value")
+        answer = _rpc("Settings.GetSettingValue", {"setting": SETTING})
     except Exception:  # noqa: BLE001
+        answer = None
+    value = answer.get("value") if isinstance(answer, dict) else None
+    if value is None:
+        common.log("smooth: this Kodi does not have the setting 'Sync playback to display' (no answer for %s)" % SETTING)
         return
-    if value is not False:
+    if value is True:
         common.log("smooth: sync to display was already on")
         return
     _rpc("Settings.SetSettingValue", {"setting": SETTING, "value": True})
