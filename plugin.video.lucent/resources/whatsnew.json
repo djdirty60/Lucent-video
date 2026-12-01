@@ -2,6 +2,22 @@
  "_comment": "Lucent Video: what's new per update, same item format as the skin's resources/whatsnew.json ([icon, heading nl, text nl, heading en, text en]). 'v' is the add-on version, 'label' what to show.",
  "versions": [
   {
+   "v": "1.0.12",
+   "label": "1.0.12",
+   "label_en": "1.0.12",
+   "date": "2026-12-01",
+   "at": "2026-12-01T15:00Z",
+   "items": [
+    [
+     "subtitles",
+     "Ondertitel onderaan bij de volgende aflevering",
+     "Start de volgende aflevering via het kaartje Volgende aflevering, dan stopt Lucent eerst de vorige. Kodi begint dan opnieuw, net als na stoppen en opnieuw afspelen, en de ondertitel staat weer onderaan. Je ziet heel even het beginscherm.",
+     "Subtitle at the bottom for the next episode",
+     "When the next episode starts from the Next episode card, Lucent stops the previous one first. Kodi then starts fresh, just like after stopping and playing again, and the subtitle is at the bottom again. You see the Home screen for a moment."
+    ]
+   ]
+  },
+  {
    "v": "1.0.11",
    "label": "1.0.11",
    "label_en": "1.0.11",

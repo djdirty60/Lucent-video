@@ -333,7 +333,19 @@ class Watcher(xbmc.Player):
     def play_next(self, meta):
         following, self.following = self.following, None
         self.auto_next = False
-        self.next_at = time.time()          # started while this one is still playing: its subtitle needs a fresh start
+        self.next_at = time.time()
+        if self.isPlayingVideo():
+            # Started while the previous episode still played, Kodi kept that video's subtitle place (the subtitle stood
+            # at the top until you stopped and started again). So the previous one is stopped first and the next one
+            # starts fresh, like after a stop. finish() first: progress saved, and the stop is no 'link dropped'.
+            self.finish()
+            self.stop()
+            monitor, waited = xbmc.Monitor(), 0.0
+            while self.isPlayingVideo() and waited < 5:
+                if monitor.waitForAbort(0.1):
+                    return
+                waited += 0.1
+            util.log("next episode: the previous one stopped first (%.1fs), the next starts fresh" % waited)
         xbmc.executebuiltin("RunPlugin(%s)" % util.url_for(action="play", type="episode", tmdb=meta["tmdb"], season=following["season"],
                                                            episode=following["episode"], autoplay=1, **{"with": ",".join(meta.get("together") or [])}))
 
