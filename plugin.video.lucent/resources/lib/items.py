@@ -338,6 +338,9 @@ def folder(label, url, icon="DefaultFolder.png"):
 _MEDIA = {}
 
 
+TINT = None                                     # set by router.py: the colour of the folder being listed
+
+
 def _menu_media():
     if "path" not in _MEDIA:
         import xbmcvfs
@@ -368,8 +371,13 @@ def menu_look(item, url):
         (icon, tint), nl, en = menudata.FALLBACK[key.split(":")[0]], "", ""
     else:
         return
-    name = menudata.card_name(icon, tint)
     folder_path = _menu_media()
+    if TINT and TINT != tint:                   # inside a folder: the folder's colour, when that card exists
+        if os.path.exists(os.path.join(folder_path, menudata.card_name(icon, TINT) + "_sq.jpg")):
+            tint = TINT
+        else:
+            util.log("menu card missing: %s" % menudata.card_name(icon, TINT))
+    name = menudata.card_name(icon, tint)
     wide, square, poster = (os.path.join(folder_path, name + end) for end in (".jpg", "_sq.jpg", "_poster.jpg"))
     item.setArt({"thumb": square, "icon": square, "poster": poster, "landscape": wide,
                  "fanart": os.path.join(folder_path, "fanart.jpg")})

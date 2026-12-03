@@ -1356,6 +1356,18 @@ FOLDERS = {"people": people, "tmdbmenu": tmdb_menu, "kompasmenu": kompas_menu, "
            "collections": collections, "countries": countries}
 
 
+# the colour of the cards inside a folder: the colour of the folder itself on Home (see menudata.TINTS)
+FOLDER_TINT = {"collections": "film", "fel": "film", "tools": "tools", "traktmenu": "lists", "traktlists": "lists",
+               "publiclists": "lists", "floppylists": "lists", "mdblistmenu": "lists", "mdblists": "lists", "tmdbmenu": "lists",
+               "kompasmenu": "kompas", "searchmenu": "search", "easynews_search": "search", "services": "discover"}
+BY_TYPE = ("menu", "studios", "decades", "genres", "countries", "awards")
+
+
+def _folder_tint(action, params):
+    if action in BY_TYPE and params.get("type") in ("movie", "tvshow"):
+        return "film" if params["type"] == "movie" else "tv"
+    return FOLDER_TINT.get(action)
+
 def run(argv):
     """Runs one call. A button in the settings (…&back=<category>) brings you back to that part of the settings
     afterwards: Kodi closes the settings for such a button, and settings changed while they are open would be lost."""
@@ -1650,6 +1662,7 @@ def _run(argv):
                 return xbmcplugin.endOfDirectory(handle, succeeded=False)
             xbmcgui.Dialog().ok("Lucent", T("Vul eerst je TMDB-sleutel in bij de instellingen.", "Enter your TMDB key in the settings first."))
             return xbmcplugin.endOfDirectory(handle, succeeded=False)
+        items.TINT = _folder_tint(action, params)      # every card in a folder gets the colour of that folder
         return FOLDERS[action](handle, params)
     except util.HttpError as error:
         util.log("%s: %s" % (action, error), xbmc.LOGERROR)

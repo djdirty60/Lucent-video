@@ -2,6 +2,22 @@
  "_comment": "Lucent Video: what's new per update, same item format as the skin's resources/whatsnew.json ([icon, heading nl, text nl, heading en, text en]). 'v' is the add-on version, 'label' what to show.",
  "versions": [
   {
+   "v": "1.0.18",
+   "label": "1.0.18",
+   "label_en": "1.0.18",
+   "date": "2026-12-03",
+   "at": "2026-12-03T17:00Z",
+   "items": [
+    [
+     "layout",
+     "Eén kleur per map",
+     "Alle afbeeldingen in een map hebben nu de kleur van die map: in Films alles in de kleur van Films, in Series alles in de kleur van Series, en zo ook in Hulpmiddelen, Mijn lijsten, Kompas en Zoeken. Ook de mappen daarin (zoals Per land, Per decennium en Dolby Vision FEL) houden die kleur.",
+     "One colour per folder",
+     "Every picture in a folder now has the colour of that folder: in Movies everything in the colour of Movies, in Series in the colour of Series, and the same in Tools, My lists, Kompas and Search. Folders inside them (such as By country, By decade and Dolby Vision FEL) keep that colour too."
+    ]
+   ]
+  },
+  {
    "v": "1.0.17",
    "label": "1.0.17",
    "label_en": "1.0.17",

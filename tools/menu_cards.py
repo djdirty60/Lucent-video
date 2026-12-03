@@ -135,12 +135,51 @@ def draw(name, icon, tint):
     return paths
 
 
+def recolour(name):
+    """A card in another colour: the white icon of an existing card of the same icon, on a new background."""
+    tint, icon = name.split("_", 1)
+    have = sorted(f for f in os.listdir(OUT) if f.endswith("_%s_sq.jpg" % icon) and f.split("_", 1)[1] == icon + "_sq.jpg")
+    if not have:
+        sys.exit("no card with icon %s to take it from" % icon)
+    source = have[0][:-len("_sq.jpg")]
+    for end, ((w, h), _size, _centre, accent) in SIZES.items():
+        src = Image.open(os.path.join(OUT, source + end + ".jpg")).convert("RGB")
+        mask = src.convert("L").point(lambda v: 0)
+        mp, sp = mask.load(), src.load()
+        for y in range(h):
+            for x in range(w):
+                low = min(sp[x, y])
+                mp[x, y] = int(max(0, min(255, (low - 70) * 255 / (242 - 70))))
+        img = background(w, h, tint)
+        img.paste(Image.new("RGB", (w, h), WHITE), (0, 0), mask)
+        if accent:
+            big = img.resize((w * SS, h * SS), Image.BILINEAR)
+            d = ImageDraw.Draw(big)
+            x0, y0, x1, y1 = accent
+            d.rounded_rectangle([(x0 - 2) * SS, (y0 - 2) * SS, (x1 + 2) * SS, (y1 + 2) * SS], radius=2 * SS,
+                                fill=tuple(int(c) for c in background(1, 1, tint).getpixel((0, 0))))
+            img = big.resize((w, h), Image.LANCZOS)
+            img.paste(background(w, h, tint).crop((x0 - 3, y0 - 3, x1 + 4, y1 + 4)), (x0 - 3, y0 - 3))
+            d = ImageDraw.Draw(img)
+            d.rounded_rectangle(accent, radius=2, fill=ACCENT)
+        img.save(os.path.join(OUT, name + end + ".jpg"), quality=90)
+    print("recoloured", name, "from", source)
+
+
 def missing():
     have = {f[:-4] for f in os.listdir(OUT) if f.endswith(".jpg")}
     return {name: it for name, it in menudata.cards().items() if name not in have}
 
 
 def main():
+    names = [a for a in sys.argv[1:] if not a.startswith("--")]
+    for name in names:                          # cards a folder needs in its own colour
+        if not os.path.exists(os.path.join(OUT, name + "_sq.jpg")):
+            icon = name.split("_", 1)[1]
+            if icon in ICONS:
+                draw(name, icon, name.split("_", 1)[0])
+            else:
+                recolour(name)
     todo = missing()
     unknown = [n for n, (icon, _t) in todo.items() if icon not in ICONS]
     if unknown:
