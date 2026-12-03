@@ -768,9 +768,11 @@ def direct(url):
 
 def _read_head(url, size):
     """The first `size` bytes of an Easynews file (login from the address, in a header; never in the log)."""
-    address, _, _extra = url.partition("|")
+    address, _, extra = url.partition("|")
     parts = urllib.parse.urlsplit(address)
-    head = {"User-Agent": AGENT, "Range": "bytes=0-%d" % (size - 1)}
+    head = {"User-Agent": AGENT}
+    head.update(dict(urllib.parse.parse_qsl(extra)))        # 1.0.25: headers an AIOStreams address asks for
+    head["Range"] = "bytes=0-%d" % (size - 1)
     if parts.username:
         login = "%s:%s" % (urllib.parse.unquote(parts.username), urllib.parse.unquote(parts.password or ""))
         head["Authorization"] = "Basic " + base64.b64encode(login.encode("utf-8")).decode("ascii")

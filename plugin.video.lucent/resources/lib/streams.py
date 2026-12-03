@@ -73,25 +73,23 @@ def _code(language):
     return word[:2].upper() if word.isalpha() and len(word) > 2 else ""
 
 
-def tracks_of(parsed):
-    """1.0.24: the real audio and subtitle tracks AIOStreams read from the file itself (its media info, from playing it
-    once or from StremThru), as 'Audio NL·EN · Ondertitels NL·EN·FR'; '' when AIOStreams only knows the name."""
+def track_flags(parsed):
+    """1.0.25: the real audio and subtitle languages AIOStreams read from the file itself (its media info, from playing
+    it once or from StremThru) as language badges: your language first, at most 3 of each, only languages Lucent has a
+    badge for. [] when AIOStreams only knows the name."""
     if parsed.get("mediaInfoQuality") != "probe":
-        return ""
-    def codes(tracks, limit=4):
+        return []
+    mine = mylang.code().upper()
+    def codes(tracks):
         out = []
         for track in tracks or []:
             code = _code(track.get("lang")) if isinstance(track, dict) else ""
-            if code and code not in out:
+            if code.lower() in mylang.LANGS and code not in out:
                 out.append(code)
-        return "·".join(out[:limit]) + (" +%d" % (len(out) - limit) if len(out) > limit else "")
-    audio, subs = codes(parsed.get("audioTracks")), codes(parsed.get("subtitleTracks"))
-    parts = []
-    if audio:
-        parts.append(util.T("Audio ", "Audio ") + audio)
-    if subs:
-        parts.append(util.T("Ondertitels ", "Subtitles ") + subs)
-    return " · ".join(parts)
+        out.sort(key=lambda c: c != mine)       # stable: your language first, the rest in the file's order
+        return out[:3]
+    return (["aio_%s" % c for c in codes(parsed.get("audioTracks"))]
+            + ["aio_%s-SUBS" % c for c in codes(parsed.get("subtitleTracks"))])
 
 
 def flags_of(parsed, name):
@@ -128,6 +126,7 @@ def flags_of(parsed, name):
         out.append("aio_MULTI")
     if any(mylang.is_mine(l) for l in parsed.get("subtitles") or []):
         out.append(mylang.subs_flag())
+    out += track_flags(parsed)
     seen = []
     return [f for f in out if not (f in seen or seen.append(f))]
 
@@ -206,7 +205,7 @@ def convert(raw, include_uncached=True):
             flags = flags + [f for f in usenet._flags(name) if f not in flags]      # noqa: SLF001 - same add-on
         out.append({
             "flags": flags,
-            "meta": " · ".join(p for p in (service_name, addon, indexer, size_label, tracks_of(parsed)) if p),
+            "meta": " · ".join(p for p in (service_name, addon, indexer, size_label) if p),
             "always": kind in ("usenet", "http"),        # nothing to cache: 'CACHED' would say nothing
             "url": with_headers(stream["url"], hints),
             "name": name,

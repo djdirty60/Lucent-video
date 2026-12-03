@@ -2,6 +2,29 @@
  "_comment": "Lucent Video: what's new per update, same item format as the skin's resources/whatsnew.json ([icon, heading nl, text nl, heading en, text en]). 'v' is the add-on version, 'label' what to show.",
  "versions": [
   {
+   "v": "1.0.25",
+   "label": "1.0.25",
+   "label_en": "1.0.25",
+   "date": "2026-12-03",
+   "at": "2026-12-03T22:17:00Z",
+   "items": [
+    [
+     "info",
+     "AIOStreams: talen uit het bestand als labels",
+     "De echte audio- en ondertiteltalen die AIOStreams uit het bestand haalt, staan nu als taallabels bij de bron (jouw taal eerst, hooguit drie van elk), niet meer als tekst achter de grootte.",
+     "AIOStreams: languages from the file as badges",
+     "The real audio and subtitle languages AIOStreams reads from the file are now language badges on the source (your language first, at most three of each), no longer text after the size."
+    ],
+    [
+     "star",
+     "FEL ook bij AIOStreams",
+     "Lucent leest nu ook bij AIOStreams-bronnen het begin van een Blu-ray-bestand met Dolby Vision, net als bij Usenet en Easynews: bij bronnen die klaarstaan (cached) én bij Easynews en Usenet via AIOStreams. Zo krijgt een FEL- of MEL-bestand het juiste label, ook als AIOStreams dat zelf niet weet.",
+     "FEL for AIOStreams too",
+     "Lucent now also reads the start of a Blu-ray file with Dolby Vision for AIOStreams sources, as it does for Usenet and Easynews: cached ones and Easynews and Usenet through AIOStreams. So a FEL or MEL file gets the right label even when AIOStreams does not know it."
+    ]
+   ]
+  },
+  {
    "v": "1.0.24",
    "label": "1.0.24",
    "label_en": "1.0.24",

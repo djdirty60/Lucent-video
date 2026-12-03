@@ -154,7 +154,10 @@ class Sources(Base):
         """Easynews Dolby Vision files from a Blu-ray (where profile 7 lives): FEL or MEL read from their first
         megabytes, like the Usenet check, for the top few. The label is set and the order made again."""
         import usenet
-        todo = [s for s in self.sources if s.get("service") == "EASYNEWS" and "DV" in (s.get("flags") or [])
+        def readable(s):        # 1.0.25: also AIOStreams files: cached debrid, and its Easynews and Usenet ('always')
+            return s.get("service") == "EASYNEWS" or (s.get("scraper") == "AIOStreams" and str(s.get("url", "")).startswith("http")
+                                                      and (s.get("cached") is True or s.get("always")))
+        todo = [s for s in self.sources if readable(s) and "DV" in (s.get("flags") or [])
                 and {"REMUX", "BLURAY"} & set(s.get("flags") or []) and not {"aio_FEL", "aio_MEL"} & set(s.get("flags") or [])][:EASYNEWS_DOLBY]
         changed = False
         for source in todo:
@@ -163,7 +166,7 @@ class Sources(Base):
             try:
                 kind = usenet.dovi_kind(source)
             except Exception as error:      # noqa: BLE001 - only a label
-                util.log("easynews: Dolby Vision not read (%s)" % type(error).__name__)
+                util.log("sources: Dolby Vision not read (%s)" % type(error).__name__)
                 continue
             label = {"fel": "aio_FEL", "mel": "aio_MEL", "p7": "aio_P7"}.get(kind)
             if label:
@@ -171,7 +174,7 @@ class Sources(Base):
                 changed = True
                 self._show_flags(source)        # the new label on its row, in place (the list is not built again)
         if changed and not self.done:
-            util.log("easynews: Dolby Vision read for %d file(s)" % len(todo))
+            util.log("sources: Dolby Vision read for %d file(s)" % len(todo))
             self._rerank()                      # built again only when the order really changed, like the Usenet check
 
     def _show_flags(self, source):
@@ -566,7 +569,7 @@ def _with_scraper(source):
 
 EARLY_NZBS = 2                    # NZBs fetched beforehand for the top Usenet releases while the list is open
 EXTRA_CHECKS = 4                  # at most this many releases checked in place of checked ones that fell away
-EASYNEWS_DOLBY = 4                # Easynews Blu-ray Dolby Vision files read for FEL / MEL while the list is open
+EASYNEWS_DOLBY = 6                # Easynews / cached AIOStreams Blu-ray Dolby Vision files read for FEL / MEL while the list is open
 SEARCH_DONE = {}                  # when the last search finished (player.py), for the log line when the list is up
 
 
