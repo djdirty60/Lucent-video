@@ -6,7 +6,7 @@
 
 <p align="center">
   Movies and series for Kodi – made for the <a href="https://github.com/djdirty60/Lucent">Lucent</a> skin, working in any skin.<br>
-  <b>1.0.0 RC 1</b> · Kodi 20 and newer · MIT licence
+  <b>1.0.25</b> · Kodi 20 and newer · MIT licence
 </p>
 
 <p align="center">
@@ -20,15 +20,22 @@
 **Browse**
 - Trending, popular, top rated, now playing, decades, genres, studios and awards (Oscars, Emmys, Palme d'Or) – all from TMDB.
 - Streaming services, a calendar of new episodes, new seasons announced, and *coming soon* from your watchlist.
+- Collections, films and series per country (22 countries), and your TMDB account's own lists.
 - **Kompas** learns from your ratings and suggests what to watch. *What shall we watch?* helps when you can't decide.
+- **Dolby Vision FEL films:** the public FEL lists, with *On your lists in FEL* first, and an optional notice when a film from your lists turns out to be FEL.
+- **Cinema night:** say how much time you have, and Lucent pairs a film from your watchlist with a short episode before it, like a short film before the main feature.
 
 **Play**
-- With your own sources: an AIOStreams address, Easynews, TorBox, Real-Debrid, AllDebrid, Premiumize, or the scraper packs CocoScrapers, FenomScrapers and OpenScrapers. Lucent Video ships no sources of its own.
+- With your own sources: an AIOStreams address (with its debrid, Easynews and Usenet results), Easynews (also its own search), TorBox, Real-Debrid, AllDebrid, Premiumize, or the scraper packs CocoScrapers, FenomScrapers and OpenScrapers. Lucent Video ships no sources of its own.
 - **Usenet, built in.** Your own Newznab indexers and NNTP providers (with a backup provider), no download client needed: the film plays straight from Usenet while it streams, also from RAR and 7z releases.
   - Before you choose, the best releases are checked at your provider: *✓ complete* or *97% complete*, and the audio and subtitle languages that are really inside the file.
+  - Season packs play the right episode straight from the pack.
   - The optional fast reader **vfs.lucent** (Android, Linux including CoreELEC / LibreELEC, and Windows) reads in parallel, skips at once using the film's own index, and lets chapter pictures wait for the film.
   - A statistics screen shows per provider and per indexer the data, speed, latency, missing articles and searches.
-- **Smart ranking.** Picture comes first (resolution, Dolby Vision, HDR, IMAX), then sound (Atmos, TrueHD, channels). Dubbed releases go below the original language, red flags always go to the bottom, and *Why on top?* explains the choice.
+- **Smart ranking.** Picture comes first (resolution, Dolby Vision, HDR, IMAX), then sound (Atmos, TrueHD, channels). Dolby Vision with HDR goes above Dolby Vision only, a season pack above an equal single episode, dubbed releases below the original language, and red flags always to the bottom. *Why on top?* explains the choice, and you can set your own order.
+- **Reads release names well:** all common spellings of sound and picture (TrueHD, DTS-HD MA, DTS:X, DD+ Atmos/DDPA, E-AC-3, FLAC, PCM, BD-REMUX, DVDRip, 2CH/6CH/8CH …) become clear badges.
+- **Knows what is really in the file.** For Blu-ray files with Dolby Vision, Lucent reads the start of the file and labels it **FEL** or **MEL** – for Usenet, Easynews and AIOStreams (cached debrid, and Easynews and Usenet through AIOStreams). When AIOStreams has read a file itself, its real audio and subtitle languages and its Dolby Vision profile become badges too.
+- Easynews waits a moment and tries again when it is busy, instead of giving no sources.
 - Sources for the next episode, or for *tonight*, are looked up beforehand, so playback starts at once.
 
 **While watching**
@@ -44,12 +51,14 @@
 - Rows for your Home screen in any skin, filled and refreshed by themselves.
 
 **Kodi library**
-- Put films and series in Kodi's own library, kept up to date by themselves, with artwork from MediUX, TMDB and fanart.tv (including collection posters to choose from).
+- Put films and series in Kodi's own library, kept up to date by themselves. Lucent writes standard .nfo files with only the TMDB address, like other add-ons, so Kodi's own scraper fetches titles, plots, posters and episodes online. Lucent never refreshes them behind your back: artwork you choose yourself stays.
 - In the library's menu: choose a source, watched, watchlist, *Ready for tonight*, the marathon planner and *Get the season ready*. In the Lucent skin these sit at the top of the menu.
 
 **Extras**
 - **Homey movie night:** lights down when a film starts, slowly up at the credits. See [README-HOMEY.md](README-HOMEY.md) (Nederlands: [LEESMIJ-HOMEY.md](LEESMIJ-HOMEY.md)).
-- Type with your phone, a marathon planner, your year of watching, and backups of your settings.
+- Type with your phone, a marathon planner, and backups of your settings.
+- **Your year of watching:** hours watched, and how much of it was Dolby Vision, FEL and HDR.
+- **What's new** lists every update, in English and Dutch.
 
 <p align="center">
   <img src="docs/skip-intro.jpg" width="400" alt="Skip intro">
@@ -107,7 +116,7 @@ Lucent uses Trakt but is not endorsed or certified by Trakt. Film and series dat
 
 ## Feedback
 
-It's a release candidate, so please report bugs and ideas in the [issues of this repository](https://github.com/djdirty60/Lucent-video/issues). *Make an error report* in the settings makes a report you can attach; it holds no keys or addresses.
+Please report bugs and ideas in the [issues of this repository](https://github.com/djdirty60/Lucent-video/issues). *Make an error report* in the settings makes a report you can attach; it holds no keys or addresses.
 
 ## Made with AI
 
