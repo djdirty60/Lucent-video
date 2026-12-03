@@ -55,6 +55,45 @@ QUALITY = {"BLURAY REMUX": "REMUX", "BLURAY": "BLURAY", "WEB-DL": "WEB", "WEBRIP
 ENCODE = {"HEVC": "HEVC", "AVC": "AVC", "AV1": "AV1", "XVID": "XVID", "DIVX": "DIVX"}
 
 
+OTHER_CODES = {"japanese": "JA", "korean": "KO", "chinese": "ZH", "mandarin": "ZH", "cantonese": "YUE", "hindi": "HI",
+               "arabic": "AR", "ukrainian": "UK", "greek": "EL", "hebrew": "HE", "thai": "TH", "vietnamese": "VI",
+               "indonesian": "ID", "malay": "MS", "tamil": "TA", "telugu": "TE", "persian": "FA", "bulgarian": "BG",
+               "croatian": "HR", "serbian": "SR", "slovenian": "SL", "slovak": "SK", "estonian": "ET", "latvian": "LV",
+               "lithuanian": "LT", "icelandic": "IS", "catalan": "CA", "latino": "ES-LA", "portuguese (brazil)": "PT-BR"}
+
+
+def _code(language):
+    """'Dutch', 'nld', 'Portuguese (Brazil)' from AIOStreams as a short code: NL, PT-BR; '' when unknown."""
+    word = (language or "").strip().lower()
+    if word in OTHER_CODES:
+        return OTHER_CODES[word]
+    for code, row in mylang.LANGS.items():
+        if word in row[4] or word == row[0].lower():
+            return code.upper()
+    return word[:2].upper() if word.isalpha() and len(word) > 2 else ""
+
+
+def tracks_of(parsed):
+    """1.0.24: the real audio and subtitle tracks AIOStreams read from the file itself (its media info, from playing it
+    once or from StremThru), as 'Audio NL·EN · Ondertitels NL·EN·FR'; '' when AIOStreams only knows the name."""
+    if parsed.get("mediaInfoQuality") != "probe":
+        return ""
+    def codes(tracks, limit=4):
+        out = []
+        for track in tracks or []:
+            code = _code(track.get("lang")) if isinstance(track, dict) else ""
+            if code and code not in out:
+                out.append(code)
+        return "·".join(out[:limit]) + (" +%d" % (len(out) - limit) if len(out) > limit else "")
+    audio, subs = codes(parsed.get("audioTracks")), codes(parsed.get("subtitleTracks"))
+    parts = []
+    if audio:
+        parts.append(util.T("Audio ", "Audio ") + audio)
+    if subs:
+        parts.append(util.T("Ondertitels ", "Subtitles ") + subs)
+    return " · ".join(parts)
+
+
 def flags_of(parsed, name):
     """Names of the badge pictures for this source, in the order they are shown."""
     out = []
@@ -66,8 +105,10 @@ def flags_of(parsed, name):
         out.append("aio_FEL")
     elif re.search(r"(?:^|[ ._\-\[(])MEL(?=$|[ ._\-\])])", name, re.I):
         out.append("aio_MEL")                   # profile 7 with a minimal enhancement layer, as the name says
-    elif re.search(r"(?:^|[ ._\-\[(])(?:DV[ ._-]?)?P7(?=$|[ ._\-\])])", name, re.I):
-        out.append("aio_P7")
+    elif re.search(r"(?:^|[ ._\-\[(])(?:DV[ ._-]?)?P7(?=$|[ ._\-\])])", name, re.I) or parsed.get("dvProfile") == 7:
+        out.append("aio_P7")                    # 1.0.24: also when AIOStreams read profile 7 from the file itself
+    if parsed.get("dvProfile") and not any(f in out for f in ("DV", "DV2")):
+        out.insert(0, "DV")                     # the file has Dolby Vision even when the name does not say so
     if "IMAX" in [t.upper() for t in parsed.get("visualTags") or []] or re.search(r"(?:^|[ ._\-\[(])IMAX(?=$|[ ._\-\])])", name, re.I):
         out.append("aio_IMAX")
     encode = ENCODE.get((parsed.get("encode") or "").upper())
@@ -165,7 +206,7 @@ def convert(raw, include_uncached=True):
             flags = flags + [f for f in usenet._flags(name) if f not in flags]      # noqa: SLF001 - same add-on
         out.append({
             "flags": flags,
-            "meta": " · ".join(p for p in (service_name, addon, indexer, size_label) if p),
+            "meta": " · ".join(p for p in (service_name, addon, indexer, size_label, tracks_of(parsed)) if p),
             "always": kind in ("usenet", "http"),        # nothing to cache: 'CACHED' would say nothing
             "url": with_headers(stream["url"], hints),
             "name": name,

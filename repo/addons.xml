@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <addons>
-<addon id="plugin.video.lucent" version="1.0.23" name="Lucent Video" provider-name="Wilfried van der Voort">
+<addon id="plugin.video.lucent" version="1.0.24" name="Lucent Video" provider-name="Wilfried van der Voort">
     <requires>
         <import addon="xbmc.python" version="3.0.1"/>
     </requires>
@@ -101,7 +101,8 @@
         <disclaimer lang="nl_NL">Dit product gebruikt de TMDB API, maar is niet goedgekeurd of gecertificeerd door TMDB. Lucent gebruikt Trakt, maar is niet goedgekeurd of gecertificeerd door Trakt.</disclaimer>
         <platform>all</platform>
         <license>MIT</license>
-        <news>1.0.23: the More menu on the info page shows every option once and leaves out what the page already has as a button or tab.
+        <news>1.0.24: AIOStreams sources show the real audio and subtitle languages from the file when AIOStreams has read it, and the Dolby Vision profile from the file gives the DV and P7 labels.
+1.0.23: the More menu on the info page shows every option once and leaves out what the page already has as a button or tab.
 1.0.22: the library gets standard .nfo files with only the TMDB address, like other add-ons, and no files per episode: Kodi fetches everything online itself and Lucent no longer refreshes titles, so posters you choose stay.
 1.0.21: many more sound and picture spellings are read in file names (TrueHD, DTS-HD MA, DTS:X, DDPA, E-AC-3, FLAC, PCM, BD-REMUX, DVDRip and more); Dolby Vision with HDR above Dolby Vision only, and a season pack above an equal single episode; Easynews waits and tries once more when it is busy (429); every library episode gets its own TMDB number; the times in What's new are the real publishing times again.
 1.0.20: 10-bit no longer lifts a small encode above a REMUX in the order of sources; it only counts when all else is equal.
@@ -198,7 +199,8 @@
 1.0.0~rc1: release candidate 1. Background search skips titles that found nothing for 3 hours; the NZB of the two best Usenet releases is fetched while the source list is open; audio languages show per release right away; fast reader 0.1.4 (precise skips from the MKV index, chapter pictures wait for the film).
 1.0.0 beta 1, update 91: searching no longer waits for a slow subtitle source (at most 2 s); Podnapisi removed.
 1.0.0 beta 1, update 90: the skin's own menu on an episode in the series page gets the Lucent options of that episode.</news>
-        <news lang="nl_NL">1.0.23: het menu Meer op de infopagina toont elke keuze één keer en laat weg wat de pagina al als knop of tab heeft.
+        <news lang="nl_NL">1.0.24: AIOStreams-bronnen tonen de echte audio- en ondertiteltalen uit het bestand als AIOStreams het heeft onderzocht, en het Dolby Vision-profiel uit het bestand geeft de labels DV en P7.
+1.0.23: het menu Meer op de infopagina toont elke keuze één keer en laat weg wat de pagina al als knop of tab heeft.
 1.0.22: de bibliotheek krijgt standaard .nfo-bestanden met alleen het TMDB-adres, net als andere add-ons, en geen bestanden per aflevering: Kodi haalt alles zelf online op en Lucent vernieuwt geen titels meer, dus posters die je kiest blijven staan.
 1.0.21: veel meer schrijfwijzen van geluid en beeld in bestandsnamen worden herkend (TrueHD, DTS-HD MA, DTS:X, DDPA, E-AC-3, FLAC, PCM, BD-REMUX, DVDRip en meer); Dolby Vision met HDR boven alleen Dolby Vision, en een seizoenspakket boven een gelijke losse aflevering; Easynews wacht even en probeert het nog één keer als het druk is (429); elke aflevering in de bibliotheek krijgt zijn eigen TMDB-nummer; de tijden in Wat is er nieuw zijn weer de echte publicatietijden.
 1.0.20: 10-bit zet een kleine encode niet meer boven een REMUX in de volgorde van bronnen; het telt alleen nog als verder alles gelijk is.

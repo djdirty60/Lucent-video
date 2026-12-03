@@ -2,6 +2,22 @@
  "_comment": "Lucent Video: what's new per update, same item format as the skin's resources/whatsnew.json ([icon, heading nl, text nl, heading en, text en]). 'v' is the add-on version, 'label' what to show.",
  "versions": [
   {
+   "v": "1.0.24",
+   "label": "1.0.24",
+   "label_en": "1.0.24",
+   "date": "2026-12-03",
+   "at": "2026-12-03T22:08:10Z",
+   "items": [
+    [
+     "info",
+     "AIOStreams: echte sporen uit het bestand",
+     "Als AIOStreams een bestand zelf heeft onderzocht (na één keer afspelen, of via StremThru), toont Lucent op de regel van die bron de echte talen van de audio- en ondertitelsporen, bijvoorbeeld Audio NL·EN · Ondertitels NL·EN·FR. Het Dolby Vision-profiel uit het bestand telt ook mee: profiel 7 krijgt het P7-label en Dolby Vision krijgt een label, ook als de naam het niet zegt.",
+     "AIOStreams: real tracks from the file",
+     "When AIOStreams has read a file itself (after playing it once, or via StremThru), Lucent shows the real languages of the audio and subtitle tracks on that source's line, for example Audio NL·EN · Subtitles NL·EN·FR. The Dolby Vision profile from the file counts too: profile 7 gets the P7 label and Dolby Vision gets a label even when the name does not say so."
+    ]
+   ]
+  },
+  {
    "v": "1.0.23",
    "label": "1.0.23",
    "label_en": "1.0.23",
