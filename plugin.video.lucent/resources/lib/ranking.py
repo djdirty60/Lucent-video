@@ -17,14 +17,14 @@ FROM_FLAG = {"DV": "dv", "DV2": "dv2", "HDR": "hdr", "HLG": "hlg", "SDR": "sdr",
              "TRUEHD": "truehd", "DTS-X": "dtsx", "DTS-HDMA": "dtsma", "DTS-HD": "dtshd", "DTS": "dts", "DD+": "ddplus", "DD": "dd", "AAC": "aac", "FLAC": "flac", "PCM": "pcm", "LPCM": "pcm",
              "OPUS": "opus", "7.1": "71", "5.1": "51", "2.0": "20", "aio_MULTI": "multi", "HEVC": "hevc",
              "AVC": "avc", "AV1": "av1"}
-BY_NAME = {"remux": "REMUX", "bluray": "(?:BLU-?RAY|BDRIP|BRRIP)", "web": "WEB(?:-?DL|-?RIP)?", "hdtv": "HDTV", "cam": "(?:CAM|HDCAM|HDTS|TS|TELESYNC|TC|SCREENER|SCR)",
-           "dv": "(?:DV|DOVI|DOLBY[ ._]?VISION)", "dv2": "DV2", "fel": "FEL", "p7": "(?:DV[ ._-]?)?P7", "hdr10plus": r"HDR10(?:\+|PLUS)", "hdr": r"HDR(?:10)?", "hlg": "HLG",
-           "sdr": "SDR", "3d": "3D", "imax": "IMAX", "10bit": r"(?:10[- ]?BIT|HI10P?)", "atmos": r"(?:ATMOS|DDPA(?:[257][. ]?[01])?|DD\+A(?:[257][. ]?[01])?)", "truehd": r"TRUEHD(?:[257][. ]?[01])?", "dtsx": "DTS[-.:]?X", "dtsma": "DTS[-. ]?HD[-. ]?MA", "dtshd": "DTS[-. ]?HD",
-           "dts": "DTS", "flac": "FLAC", "pcm": "L?PCM", "ddplus": r"(?:DDPA?|DD\+A?|EAC3)(?:[257][. ]?[01])?", "dd": r"(?:DD|AC3)(?:[257][. ]?[01])?", "aac": r"AAC(?:[257][. ]?[01])?", "opus": r"OPUS(?:[257][. ]?[01])?", "hevc": "(?:HEVC|X265|H[. ]?265)", "avc": "(?:AVC|X264|H[. ]?264)",
-           "av1": "AV1", "upscale": "(?:UPSCALED?|REGRADED?|AI[. ]?UPSCALE)", "hardcoded": "(?:HC|HARDCODED|HARDSUBS?)", "71": r"7[. ]1", "51": r"5[. ]1", "20": r"2[. ]0", "multi": "MULTI"}
+BY_NAME = {"remux": "(?:BD-?|UHD)?REMUX", "bluray": "(?:BLU-?RAY|BDRIP|BRRIP)", "web": "WEB(?:-?DL|-?RIP)?", "hdtv": "HDTV", "cam": "(?:CAM|HDCAM|HDTS|TS|TELESYNC|TC|SCREENER|SCR)",
+           "dv": "(?:DV|DOVI|DOLBY[ ._]?VISION)", "dv2": "DV2", "fel": "FEL", "p7": "(?:DV[ ._-]?)?P7", "mel": "MEL", "hdr10plus": r"HDR10(?:\+|PLUS)", "hdr": r"HDR(?:10)?", "hlg": "HLG",
+           "sdr": "SDR", "3d": "3D", "imax": "IMAX", "10bit": r"(?:10[- ]?BIT|HI10P?)", "atmos": r"(?:ATMOS|DDPA|DD\+A|TRUE[-. ]?HDA)(?:[257][. ]?[01])?", "truehd": r"TRUE[-. ]?HDA?(?:[257][. ]?[01])?", "dtsx": r"DTS[-.: ]?X(?:[257][. ]?[01])?", "dtsma": r"DTS[-. ]?(?:HD[-. ]?)?MA(?:[257][. ]?[01])?", "dtshd": r"DTS[-. ]?HD(?:[-. ]?(?:HRA?|HI[-. ]?RES))?(?:[257][. ]?[01])?",
+           "dts": r"DTS(?:[-. ]?ES)?(?:[257][. ]?[01])?", "flac": r"FLAC(?:[257][. ]?[01])?", "pcm": r"L?PCM(?:[257][. ]?[01])?", "ddplus": r"(?:DDPA?|DD\+A?|E-?AC-?3)(?:[257][. ]?[01])?", "dd": r"(?:DD|AC-?3)(?:[257][. ]?[01])?", "aac": r"(?:HE-?)?AAC(?:-?LC)?(?:[257][. ]?[01])?", "opus": r"OPUS(?:[257][. ]?[01])?", "hevc": "(?:HEVC|X265|H[. ]?265)", "avc": "(?:AVC|X264|H[. ]?264)",
+           "av1": "AV1", "upscale": "(?:UPSCALED?|REGRADED?|AI[. ]?UPSCALE)", "hardcoded": "(?:HC|HARDCODED|HARDSUBS?)", "71": r"(?:7[. ]1|8CH)", "51": r"(?:5[. ]1|6CH)", "20": r"(?:2[. ]0|2CH)", "dvd": "(?:DVD(?:RIP|5|9|R)?)", "multi": "MULTI"}
 COMPILED = {tag: re.compile(MARKS % pattern, re.I) for tag, pattern in BY_NAME.items()}
 # channels glued to the sound format, as in DDP5.1, DD+5.1, AAC2.0 or TrueHD7.1
-GLUED = r"(?:^|[ ._\-\[(]|(?<=DDP)|(?<=DDPA)|(?<=DD\+)|(?<=DD)|(?<=AC3)|(?<=EAC3)|(?<=AAC)|(?<=OPUS)|(?<=TRUEHD)|(?<=ATMOS))%s(?=$|[ ._\-\])])"
+GLUED = r"(?:^|[ ._\-\[(]|(?<=DDP)|(?<=DDPA)|(?<=DD\+)|(?<=DD)|(?<=AC3)|(?<=EAC3)|(?<=AAC)|(?<=OPUS)|(?<=TRUEHD)|(?<=HDA)|(?<=ATMOS)|(?<=DTS)|(?<=HDMA)|(?<=-MA)|(?<=\.MA)|(?<=TS-X)|(?<=DTSX)|(?<=FLAC)|(?<=PCM))%s(?=$|[ ._\-\])])"
 COMPILED.update({tag: re.compile(GLUED % BY_NAME[tag], re.I) for tag in ("71", "51", "20")})
 WEBRIP_RE = re.compile(r"(?:^|[ ._\-\[(])WEB-?RIP(?=$|[ ._\-\])])", re.I)
 # HDR10+ written as HDR10P / HDR10P+ and a codec glued to it (HDR10Px265), as some web groups do
@@ -57,6 +57,12 @@ def tags_of(source):
     glued = GLUED_CODEC_RE.search(name)
     if glued:
         tags.add("avc" if glued.group(1)[-1] == "4" else "hevc")
+    if "mel" in tags:
+        tags.discard("mel")
+        if "dv" in tags:
+            tags.add("p7")                  # MEL next to Dolby Vision: profile 7 with a minimal layer ('Mel' alone is a name)
+    if tags & {"dtsx", "dtsma", "dtshd"}:
+        tags.discard("dts")                 # 'DTS-HD.MA' also reads as plain DTS: the better one says it
     if tags & {"fel", "p7", "dv2"}:
         tags.add("dv")
     if tags & {"fel", "p7"} or ("dv" in tags and tags & {"remux", "bluray"}):
@@ -469,6 +475,12 @@ def red_flag(source, tags, kind="movie"):
     return False
 
 
+def is_pack(source):
+    """A season pack (Usenet): one NZB with the whole season, ranked by the size of one episode."""
+    job = source.get("resolve")
+    return isinstance(job, dict) and job.get("pack") is True
+
+
 def _order_key(source, tags, profile, scraper_order, kind="movie"):
     """Smaller sorts first.
     1. Red flags always go below everything else.
@@ -502,6 +514,8 @@ def _order_key(source, tags, profile, scraper_order, kind="movie"):
             # only what the groups above it left equal (before 1.0.0~rc1.8 it only ever parted equal sources at the end)
             if group["order"]:
                 if number > 1:
+                    # 1.0.21 (Wilfried): a season pack goes above a single episode that is just as good, before size
+                    ladder.append(0 if is_pack(source) else 1)
                     size_at = len(ladder)       # learned choices and subtitles-first may still part sources that
                     #                             only differ in size (see 'equal' below); as first group size is binding
                 (key if number == 1 else ladder).append(_size_key(group["order"][0], source))
@@ -535,6 +549,10 @@ def _order_key(source, tags, profile, scraper_order, kind="movie"):
             # the FEL one is the better file. Your choice, so 'played well' or a group that failed once never jumps
             # over it (rc1.41: a FEL remux of a group that failed here stood under a plain DV remux)
             ladder.append(0 if "fel" in tags else 1)
+        if group["id"] == "visual":
+            # 1.0.21 (Wilfried): Dolby Vision with an HDR10 base above Dolby Vision alone, right at the picture step,
+            # before source, sound or size are looked at
+            ladder.append(0 if {"dv", "hdr"} <= tags else 1)
         group_points = -round(_points(group["id"], group["order"], tags)[0], 3)
         if group["id"] == "audio":
             ladder.append(group_points)         # one place ('Atmos') holds TrueHD Atmos and DD+ Atmos: the better track first

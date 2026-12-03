@@ -52,6 +52,21 @@ def tag(name, value):
     return "  <%s>%s</%s>\n" % (name, escape(str(value)), name) if value not in (None, "", 0, [], {}) else ""
 
 
+UNIQUE_RE = re.compile(r"  <uniqueid [^>]*>[^<]*</uniqueid>\n")
+
+
+def _read(path):
+    try:
+        with open(path, encoding="utf-8") as handle:
+            return handle.read()
+    except OSError:
+        return ""
+
+
+def _without_ids(text):
+    return UNIQUE_RE.sub("", text)
+
+
 def write_if_changed(path, text):
     try:
         with open(path, encoding="utf-8") as handle:
@@ -166,7 +181,8 @@ def episode_guide(show):
 
 
 def episode_nfo(show, raw, added):
-    return (HEAD + "<episodedetails>\n" + tag("title", raw.get("name")) + tag("showtitle", show["title"])
+    ids = '  <uniqueid type="tmdb" default="true">%s</uniqueid>\n' % raw["id"] if raw.get("id") else ""     # 1.0.21
+    return (HEAD + "<episodedetails>\n" + tag("title", raw.get("name")) + tag("showtitle", show["title"]) + ids
             + '  <season>%d</season>\n  <episode>%d</episode>\n' % (raw["season_number"], raw["episode_number"])
             + tag("plot", raw.get("overview")) + tag("aired", raw.get("air_date")) + tag("premiered", raw.get("air_date"))
             + tag("runtime", raw.get("runtime") or show.get("runtime"))
@@ -333,10 +349,13 @@ def write_show(tmdb_id, show, episodes, folder, added, skips, seen=None):
         nfo = os.path.join(root, season_dir, name + ".nfo")
         when = (seen or {}).get((raw["season_number"], raw["episode_number"]))
         existed_nfo = os.path.exists(nfo)
-        if write_if_changed(nfo, with_seen(episode_nfo(show, raw, added), nfo, when is not None, when or "")):
+        before = _read(nfo) if existed_nfo else ""
+        text = with_seen(episode_nfo(show, raw, added), nfo, when is not None, when or "")
+        if write_if_changed(nfo, text):
             changed += 1
-            if existed_nfo:
+            if existed_nfo and _without_ids(before) != _without_ids(text):
                 EPISODES.add(nfo)             # Kodi only reads it again when the episode is refreshed
+            #                                   (1.0.21: only the new TMDB number added is no reason to refresh them all)
         keep |= {os.path.join(season_dir, name + ".strm"), os.path.join(season_dir, name + ".nfo")}
     if show.get("complete"):         # only tidy up when every season came back
         for directory, _subdirs, files in os.walk(root):

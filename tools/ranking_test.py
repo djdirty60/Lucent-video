@@ -71,6 +71,18 @@ expect("Extra's (10-bit) beslissen niet vóór Bron",
        [bluray_10bit, remux_nosub], profile("fel", FEL, FEL_ORDERS), ["RMX", "TEN"])
 
 print("2. Volgorde binnen een groep beslist")
+expect("Dolby Vision + HDR gaat boven alleen Dolby Vision, ook als die groter is (1.0.21)",
+       [src("Show.S01E01.2160p.WEB-DL.DDP5.1.Atmos.DoVi.H.265-DVONLY", 10.6, "4K", []),
+        src("Show.S01E01.2160p.WEB-DL.DDP5.1.Atmos.DoVi.HDR.H.265-DVHDR", 10.4, "4K", [])],
+       profile("fel"), ["DVHDR", "DVONLY"], kind="episode")
+expect("Seizoenspakket boven een even goede losse aflevering, ook als die groter is (1.0.21)",
+       [src("Show.S01E01.2160p.WEB-DL.DDP5.1.Atmos.DoVi.HDR.H.265-EPISODE", 10.4, "4K", []),
+        src("Show.S01.2160p.WEB-DL.DDP5.1.Atmos.DoVi.HDR.H.265-PACK", 9.4, "4K", [], resolve={"pack": True})],
+       profile("fel"), ["PACK", "EPISODE"], kind="episode")
+expect("Een betere losse aflevering blijft boven een slechter seizoenspakket (1.0.21)",
+       [src("Show.S01.2160p.WEB-DL.DDP5.1.H.265-PACK", 9.4, "4K", [], resolve={"pack": True}),
+        src("Show.S01E01.2160p.WEB-DL.DDP5.1.Atmos.DoVi.HDR.H.265-EPISODE", 10.4, "4K", [])],
+       profile("fel"), ["EPISODE", "PACK"], kind="episode")
 expect("10-bit is een extra, geen beeldsoort: een REMUX zonder HDR gaat boven een 10-bit x265-encode (Blindspot, 1.0.20)",
        [src("Show.S01E01.1080p.10bit.BluRay.AAC5.1.x265-ENC", 1.4, "1080p", ["aio_10BIT", "BLURAY", "HEVC", "AAC", "5.1"]),
         src("Show.S01E01.1080p.BluRay.REMUX.AVC.DTS-HD.MA.5.1-RMX", 6.4, "1080p", ["REMUX", "AVC", "DTS-HDMA", "5.1"])],

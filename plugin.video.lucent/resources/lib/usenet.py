@@ -28,7 +28,7 @@ VIDEO = (".mkv", ".mp4", ".avi", ".ts", ".m2ts", ".mov", ".wmv", ".webm")
 MIN_SECONDS = 600
 KEEP_RESULTS = 600
 FLAG_OF = [("dv2", "DV2"), ("fel", "aio_FEL"), ("p7", "aio_P7"), ("hdr", "HDR"), ("hlg", "HDR"), ("sdr", "SDR"), ("3d", "3D"), ("imax", "aio_IMAX"), ("10bit", "aio_10BIT"), ("hevc", "HEVC"), ("avc", "AVC"), ("av1", "AV1"),
-           ("remux", "REMUX"), ("bluray", "BLURAY"), ("web", "WEB"), ("hdtv", "HDTV"), ("cam", "CAM"), ("atmos", "ATMOS"), ("truehd", "TRUEHD"), ("dtsx", "DTS-X"), ("dtsma", "DTS-HDMA"),
+           ("remux", "REMUX"), ("bluray", "BLURAY"), ("web", "WEB"), ("hdtv", "HDTV"), ("dvd", "DVDRIP"), ("cam", "CAM"), ("atmos", "ATMOS"), ("truehd", "TRUEHD"), ("dtsx", "DTS-X"), ("dtsma", "DTS-HDMA"),
            ("dtshd", "DTS-HD"), ("dts", "DTS"), ("ddplus", "DD+"), ("dd", "DD"), ("aac", "AAC"), ("opus", "OPUS"), ("71", "7.1"), ("51", "5.1"), ("20", "2.0"), ("multi", "aio_MULTI")]
 AGENT = "Lucent-Video"
 
@@ -148,6 +148,7 @@ def _en_posted(raw):
 
 
 EN_PAGES = 3                            # 3.0 pages (100 results each) asked at the same time
+EN_BUSY_WAIT = 1.5                      # HTTP 429 (too many requests): wait this long, then once again
 EN_EMPTY_WAIT = 0.5                     # an empty answer means 'too many searches at once': wait this long, then once again
 
 
@@ -155,7 +156,16 @@ def _en_ask(url, timeout=12):
     """One Easynews search page; an empty answer (Easynews' way of saying 'too many at once') is asked once more."""
     head = {"Authorization": _en_header(), "User-Agent": AGENT, "Accept": "application/json, text/javascript, */*; q=0.9"}
     for attempt in (1, 2):
-        answer, _ = util.http(url, headers=head, timeout=timeout)     # short: 2.0 must still fit in the search time
+        try:
+            answer, _ = util.http(url, headers=head, timeout=timeout)     # short: 2.0 must still fit in the search time
+        except util.HttpError as error:
+            if error.status == 429 and attempt == 1:
+                # 1.0.21: 'too many requests' (seen with the extra searches and the background search together):
+                # wait a moment and ask once more, instead of leaving Easynews out of the list
+                util.log("Easynews: HTTP 429 (too many at once) - asking again in %.1f s" % EN_BUSY_WAIT)
+                time.sleep(EN_BUSY_WAIT)
+                continue
+            raise
         if isinstance(answer, dict):
             return answer
         if attempt == 1:
