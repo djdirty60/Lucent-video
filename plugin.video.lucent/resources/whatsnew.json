@@ -2,6 +2,22 @@
  "_comment": "Lucent Video: what's new per update, same item format as the skin's resources/whatsnew.json ([icon, heading nl, text nl, heading en, text en]). 'v' is the add-on version, 'label' what to show.",
  "versions": [
   {
+   "v": "1.0.26",
+   "label": "1.0.26",
+   "label_en": "1.0.26",
+   "date": "2026-12-03",
+   "at": "2026-12-03T22:26:38Z",
+   "items": [
+    [
+     "list",
+     "Weergaven Spotlight en Carrousel weg",
+     "De weergaven Spotlight en Carrousel zijn uit de Lucent-skin gehaald (3.0.35), en daarom ook uit Weergave per soort. Had je er een gekozen, dan bepaalt de skin weer zelf de weergave.",
+     "Spotlight and Carousel views removed",
+     "The Spotlight and Carousel views left the Lucent skin (3.0.35), so they are gone from View per kind too. If you had chosen one, the skin picks the view again itself."
+    ]
+   ]
+  },
+  {
    "v": "1.0.25",
    "label": "1.0.25",
    "label_en": "1.0.25",

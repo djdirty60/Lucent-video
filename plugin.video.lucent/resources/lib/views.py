@@ -27,12 +27,13 @@ VIEWS = {
     53: (31034, ("movies", "tvshows", "episodes", "videos")),
     55: (31020, ("episodes",)),
     56: (31567, ("seasons",)),
-    70: (31843, _ALL), 71: (31844, _ALL), 72: (31845, _ALL), 73: (31846, _ALL),
+    71: (31844, _ALL), 73: (31846, _ALL),           # 1.0.26: Spotlight (70) and Carousel (72) left the skin in 3.0.35
     74: (31848, ("tvshows",)), 75: (31849, ("tvshows",)), 78: (31852, ("tvshows",)),
     76: (31850, ("episodes",)), 77: (31851, ("episodes",)), 79: (31853, ("episodes",)), 80: (31854, ("episodes",)),
     86: (31865, ("sets",)),
     87: (31866, ("movies", "tvshows", "episodes", "videos")),
 }
+GONE = ("70", "72")                            # views removed from the skin (3.0.35)
 
 
 def _key(kind):
@@ -45,6 +46,9 @@ def _name(view):
 
 def _chosen(kind):
     value = xbmc.getInfoLabel("Skin.String(%s)" % _key(kind))
+    if value in GONE:                           # a view the skin no longer has: forgotten, the skin decides again
+        xbmc.executebuiltin("Skin.Reset(%s)" % _key(kind))
+        return None
     return int(value) if value.isdigit() and int(value) in VIEWS else None
 
 
