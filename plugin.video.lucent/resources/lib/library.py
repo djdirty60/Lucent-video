@@ -159,6 +159,12 @@ def base_block(meta):
 HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
 
 
+def url_nfo(kind, tmdb_id):
+    """1.0.22: a standard .nfo with only the TMDB address, as other add-ons write it. Kodi's own The Movie Database
+    scraper then fetches everything online (titles, plot, posters, episodes), and what you change in Kodi stays yours."""
+    return "https://www.themoviedb.org/%s/%s\n" % (kind, tmdb_id)
+
+
 def movie_nfo(meta, added):
     extra = "  <set><name>%s</name></set>\n" % escape(meta["set"]) if meta.get("set") else ""
     return HEAD + "<movie>\n" + base_block(meta) + extra + tag("dateadded", added) + "</movie>\n"
@@ -273,13 +279,8 @@ def write_movie(tmdb_id, meta, folder, added, seen=None):
     os.makedirs(path, exist_ok=True)
     strm = util.url_for(action="play", type="movie", tmdb=tmdb_id, lib=1) + "\n"
     changed = write_if_changed(os.path.join(path, folder + ".strm"), strm)
-    nfo = os.path.join(path, folder + ".nfo")
-    existed = os.path.exists(nfo)
-    if write_if_changed(nfo, with_seen(movie_nfo(meta, added), nfo, seen is not None, seen or "")):
-        changed += 1
-        if existed:
-            REFRESH.add(path)
-    return changed
+    changed += write_if_changed(os.path.join(path, folder + ".nfo"), url_nfo("movie", tmdb_id))
+    return changed            # watched comes from sync_state; Kodi's information is never refreshed by Lucent
 
 
 def export_movies(manual, folders):
@@ -331,12 +332,8 @@ def write_show(tmdb_id, show, episodes, folder, added, skips, seen=None):
     changed = 0
     root = os.path.join(SHOWS, folder)
     os.makedirs(root, exist_ok=True)
-    existed = os.path.exists(os.path.join(root, "tvshow.nfo"))
-    if write_if_changed(os.path.join(root, "tvshow.nfo"), show_nfo(show)):
-        changed += 1
-        if existed:
-            REFRESH.add(root)
-    keep = {"tvshow.nfo"}
+    changed += write_if_changed(os.path.join(root, "tvshow.nfo"), url_nfo("tv", tmdb_id))
+    keep = {"tvshow.nfo"}     # episodes get no .nfo: Kodi takes them from the series online (old ones are tidied up)
     for raw in episodes:
         if kept_out(skips, tmdb_id, raw["season_number"], raw["episode_number"]):
             continue
@@ -346,17 +343,7 @@ def write_show(tmdb_id, show, episodes, folder, added, skips, seen=None):
         strm = util.url_for(action="play", type="episode", tmdb=tmdb_id, season=raw["season_number"],
                             episode=raw["episode_number"], lib=1) + "\n"
         changed += write_if_changed(os.path.join(root, season_dir, name + ".strm"), strm)
-        nfo = os.path.join(root, season_dir, name + ".nfo")
-        when = (seen or {}).get((raw["season_number"], raw["episode_number"]))
-        existed_nfo = os.path.exists(nfo)
-        before = _read(nfo) if existed_nfo else ""
-        text = with_seen(episode_nfo(show, raw, added), nfo, when is not None, when or "")
-        if write_if_changed(nfo, text):
-            changed += 1
-            if existed_nfo and _without_ids(before) != _without_ids(text):
-                EPISODES.add(nfo)             # Kodi only reads it again when the episode is refreshed
-            #                                   (1.0.21: only the new TMDB number added is no reason to refresh them all)
-        keep |= {os.path.join(season_dir, name + ".strm"), os.path.join(season_dir, name + ".nfo")}
+        keep.add(os.path.join(season_dir, name + ".strm"))
     if show.get("complete"):         # only tidy up when every season came back
         for directory, _subdirs, files in os.walk(root):
             for file_name in files:
