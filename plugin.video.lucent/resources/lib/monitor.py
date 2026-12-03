@@ -14,6 +14,7 @@ import remote
 import tmdb
 import tracker
 import util
+import watchlog
 
 T = util.T
 
@@ -28,6 +29,7 @@ class Watcher(xbmc.Player):
     def __init__(self):
         xbmc.Player.__init__(self)
         self.current = None
+        self.log = watchlog.Log()               # real watching time, picture kind and sessions for 'Your year of watching'
         self.position = 0.0
         self.total = 0.0
         self.asked_next = False
@@ -78,6 +80,7 @@ class Watcher(xbmc.Player):
         self.cinema = False
         self.video_number += 1
         self.started_at, self.paused_at, self.recapping = time.time(), 0.0, False
+        self.log.end()
         self.marker.reset()
         self.skip_parts = None
         threading.Thread(target=self._cinema_start, daemon=True).start()
@@ -292,6 +295,7 @@ class Watcher(xbmc.Player):
 
     def finish(self):
         """Save where the video stopped. Safe to call twice."""
+        self.log.end()
         self.close_dialog()
         meta, self.current = self.current, None
         if not meta:
@@ -489,6 +493,7 @@ class Watcher(xbmc.Player):
         except RuntimeError:
             return
         meta = self.current
+        self.log.tick(meta, self.position)
         self.watch_buffering(meta)
         if meta.get("kind") == "episode" and int(self.position) % 20 == 0 and self.position > 15:
             import streammem

@@ -12,8 +12,46 @@ import tmdb
 import tracker
 import users
 import util
+import watchlog
 
 T = util.T
+MONTHS = (("jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"),
+          ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"))
+
+
+def _span(seconds):
+    minutes = int(seconds) // 60
+    if minutes < 60:
+        return "%d min" % minutes
+    return "%du%02d" % (minutes // 60, minutes % 60) if minutes < 600 else T("%d uur", "%d hours") % round(minutes / 60.0)
+
+
+def _day(iso):
+    try:
+        day = datetime.date.fromisoformat(iso)
+    except (TypeError, ValueError):
+        return ""
+    return "%d %s" % (day.day, MONTHS[0 if util.NL else 1][day.month - 1])
+
+
+def picture_props(user_ids, year):
+    """The lines about picture and sessions, from the watch journal (kept since 1.0.15)."""
+    log = watchlog.totals(user_ids, year)
+    lines = []
+    if log["dv"]:
+        lines.append("Dolby Vision: %s" % _span(log["dv"]))
+    if log["fel"]:
+        lines.append(T("Waarvan FEL: %s", "Of which FEL: %s") % _span(log["fel"]))
+    if log["hdr"]:
+        lines.append("HDR: %s" % _span(log["hdr"]))
+    if log["longest"]:
+        lines.append(T("Langste sessie: %s, %s", "Longest session: %s, %s") % (_span(log["longest"]), _day(log["longest_day"])))
+    if not log["total"]:
+        lines = [T("Telt vanaf deze update.", "Counted from this update.")]
+    props = {"pichead": T("BEELD EN SESSIES", "PICTURE AND SESSIONS")}
+    for n in range(4):
+        props["p%d" % n] = lines[n] if n < len(lines) else ""
+    return props
 
 
 def _watched(user_id, year):
@@ -84,10 +122,11 @@ class Year(dialogs.Base):
         if not data or not (data["films"] or data["episodes"]):
             self.fill({"empty": T("Dit jaar is er nog niets bekeken.", "Nothing watched yet this year."), "num0": "", "num1": "", "num2": "",
                        "cap0": "", "cap1": "", "cap2": "", "toptitle": "", "tophead": "", "topsub": "", "topposter": "", "genhead": "",
-                       "g0": "", "g1": "", "g2": "", "g3": ""})
+                       "g0": "", "g1": "", "g2": "", "g3": "", "pichead": "", "p0": "", "p1": "", "p2": "", "p3": ""})
             return
         props = {"empty": "", "num0": data["hours"], "cap0": T("uur gekeken", "hours watched"), "num1": data["films"], "cap1": T("films", "films"),
                  "num2": data["episodes"], "cap2": T("afleveringen", "episodes"), "genhead": T("FAVORIETE SOORTEN", "FAVOURITE KINDS")}
+        props.update(picture_props(ids, self.year))
         top = data["top"]
         if top:
             props.update(tophead=T("MEEST BEKEKEN SERIE", "MOST WATCHED SERIES"), toptitle=top["title"], topposter=top.get("poster") or "",

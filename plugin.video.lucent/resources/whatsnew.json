@@ -2,6 +2,22 @@
  "_comment": "Lucent Video: what's new per update, same item format as the skin's resources/whatsnew.json ([icon, heading nl, text nl, heading en, text en]). 'v' is the add-on version, 'label' what to show.",
  "versions": [
   {
+   "v": "1.0.15",
+   "label": "1.0.15",
+   "label_en": "1.0.15",
+   "date": "2026-12-03",
+   "at": "2026-12-03T15:00Z",
+   "items": [
+    [
+     "stats",
+     "Kijkjaar: beeld en sessies",
+     "Je kijkjaar (Hulpmiddelen) laat nu ook zien hoeveel uur je in Dolby Vision, FEL en HDR keek, en je langste sessie: video's na elkaar met minder dan 20 minuten ertussen. Lucent telt alleen de tijd dat er echt gespeeld wordt (pauzes niet) en houdt dit bij vanaf deze update, per profiel.",
+     "Year of watching: picture and sessions",
+     "Your year of watching (Tools) now also shows how many hours you watched in Dolby Vision, FEL and HDR, and your longest session: videos one after the other with less than 20 minutes between them. Lucent only counts the time something really plays (not pauses) and keeps this from this update on, per profile."
+    ]
+   ]
+  },
+  {
    "v": "1.0.14",
    "label": "1.0.14",
    "label_en": "1.0.14",
