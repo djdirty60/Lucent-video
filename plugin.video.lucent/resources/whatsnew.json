@@ -2,6 +2,22 @@
  "_comment": "Lucent Video: what's new per update, same item format as the skin's resources/whatsnew.json ([icon, heading nl, text nl, heading en, text en]). 'v' is the add-on version, 'label' what to show.",
  "versions": [
   {
+   "v": "1.0.19",
+   "label": "1.0.19",
+   "label_en": "1.0.19",
+   "date": "2026-12-03",
+   "at": "2026-12-03T16:00Z",
+   "items": [
+    [
+     "library",
+     "Opnieuw informatie ophalen bij afleveringen",
+     "Kodi liep vast als je bij een aflevering in de bibliotheek 'Opnieuw informatie ophalen' koos. Lucent zette in het bestand van de serie niet waar Kodi de afleveringen online kan vinden (de episodeguide). Dat staat er nu in. Bij de volgende bibliotheeksync worden de bestaande series vanzelf bijgewerkt.",
+     "Refresh information on episodes",
+     "Kodi could hang when you chose 'Refresh information' on an episode in the library. Lucent did not write where Kodi finds the episodes online (the episodeguide) in the series file. It does now. Existing series are updated by themselves at the next library sync."
+    ]
+   ]
+  },
+  {
    "v": "1.0.18",
    "label": "1.0.18",
    "label_en": "1.0.18",

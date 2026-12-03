@@ -151,7 +151,18 @@ def movie_nfo(meta, added):
 
 def show_nfo(show):
     # <status>: Ended, Continuing, Cancelled or In production. A changed .nfo is refreshed, so existing series get it too.
-    return HEAD + "<tvshow>\n" + base_block(show) + tag("status", show.get("status")) + "</tvshow>\n"
+    return HEAD + "<tvshow>\n" + base_block(show) + tag("status", show.get("status")) + episode_guide(show) + "</tvshow>\n"
+
+
+def episode_guide(show):
+    """<episodeguide>: where Kodi finds the episodes of this series online (the JSON form of Kodi 19 and later).
+    Without it Kodi cannot refresh an episode ('Refresh information') and on some builds it hangs there."""
+    ids = {"tmdb": str(show["tmdb"])}
+    if str(show.get("imdb") or "").startswith("tt"):
+        ids["imdb"] = str(show["imdb"])
+    if show.get("tvdb"):
+        ids["tvdb"] = str(show["tvdb"])
+    return "  <episodeguide>%s</episodeguide>\n" % escape(json.dumps(ids))
 
 
 def episode_nfo(show, raw, added):
