@@ -2,6 +2,22 @@
  "_comment": "Lucent Video: what's new per update, same item format as the skin's resources/whatsnew.json ([icon, heading nl, text nl, heading en, text en]). 'v' is the add-on version, 'label' what to show.",
  "versions": [
   {
+   "v": "1.0.20",
+   "label": "1.0.20",
+   "label_en": "1.0.20",
+   "date": "2026-12-03",
+   "at": "2026-12-03T16:45Z",
+   "items": [
+    [
+     "list",
+     "10-bit telt niet meer als beeldsoort",
+     "Bij bronnen zonder HDR of Dolby Vision kon een kleine 10-bit HEVC-versie boven een REMUX komen, omdat 10-bit bij Beeld meetelde. 10-bit is nu alleen nog een extra als verder alles gelijk is, zoals bedoeld. Een REMUX gaat dus weer voor.",
+     "10-bit no longer counts as a picture kind",
+     "For sources without HDR or Dolby Vision, a small 10-bit HEVC encode could stand above a REMUX because 10-bit counted under Picture. 10-bit is now only an extra when everything else is equal, as intended. A REMUX comes first again."
+    ]
+   ]
+  },
+  {
    "v": "1.0.19",
    "label": "1.0.19",
    "label_en": "1.0.19",

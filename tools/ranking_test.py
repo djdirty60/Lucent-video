@@ -71,6 +71,10 @@ expect("Extra's (10-bit) beslissen niet vóór Bron",
        [bluray_10bit, remux_nosub], profile("fel", FEL, FEL_ORDERS), ["RMX", "TEN"])
 
 print("2. Volgorde binnen een groep beslist")
+expect("10-bit is een extra, geen beeldsoort: een REMUX zonder HDR gaat boven een 10-bit x265-encode (Blindspot, 1.0.20)",
+       [src("Show.S01E01.1080p.10bit.BluRay.AAC5.1.x265-ENC", 1.4, "1080p", ["aio_10BIT", "BLURAY", "HEVC", "AAC", "5.1"]),
+        src("Show.S01E01.1080p.BluRay.REMUX.AVC.DTS-HD.MA.5.1-RMX", 6.4, "1080p", ["REMUX", "AVC", "DTS-HDMA", "5.1"])],
+       profile("fel"), ["RMX", "ENC"], kind="episode")
 dtsx = src("Film.2160p.UHD.BluRay.REMUX.DV.HDR.HEVC.DTS-X.7.1-DTSX", 60, flags=["DV", "HDR", "REMUX", "DTS-X", "7.1"])
 thd_atmos = src("Film.2160p.UHD.BluRay.REMUX.DV.HDR.HEVC.TrueHD.Atmos.7.1-THDA", 60, flags=["DV", "HDR", "REMUX", "TRUEHD", "ATMOS", "7.1"])
 thd = src("Film.2160p.UHD.BluRay.REMUX.DV.HDR.HEVC.TrueHD.7.1-THD", 60, flags=["DV", "HDR", "REMUX", "TRUEHD", "7.1"])

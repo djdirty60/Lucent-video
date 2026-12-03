@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <addons>
-<addon id="plugin.video.lucent" version="1.0.19" name="Lucent Video" provider-name="Wilfried van der Voort">
+<addon id="plugin.video.lucent" version="1.0.20" name="Lucent Video" provider-name="Wilfried van der Voort">
     <requires>
         <import addon="xbmc.python" version="3.0.1"/>
     </requires>
@@ -101,7 +101,8 @@
         <disclaimer lang="nl_NL">Dit product gebruikt de TMDB API, maar is niet goedgekeurd of gecertificeerd door TMDB. Lucent gebruikt Trakt, maar is niet goedgekeurd of gecertificeerd door Trakt.</disclaimer>
         <platform>all</platform>
         <license>MIT</license>
-        <news>1.0.19: the series .nfo in the library now has an episodeguide, so 'Refresh information' on an episode no longer hangs Kodi.
+        <news>1.0.20: 10-bit no longer lifts a small encode above a REMUX in the order of sources; it only counts when all else is equal.
+1.0.19: the series .nfo in the library now has an episodeguide, so 'Refresh information' on an episode no longer hangs Kodi.
 1.0.18: every picture in a folder now has the colour of that folder (Movies, Series, Tools, My lists, Kompas, Search, and the folders inside them).
 1.0.17: By country now has 25 lists (America, Britain, Germany, France, Spain, Italy, Japan and many more).
 1.0.16: every menu item now has a picture in Lucent's style (Cinema evening, Film series, Dolby Vision FEL, By country, TMDB, Search Easynews, Clear search history).
@@ -194,7 +195,8 @@
 1.0.0~rc1: release candidate 1. Background search skips titles that found nothing for 3 hours; the NZB of the two best Usenet releases is fetched while the source list is open; audio languages show per release right away; fast reader 0.1.4 (precise skips from the MKV index, chapter pictures wait for the film).
 1.0.0 beta 1, update 91: searching no longer waits for a slow subtitle source (at most 2 s); Podnapisi removed.
 1.0.0 beta 1, update 90: the skin's own menu on an episode in the series page gets the Lucent options of that episode.</news>
-        <news lang="nl_NL">1.0.19: het .nfo-bestand van een serie in de bibliotheek heeft nu een episodeguide, zodat 'Opnieuw informatie ophalen' bij een aflevering Kodi niet meer laat vastlopen.
+        <news lang="nl_NL">1.0.20: 10-bit zet een kleine encode niet meer boven een REMUX in de volgorde van bronnen; het telt alleen nog als verder alles gelijk is.
+1.0.19: het .nfo-bestand van een serie in de bibliotheek heeft nu een episodeguide, zodat 'Opnieuw informatie ophalen' bij een aflevering Kodi niet meer laat vastlopen.
 1.0.18: alle afbeeldingen in een map hebben nu de kleur van die map (Films, Series, Hulpmiddelen, Mijn lijsten, Kompas, Zoeken, en de mappen daarin).
 1.0.17: Per land heeft nu 25 lijsten (Amerika, Groot-Brittannië, Duitsland, Frankrijk, Spanje, Italië, Japan en nog veel meer).
 1.0.16: elk menu-item heeft nu een afbeelding in de stijl van Lucent (Bioscoopavond, Filmreeksen, Dolby Vision FEL, Per land, TMDB, Zoeken op Easynews, Zoekgeschiedenis wissen).

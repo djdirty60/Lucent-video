@@ -439,6 +439,9 @@ def _place(group_id, order, tags):
     for position, rule in enumerate(order):
         if group_id == "visual" and rule == "hdr10plus" and "dv" in tags:
             continue                                        # with Dolby Vision the player uses that: HDR10+ adds nothing
+        if group_id == "visual" and rule == "10bit":
+            continue    # 1.0.20: 10-bit is an extra (see apply), not a picture kind: a 10-bit x265 encode stood above a
+            #             REMUX because it had '10-bit' in Picture and the remux nothing there (Blindspot, 03-12-2026)
         if _match(rule, tags):
             return position
     return len(order)
