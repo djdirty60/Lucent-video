@@ -247,6 +247,8 @@ def menu(handle, params):
                              "DefaultRecentlyAddedMovies.png" if movie else "DefaultRecentlyAddedEpisodes.png"))
     if not movie:
         rows.append(items.folder(T("Bezig met kijken", "In progress"), util.url_for(action="list", name="progress_tv"), "DefaultInProgressShows.png"))
+    if movie:                                   # a film of your watchlist plus a short episode, in the time you have
+        rows.append(_action(T("Bioscoopavond", "Cinema evening"), util.url_for(action="cinema_night")))
     rows += [items.folder(label, util.url_for(action="list", name=name)) for label, name in entries]
     rows.append(items.folder(T("Genres", "Genres"), util.url_for(action="genres", type=params.get("type"))))
     rows.append(items.folder(T("Studio's", "Studios") if movie else T("Netwerken", "Networks"), util.url_for(action="studios", type=params.get("type"))))
@@ -372,6 +374,7 @@ def tools(handle, _params):
         _action(T("Volgorde van bronnen", "Order of sources"), util.url_for(action="ranking")),
         _action(T("Bibliotheek nu bijwerken", "Update the library now"), util.url_for(action="library_sync"), "DefaultAddonLibrary.png"),
         _action(T("Kiezen wat in de bibliotheek komt", "Choose what goes in the library"), util.url_for(action="library_choose"), "DefaultAddonLibrary.png"),
+        _action(T("Bioscoopavond", "Cinema evening"), util.url_for(action="cinema_night")),
         _action(T("Je kijkjaar", "Your year of watching"), util.url_for(action="year")),
         _action(T("Back-up maken of terugzetten", "Backup and restore"), util.url_for(action="backup")),
         _action(T("Foutrapport maken", "Make an error report"), util.url_for(action="report")),
@@ -1491,6 +1494,9 @@ def _run(argv):
         if action == "newseason_now":
             import newseason
             return newseason.run()
+        if action == "cinema_night":
+            import cinemanight
+            return cinemanight.start()
         if action == "credits_mark":                  # button on the player screen: the end credits start here
             return util.HOME.setProperty("lucent.video.creditsmark", "1")
         if action == "credits_forget":                # series menu: forget where its credits begin

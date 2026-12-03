@@ -360,6 +360,9 @@ class Watcher(xbmc.Player):
             self._try_elsewhere(meta, position)
             return
         self.following, self.auto_next = None, False
+        if meta and meta.get("kind") == "episode":
+            import cinemanight
+            cinemanight.after_episode(False)    # the episode before the film was stopped: no film after it
         self._learn_credits(meta)
         self.finish()
         if util.flag("memory_tidy"):
@@ -391,6 +394,11 @@ class Watcher(xbmc.Player):
             position, self.current = self.position, None     # ended far too early: the link broke
             self.close_dialog()
             self._try_elsewhere(meta, position)
+            return
+        import cinemanight
+        if util.HOME.getProperty(cinemanight.THEN) and meta and meta.get("kind") == "episode":
+            self.finish()                       # cinema evening: the episode before the film is over, the film starts
+            cinemanight.after_episode(True)
             return
         go = bool(meta and self.following and self.auto_next) and not (meta or {}).get("bedtime_last")
         if go:
@@ -500,6 +508,8 @@ class Watcher(xbmc.Player):
             self.follow_dialog(meta)
             return
         if meta["kind"] != "episode" or self.asked_next or not util.flag("next_episode") or not self.total:
+            return
+        if util.HOME.getProperty("lucent.video.cinema.then"):     # cinema evening: the film follows, not the next episode
             return
         left = self.total - self.position
         if self.position > 60 and time.time() - self.credit_checked > 30 and left < 900:
@@ -720,6 +730,10 @@ def run():
                 threading.Thread(target=prefetch.run, daemon=True).start()
             if seconds >= 150 and seconds % 600 == 150 and not watcher.isPlaying() and kompas.due():
                 threading.Thread(target=kompas.run, daemon=True).start()
+            if seconds >= 240 and seconds % 600 == 240 and not watcher.isPlaying():
+                import fel
+                if fel.due():                                   # a film of your lists came out on FEL Blu-ray
+                    threading.Thread(target=fel.run, daemon=True).start()
             if seconds >= 300 and seconds % 300 == 0 and not watcher.isPlaying() and alerts.due():
                 threading.Thread(target=alerts.run, daemon=True).start()
             if seconds >= 90 and seconds % 300 == 90 and not watcher.isPlaying():

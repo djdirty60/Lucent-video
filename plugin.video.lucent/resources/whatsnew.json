@@ -2,6 +2,29 @@
  "_comment": "Lucent Video: what's new per update, same item format as the skin's resources/whatsnew.json ([icon, heading nl, text nl, heading en, text en]). 'v' is the add-on version, 'label' what to show.",
  "versions": [
   {
+   "v": "1.0.14",
+   "label": "1.0.14",
+   "label_en": "1.0.14",
+   "date": "2026-12-03",
+   "at": "2026-12-03T18:00Z",
+   "items": [
+    [
+     "movies",
+     "Op je lijsten in FEL",
+     "In de map Dolby Vision FEL staat bovenaan een nieuwe lijst: de films van je kijklijst en collectie die op een FEL-Blu-ray staan. Komt er een film van je lijsten bij op FEL, dan krijg je een melding (twee keer per dag gekeken, uit te zetten in de instellingen). De lijst werkt ook als widget.",
+     "On your lists in FEL",
+     "The Dolby Vision FEL folder has a new list at the top: the films of your watchlist and collection that are on a FEL Blu-ray. When a film of your lists comes out on FEL, you get a notice (checked twice a day, can be turned off in the settings). The list also works as a widget."
+    ],
+    [
+     "movies",
+     "Bioscoopavond",
+     "Nieuw onder Films en Hulpmiddelen: Bioscoopavond. Kies hoeveel tijd je hebt; Lucent stelt avonden samen met een film van je kijklijst die past, met waar het kan een korte aflevering van een serie die je volgt ervoor. Kies een avond en hij start: eerst de aflevering, daarna vanzelf de film. Je Homey krijgt het signaal 'bioscoop'.",
+     "Cinema evening",
+     "New under Movies and Tools: Cinema evening. Choose how much time you have; Lucent puts evenings together with a film of your watchlist that fits, with where possible a short episode of a series you follow before it. Pick an evening and it starts: first the episode, then the film by itself. Your Homey gets the signal 'bioscoop'."
+    ]
+   ]
+  },
+  {
    "v": "1.0.13",
    "label": "1.0.13",
    "label_en": "1.0.13",

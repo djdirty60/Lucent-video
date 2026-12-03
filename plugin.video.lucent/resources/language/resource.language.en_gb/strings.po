@@ -2145,3 +2145,11 @@ msgstr ""
 msgctxt "#32613"
 msgid "Library and lists"
 msgstr ""
+
+msgctxt "#32614"
+msgid "Message: a film of your lists on FEL Blu-ray"
+msgstr ""
+
+msgctxt "#32615"
+msgid "Twice a day Lucent looks whether a film of your watchlist or collection came into the list of Dolby Vision Profile 7 FEL films (delosdinh/kodi-fel-list). If so, you get a message. They are also in Movies > Dolby Vision FEL > On your lists in FEL."
+msgstr ""
