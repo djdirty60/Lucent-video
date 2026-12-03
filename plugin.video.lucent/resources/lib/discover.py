@@ -48,8 +48,42 @@ PRESETS = {
                     lambda d: {"with_genres": "16", "with_original_language": "ja", "vote_count.gte": 100, "sort_by": "popularity.desc"}),
 }
 
-# the countries of 'Per land', per kind
-COUNTRIES = {"movie": ["dutch_movie", "korean_movie", "nordic_movie"], "tvshow": ["dutch_tv", "korean_tv", "nordic_tv"]}
+# 'Per land': more countries, built the same way. (code, original language or "", Dutch adjective, English adjective, how known:
+# 0 = few votes on TMDB, 1 = normal, 2 = very many titles, so a higher bar keeps the list good)
+LANDS = (("BE", "", "Belgische", "Belgian", 0), ("US", "en", "Amerikaanse", "American", 2), ("AU", "en", "Australische", "Australian", 1),
+         ("BR", "pt", "Braziliaanse", "Brazilian", 1), ("GB", "en", "Britse", "British", 2), ("CA", "", "Canadese", "Canadian", 1),
+         ("CN", "zh", "Chinese", "Chinese", 1), ("DK", "da", "Deense", "Danish", 0), ("DE", "de", "Duitse", "German", 1),
+         ("FR", "fr", "Franse", "French", 1), ("HK", "", "Hongkongse", "Hong Kong", 1), ("IN", "", "Indiase", "Indian", 1),
+         ("IE", "", "Ierse", "Irish", 0), ("IT", "it", "Italiaanse", "Italian", 1), ("JP", "ja", "Japanse", "Japanese", 1),
+         ("MX", "es", "Mexicaanse", "Mexican", 1), ("NO", "no", "Noorse", "Norwegian", 0), ("PL", "pl", "Poolse", "Polish", 0),
+         ("ES", "es", "Spaanse", "Spanish", 1), ("TH", "th", "Thaise", "Thai", 0), ("TR", "tr", "Turkse", "Turkish", 1),
+         ("SE", "sv", "Zweedse", "Swedish", 0))
+VOTES = {"movie": (20, 80, 400), "tv": (10, 30, 150)}
+
+
+def _land(code, language, votes):
+    def params(_d):
+        out = {"with_origin_country": code, "vote_count.gte": votes, "sort_by": "popularity.desc"}
+        if language:
+            out["with_original_language"] = language
+        if language == "ja":
+            out["without_genres"] = "16"          # anime has its own lists
+        return out
+    return params
+
+
+for _code, _language, _nl, _en, _known in LANDS:
+    for _api, _kind, _nl_end, _en_end in (("movie", "movie", "films", "films"), ("tv", "tvshow", "series", "series")):
+        PRESETS["land_%s_%s" % (_code.lower(), _api)] = (_api, _kind, "%s %s" % (_nl, _nl_end), "%s %s" % (_en, _en_end),
+                                                         _land(_code, _language, VOTES[_api][_known]))
+
+# the countries of 'Per land', per kind: your own country first, then the rest by name, the Nordic genre lists last
+def _by_name(keys):
+    return sorted(keys, key=lambda k: PRESETS[k][2].lower())
+
+
+COUNTRIES = {"movie": ["dutch_movie"] + _by_name(["land_%s_movie" % c[0].lower() for c in LANDS] + ["korean_movie"]) + ["nordic_movie"],
+             "tvshow": ["dutch_tv"] + _by_name(["land_%s_tv" % c[0].lower() for c in LANDS] + ["korean_tv"]) + ["nordic_tv"]}
 
 
 def label(key):
