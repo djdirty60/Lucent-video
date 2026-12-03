@@ -1214,13 +1214,29 @@ def title_menu(params):
     if meta["kind"] in ("movie", "tvshow"):
         on_top = [entry for entry in entries if _action_of(entry[1]) == "lists"]       # items.context has it (#10)
         entries = on_top + [entry for entry in entries if entry not in on_top]
+        # the skin's info page always has these as a button or tab (Watched, Trailers, Cast and crew, Reviews, the row
+        # 'More on the same subject', Options > Remove from library): never in 'More', also not with all=1
+        always = {"watched", "cast_popup", "reviews", "library_remove"}
         if params.get("all") != "1":
-            # the info page already has buttons for these (Library and lists covers watchlist and library):
-            # 'More' only shows what is not on the page yet
-            on_page = {"lists", "watched", "watchlist", "trailer", "cast_popup", "library_add", "library_remove"}
-            trailer = lambda command: command.startswith("PlayMedia(") and "select=1" not in command     # noqa: E731
-            entries = [entry for entry in entries if _action_of(entry[1]) not in on_page and not trailer(entry[1])]
-    picked = xbmcgui.Dialog().contextmenu([label for label, _command in entries])
+            # the page has all its buttons: Library and lists covers watchlist and library too
+            always |= {"lists", "watchlist", "library_add"}
+        trailer = lambda command: command.startswith("PlayMedia(") and "select=1" not in command     # noqa: E731
+        keyword = lambda command: "name=keyword" in command                                         # noqa: E731
+        entries = [entry for entry in entries
+                   if _action_of(entry[1]) not in always and not trailer(entry[1]) and not keyword(entry[1])]
+    seen_labels, unique = set(), []
+    for entry in entries:                       # every option once
+        if entry[0] not in seen_labels:
+            seen_labels.add(entry[0])
+            unique.append(entry)
+    entries = unique
+    # the skin's context menu adds its own library buttons for a library title; lucent.ctx.own hides them while this
+    # menu is open (as the skin's own menus do), so nothing shows twice
+    util.HOME.setProperty("lucent.ctx.own", "1")
+    try:
+        picked = xbmcgui.Dialog().contextmenu([label for label, _command in entries])
+    finally:
+        util.HOME.clearProperty("lucent.ctx.own")
     if picked >= 0:
         command = entries[picked][1]
         if command.startswith("Container.Update("):          # from a dialog: open the list in the Videos window

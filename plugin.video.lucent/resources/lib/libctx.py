@@ -82,7 +82,7 @@ def from_labels(params=None):
     if not tmdb_id:
         folder = label("ListItem.Path").rstrip("/\\")
         for place in (folder, os.path.dirname(folder)) if kind == "season" else (folder,):   # a season's path is the show's folder
-            found = re.search(r'<uniqueid type="tmdb"[^>]*>(\d+)<', _read(place + "/tvshow.nfo"))
+            found = re.search(r'(?:<uniqueid type="tmdb"[^>]*>|themoviedb\.org/tv/)(\d+)', _read(place + "/tvshow.nfo"))
             if found:
                 tmdb_id = found.group(1)
                 break

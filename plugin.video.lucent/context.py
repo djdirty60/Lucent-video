@@ -32,7 +32,7 @@ def _from_strm(path):
 
 def _show_id(folder):
     text = _read(folder.rstrip("/\\") + "/tvshow.nfo")
-    found = re.search(r'<uniqueid type="tmdb"[^>]*>(\d+)<', text)
+    found = re.search(r'(?:<uniqueid type="tmdb"[^>]*>|themoviedb\.org/tv/)(\d+)', text)
     return found.group(1) if found else ""
 
 
