@@ -2,6 +2,22 @@
  "_comment": "Lucent Video: what's new per update, same item format as the skin's resources/whatsnew.json ([icon, heading nl, text nl, heading en, text en]). 'v' is the add-on version, 'label' what to show.",
  "versions": [
   {
+   "v": "1.0.13",
+   "label": "1.0.13",
+   "label_en": "1.0.13",
+   "date": "2026-12-03",
+   "at": "2026-12-03T13:00Z",
+   "items": [
+    [
+     "movies",
+     "Map Dolby Vision FEL",
+     "Onder Films staat een nieuwe map Dolby Vision FEL met vier lijsten: Alle FEL-films, Nieuwste 50, Catalogus (vanaf 51) en Binnenkort op FEL. De lijsten komen van de openbare FEL-lijst op GitHub (delosdinh/kodi-fel-list) en worden twee keer per dag ververst.",
+     "Folder Dolby Vision FEL",
+     "Under Movies there is a new folder Dolby Vision FEL with four lists: All FEL movies, Latest 50, Catalogue (51 and on) and Upcoming FEL releases. The lists come from the public FEL list on GitHub (delosdinh/kodi-fel-list) and are refreshed twice a day."
+    ]
+   ]
+  },
+  {
    "v": "1.0.12",
    "label": "1.0.12",
    "label_en": "1.0.12",

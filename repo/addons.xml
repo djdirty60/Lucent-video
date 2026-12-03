@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <addons>
-<addon id="plugin.video.lucent" version="1.0.12" name="Lucent Video" provider-name="Wilfried van der Voort">
+<addon id="plugin.video.lucent" version="1.0.13" name="Lucent Video" provider-name="Wilfried van der Voort">
     <requires>
         <import addon="xbmc.python" version="3.0.1"/>
     </requires>
@@ -101,7 +101,8 @@
         <disclaimer lang="nl_NL">Dit product gebruikt de TMDB API, maar is niet goedgekeurd of gecertificeerd door TMDB. Lucent gebruikt Trakt, maar is niet goedgekeurd of gecertificeerd door Trakt.</disclaimer>
         <platform>all</platform>
         <license>MIT</license>
-        <news>1.0.12: when the next episode starts while the previous one still plays ('Next episode' card, credits), the previous one is stopped first, so Kodi starts fresh: the subtitle no longer stays at the top of the screen.
+        <news>1.0.13: new folder Movies > Dolby Vision FEL with the public lists of delosdinh/kodi-fel-list: All FEL movies, Latest 50, Catalogue (51 and on) and Upcoming FEL releases.
+1.0.12: when the next episode starts while the previous one still plays ('Next episode' card, credits), the previous one is stopped first, so Kodi starts fresh: the subtitle no longer stays at the top of the screen.
 1.0.11: before a film or episode starts, Kodi's 'Sync playback to display' goes back off when Lucent Trailers turned it on for a trailer in a small window, so Dolby and DTS pass-through keep working.
 1.0.10: when the next episode starts by itself, the subtitle is started again a few seconds later, so Kodi places it anew (it could stay at the top of the screen until you stopped and started again).
 1.0.9: fixed an error in the log when Easynews switched to its own server after a dropped link (the address with your login could not be opened for the server check); Kodi 22 no longer logs an error for TMDb's language code 'cn' (Cantonese) and similar codes.
@@ -187,7 +188,8 @@
 1.0.0~rc1: release candidate 1. Background search skips titles that found nothing for 3 hours; the NZB of the two best Usenet releases is fetched while the source list is open; audio languages show per release right away; fast reader 0.1.4 (precise skips from the MKV index, chapter pictures wait for the film).
 1.0.0 beta 1, update 91: searching no longer waits for a slow subtitle source (at most 2 s); Podnapisi removed.
 1.0.0 beta 1, update 90: the skin's own menu on an episode in the series page gets the Lucent options of that episode.</news>
-        <news lang="nl_NL">1.0.12: start de volgende aflevering terwijl de vorige nog speelt (kaartje Volgende aflevering, aftiteling), dan wordt de vorige eerst gestopt, zodat Kodi opnieuw begint: de ondertitel blijft niet meer bovenaan het beeld staan.
+        <news lang="nl_NL">1.0.13: nieuwe map Films > Dolby Vision FEL met de openbare lijsten van delosdinh/kodi-fel-list: Alle FEL-films, Nieuwste 50, Catalogus (vanaf 51) en Binnenkort op FEL.
+1.0.12: start de volgende aflevering terwijl de vorige nog speelt (kaartje Volgende aflevering, aftiteling), dan wordt de vorige eerst gestopt, zodat Kodi opnieuw begint: de ondertitel blijft niet meer bovenaan het beeld staan.
 1.0.11: voordat een film of aflevering start, gaat 'Afspelen synchroniseren met beeldscherm' van Kodi weer uit als Lucent Trailers die aanzette voor een trailer in een klein venster, zodat Dolby en DTS doorgeven blijft werken.
 1.0.10: start de volgende aflevering vanzelf, dan wordt de ondertitel een paar seconden later opnieuw gestart, zodat Kodi hem opnieuw plaatst (hij kon bovenaan het beeld blijven staan tot je stopte en opnieuw startte).
 1.0.9: foutmelding in het logboek opgelost als Easynews na een weggevallen verbinding overschakelt op de eigen server (het adres met je login kon niet geopend worden voor de servercontrole); Kodi 22 geeft geen fout meer bij de taalcode 'cn' (Kantonees) van TMDb en vergelijkbare codes.

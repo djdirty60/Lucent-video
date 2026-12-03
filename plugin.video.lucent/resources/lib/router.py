@@ -261,6 +261,7 @@ def menu(handle, params):
             rows.insert(2, items.folder(discover.label(season), util.url_for(action="list", name="discover", key=season)))
         rows.append(items.folder(discover.label("digital"), util.url_for(action="list", name="discover", key="digital")))
         rows.append(items.folder(T("Filmreeksen", "Film series"), util.url_for(action="collections")))
+        rows.append(items.folder("Dolby Vision FEL", util.url_for(action="fel")))
     else:
         rows.append(items.folder(discover.label("ended"), util.url_for(action="list", name="discover", key="ended")))
     rows.append(items.folder(T("Meest verwacht", "Most anticipated"), util.url_for(action="list", name="anticipated", type=params.get("type"))))
@@ -403,6 +404,12 @@ def public_lists(handle, _params):
 
 def floppy_lists(handle, _params):
     send(handle, [items.folder(name, util.url_for(action="list", name="floppylist", id=list_id)) for list_id, name in floppy.lists()])
+
+
+def fel_menu(handle, _params):
+    """Dolby Vision Profile 7 FEL films, from the public lists of delosdinh/kodi-fel-list (fel.py)."""
+    import fel
+    send(handle, [items.folder(label, util.url_for(action="list", name="fel", key=key)) for key, label in fel.LISTS])
 
 
 def mdblist_menu(handle, _params):
@@ -1067,6 +1074,10 @@ def gather(params):
     elif name == "mdblist":
         found, more = mdblist.items(params["id"], page, page_size())
         titles = tmdb.many(found)
+    elif name == "fel":
+        import fel
+        found, more = _slice(fel.pairs(params.get("key", "all")), page)
+        titles = tmdb.many(found)
     else:
         titles = []
     if titles and all(t["kind"] == "tvshow" for t in titles):
@@ -1337,7 +1348,7 @@ def test():
 
 
 FOLDERS = {"people": people, "tmdbmenu": tmdb_menu, "kompasmenu": kompas_menu, "": home, "menu": menu, "tools": tools, "studios": studios, "decades": decades, "awards": awards, "traktmenu": trakt_menu, "traktlists": trakt_lists, "genres": genres,
-           "searchmenu": search_menu, "cast": cast, "publiclists": public_lists, "floppylists": floppy_lists, "services": services, "service": service, "mdblistmenu": mdblist_menu, "mdblists": mdblists, "title": title, "list": list_titles, "search": search, "seasons": seasons, "episodes": episodes,
+           "searchmenu": search_menu, "cast": cast, "publiclists": public_lists, "floppylists": floppy_lists, "services": services, "service": service, "mdblistmenu": mdblist_menu, "fel": fel_menu, "mdblists": mdblists, "title": title, "list": list_titles, "search": search, "seasons": seasons, "episodes": episodes,
            "easynews_search": easynews_search, "easynews_play": easynews_play, "easynews_pictures": easynews_pictures,
            "collections": collections, "countries": countries}
 
