@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="plugin.video.lucent" version="1.0.15" name="Lucent Video" provider-name="Wilfried van der Voort">
+<addon id="plugin.video.lucent" version="1.0.16" name="Lucent Video" provider-name="Wilfried van der Voort">
     <requires>
         <import addon="xbmc.python" version="3.0.1"/>
     </requires>
@@ -100,7 +100,8 @@
         <disclaimer lang="nl_NL">Dit product gebruikt de TMDB API, maar is niet goedgekeurd of gecertificeerd door TMDB. Lucent gebruikt Trakt, maar is niet goedgekeurd of gecertificeerd door Trakt.</disclaimer>
         <platform>all</platform>
         <license>MIT</license>
-        <news>1.0.15: Your year of watching now shows hours in Dolby Vision, FEL and HDR and your longest session (kept from this update on, per profile).
+        <news>1.0.16: every menu item now has a picture in Lucent's style (Cinema evening, Film series, Dolby Vision FEL, By country, TMDB, Search Easynews, Clear search history).
+1.0.15: Your year of watching now shows hours in Dolby Vision, FEL and HDR and your longest session (kept from this update on, per profile).
 1.0.14: new list 'On your lists in FEL' (your watchlist and collection films on FEL Blu-ray) with a notice when one is added; new 'Cinema evening': choose your time, get a watchlist film that fits with a short episode before it, played one after the other.
 1.0.13: new folder Movies > Dolby Vision FEL with the public lists of delosdinh/kodi-fel-list: All FEL movies, Latest 50, Catalogue (51 and on) and Upcoming FEL releases.
 1.0.12: when the next episode starts while the previous one still plays ('Next episode' card, credits), the previous one is stopped first, so Kodi starts fresh: the subtitle no longer stays at the top of the screen.
@@ -189,7 +190,8 @@
 1.0.0~rc1: release candidate 1. Background search skips titles that found nothing for 3 hours; the NZB of the two best Usenet releases is fetched while the source list is open; audio languages show per release right away; fast reader 0.1.4 (precise skips from the MKV index, chapter pictures wait for the film).
 1.0.0 beta 1, update 91: searching no longer waits for a slow subtitle source (at most 2 s); Podnapisi removed.
 1.0.0 beta 1, update 90: the skin's own menu on an episode in the series page gets the Lucent options of that episode.</news>
-        <news lang="nl_NL">1.0.15: Je kijkjaar laat nu ook je uren in Dolby Vision, FEL en HDR en je langste sessie zien (bijgehouden vanaf deze update, per profiel).
+        <news lang="nl_NL">1.0.16: elk menu-item heeft nu een afbeelding in de stijl van Lucent (Bioscoopavond, Filmreeksen, Dolby Vision FEL, Per land, TMDB, Zoeken op Easynews, Zoekgeschiedenis wissen).
+1.0.15: Je kijkjaar laat nu ook je uren in Dolby Vision, FEL en HDR en je langste sessie zien (bijgehouden vanaf deze update, per profiel).
 1.0.14: nieuwe lijst 'Op je lijsten in FEL' (films van je kijklijst en collectie op FEL-Blu-ray) met een melding als er een bijkomt; nieuwe 'Bioscoopavond': kies je tijd, krijg een film van je kijklijst die past met een korte aflevering ervoor, na elkaar afgespeeld.
 1.0.13: nieuwe map Films > Dolby Vision FEL met de openbare lijsten van delosdinh/kodi-fel-list: Alle FEL-films, Nieuwste 50, Catalogus (vanaf 51) en Binnenkort op FEL.
 1.0.12: start de volgende aflevering terwijl de vorige nog speelt (kaartje Volgende aflevering, aftiteling), dan wordt de vorige eerst gestopt, zodat Kodi opnieuw begint: de ondertitel blijft niet meer bovenaan het beeld staan.

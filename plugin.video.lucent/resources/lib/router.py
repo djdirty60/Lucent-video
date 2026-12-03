@@ -473,7 +473,7 @@ def search_menu(handle, _params):
         word = T("Film", "Movie") if kind == "movie" else T("Serie", "Show")
         rows.append(items.folder("%s: %s" % (word, query), util.url_for(action="search", type=kind, query=query), "DefaultAddonsSearch.png"))
     if history:
-        rows.append((util.url_for(action="clear_history"), xbmcgui.ListItem(T("Zoekgeschiedenis wissen", "Clear search history"), offscreen=True), False))
+        rows.append(_action(T("Zoekgeschiedenis wissen", "Clear search history"), util.url_for(action="clear_history")))
     send(handle, rows)
 
 
@@ -489,7 +489,7 @@ def easynews_search(handle, params):
         if history:
             rows = [_action(T("Nieuwe zoekopdracht", "New search"), util.url_for(action="easynews_search", new="1"), "DefaultAddonsSearch.png")]
             rows += [items.folder(word, util.url_for(action="easynews_search", query=word), "DefaultAddonsSearch.png") for word in history]
-            rows.append((util.url_for(action="clear_history", which="easynews"), xbmcgui.ListItem(T("Zoekgeschiedenis wissen", "Clear search history"), offscreen=True), False))
+            rows.append(_action(T("Zoekgeschiedenis wissen", "Clear search history"), util.url_for(action="clear_history", which="easynews")))
             return send(handle, rows)
     if not query:
         query = xbmcgui.Dialog().input(T("Zoeken op Easynews", "Search Easynews"))
