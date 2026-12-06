@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <addons>
-<addon id="plugin.video.lucent" version="1.0.28" name="Lucent Video" provider-name="Wilfried van der Voort">
+<addon id="plugin.video.lucent" version="1.0.29" name="Lucent Video" provider-name="Wilfried van der Voort">
     <requires>
         <import addon="xbmc.python" version="3.0.1"/>
     </requires>
@@ -101,7 +101,8 @@
         <disclaimer lang="nl_NL">Dit product gebruikt de TMDB API, maar is niet goedgekeurd of gecertificeerd door TMDB. Lucent gebruikt Trakt, maar is niet goedgekeurd of gecertificeerd door Trakt.</disclaimer>
         <platform>all</platform>
         <license>MIT</license>
-        <news>1.0.28: genre rows for films and series on a streaming service's page; a row gives as many titles as the skin asks with limit (up to 100).
+        <news>1.0.29: with a MediUX or fanart.tv key the library .nfo carries their pictures again above the TMDB address; Kodi shows them first in Choose art and adds all TMDB pictures itself.
+1.0.28: genre rows for films and series on a streaming service's page; a row gives as many titles as the skin asks with limit (up to 100).
 1.0.27: new lists for a streaming service's page: All (films and series together), Top 10 today, Coming soon for series with the date, and Continue watching for that service; Popular tells how many films and series the service has.
 1.0.26: the Spotlight (70) and Carousel (72) views are gone from View per kind, as in the Lucent skin 3.0.35; a stored choice of one of them is forgotten.
 1.0.25: the audio and subtitle languages AIOStreams reads from the file are language badges now; AIOStreams Blu-ray Dolby Vision files (cached, and Easynews and Usenet through AIOStreams) are read for FEL or MEL like Usenet and Easynews.
@@ -203,7 +204,8 @@
 1.0.0~rc1: release candidate 1. Background search skips titles that found nothing for 3 hours; the NZB of the two best Usenet releases is fetched while the source list is open; audio languages show per release right away; fast reader 0.1.4 (precise skips from the MKV index, chapter pictures wait for the film).
 1.0.0 beta 1, update 91: searching no longer waits for a slow subtitle source (at most 2 s); Podnapisi removed.
 1.0.0 beta 1, update 90: the skin's own menu on an episode in the series page gets the Lucent options of that episode.</news>
-        <news lang="nl_NL">1.0.28: genre-rijen voor films en series op de pagina van een streamingdienst; een rij geeft zoveel titels als de skin vraagt met limit (tot 100).
+        <news lang="nl_NL">1.0.29: met een MediUX- of fanart.tv-sleutel staan hun plaatjes weer in het .nfo-bestand boven het TMDb-adres; Kodi zet ze bovenaan in Kies afbeelding en haalt alle TMDb-plaatjes er zelf bij.
+1.0.28: genre-rijen voor films en series op de pagina van een streamingdienst; een rij geeft zoveel titels als de skin vraagt met limit (tot 100).
 1.0.27: nieuwe lijsten voor de pagina van een streamingdienst: Alles (films en series samen), Top 10 vandaag, Binnenkort voor series met de datum, en Verder kijken voor die dienst; bij Populair staat hoeveel films en series de dienst heeft.
 1.0.26: de weergaven Spotlight (70) en Carrousel (72) zijn uit Weergave per soort gehaald, net als in de Lucent-skin 3.0.35; een opgeslagen keuze voor een van beide wordt vergeten.
 1.0.25: de audio- en ondertiteltalen die AIOStreams uit het bestand haalt zijn nu taallabels; bij AIOStreams-bronnen (klaarstaand, en Easynews en Usenet via AIOStreams) wordt een Blu-ray-bestand met Dolby Vision gelezen op FEL of MEL, net als bij Usenet en Easynews.

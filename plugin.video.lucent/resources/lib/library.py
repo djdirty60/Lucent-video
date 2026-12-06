@@ -159,10 +159,25 @@ def base_block(meta):
 HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
 
 
-def url_nfo(kind, tmdb_id):
-    """1.0.22: a standard .nfo with only the TMDB address, as other add-ons write it. Kodi's own The Movie Database
-    scraper then fetches everything online (titles, plot, posters, episodes), and what you change in Kodi stays yours."""
-    return "https://www.themoviedb.org/%s/%s\n" % (kind, tmdb_id)
+def url_nfo(kind, tmdb_id, meta=None):
+    """1.0.22: a standard .nfo with the TMDB address, as other add-ons write it. Kodi's own The Movie Database scraper
+    fetches everything online (titles, plot, episodes), and what you change in Kodi stays yours.
+    1.0.29: with a MediUX or fanart.tv key, above the address only pictures (a 'combined' .nfo, no texts): MediUX's,
+    TMDB's main one and fanart.tv's. Kodi puts these first and adds every picture its own TMDB scraper finds after them
+    (CVideoInfoTag::ParseNative), so 'Choose art' offers them all; texts still come from the scraper."""
+    import artsrc
+    address = "https://www.themoviedb.org/%s/%s\n" % (kind, tmdb_id)
+    if not meta or not (artsrc.mediux_key() or artsrc.fanart_key()):
+        return address
+    try:
+        pictures = art_block(dict(meta, gallery={}))       # TMDB's own list comes from Kodi's scraper: no doubles
+    except Exception as error:      # noqa: BLE001 - without the extra pictures Kodi still fetches its own
+        util.log("library: pictures for %s %s not added (%s)" % (kind, tmdb_id, type(error).__name__))
+        pictures = ""
+    if not pictures:
+        return address
+    root = "movie" if kind == "movie" else "tvshow"
+    return "<%s>\n%s</%s>\n%s" % (root, pictures, root, address)
 
 
 def movie_nfo(meta, added):
@@ -279,7 +294,7 @@ def write_movie(tmdb_id, meta, folder, added, seen=None):
     os.makedirs(path, exist_ok=True)
     strm = util.url_for(action="play", type="movie", tmdb=tmdb_id, lib=1) + "\n"
     changed = write_if_changed(os.path.join(path, folder + ".strm"), strm)
-    changed += write_if_changed(os.path.join(path, folder + ".nfo"), url_nfo("movie", tmdb_id))
+    changed += write_if_changed(os.path.join(path, folder + ".nfo"), url_nfo("movie", tmdb_id, meta))
     return changed            # watched comes from sync_state; Kodi's information is never refreshed by Lucent
 
 
@@ -332,7 +347,7 @@ def write_show(tmdb_id, show, episodes, folder, added, skips, seen=None):
     changed = 0
     root = os.path.join(SHOWS, folder)
     os.makedirs(root, exist_ok=True)
-    changed += write_if_changed(os.path.join(root, "tvshow.nfo"), url_nfo("tv", tmdb_id))
+    changed += write_if_changed(os.path.join(root, "tvshow.nfo"), url_nfo("tv", tmdb_id, show))
     keep = {"tvshow.nfo"}     # episodes get no .nfo: Kodi takes them from the series online (old ones are tidied up)
     for raw in episodes:
         if kept_out(skips, tmdb_id, raw["season_number"], raw["episode_number"]):

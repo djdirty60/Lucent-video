@@ -2,6 +2,22 @@
  "_comment": "Lucent Video: what's new per update, same item format as the skin's resources/whatsnew.json ([icon, heading nl, text nl, heading en, text en]). 'v' is the add-on version, 'label' what to show.",
  "versions": [
   {
+   "v": "1.0.29",
+   "label": "1.0.29",
+   "label_en": "1.0.29",
+   "date": "2026-12-06",
+   "at": "2026-12-06T22:00:35Z",
+   "items": [
+    [
+     "library",
+     "MediUX en fanart.tv weer in Kies afbeelding",
+     "Heb je een MediUX- of fanart.tv-sleutel, dan zet Lucent die plaatjes weer in het .nfo-bestand van een film of serie in de bibliotheek. Kodi zet ze bovenaan in Kies afbeelding en haalt alle TMDb-plaatjes er zelf bij. Titels en teksten komen nog steeds van Kodi zelf. Bij titels die al in je bibliotheek staan, verschijnen ze nadat je die titel zelf vernieuwt.",
+     "MediUX and fanart.tv back in Choose art",
+     "With a MediUX or fanart.tv key, Lucent puts those pictures in a library film's or series' .nfo again. Kodi shows them first in Choose art and adds every TMDB picture itself. Titles and texts still come from Kodi. For titles already in your library they appear after you refresh that title yourself."
+    ]
+   ]
+  },
+  {
    "v": "1.0.28",
    "label": "1.0.28",
    "label_en": "1.0.28",
