@@ -6,7 +6,7 @@
 
 <p align="center">
   Movies and series for Kodi – made for the <a href="https://github.com/djdirty60/Lucent">Lucent</a> skin, working in any skin.<br>
-  <b>1.0.26</b> · Kodi 20 and newer · MIT licence
+  <b>1.0.27</b> · Kodi 20 and newer · MIT licence
 </p>
 
 <p align="center">

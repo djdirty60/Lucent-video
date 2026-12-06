@@ -1001,8 +1001,10 @@ def gather(params):
         titles = kompas.row_titles(name, params)
     elif name == "service_list":
         import services
-        titles, more = services.titles(params["provider"], params.get("kind", "newmovie"), page)
-        content = "movies" if params.get("kind", "").endswith("movie") else "tvshows"
+        kind = params.get("kind", "newmovie")
+        titles, more = services.titles(params["provider"], kind, page)
+        content = ("movies" if kind.endswith("movie") else "episodes" if kind == "continuetv"
+                   else "videos" if kind.endswith("all") else "tvshows")
     elif name == "today_tv":
         titles, more = tmdb.listing("tv/airing_today", "tvshow", page, timezone=_timezone())
         content = "tvshows"

@@ -2,6 +2,22 @@
  "_comment": "Lucent Video: what's new per update, same item format as the skin's resources/whatsnew.json ([icon, heading nl, text nl, heading en, text en]). 'v' is the add-on version, 'label' what to show.",
  "versions": [
   {
+   "v": "1.0.27",
+   "label": "1.0.27",
+   "label_en": "1.0.27",
+   "date": "2026-12-06",
+   "at": "2026-12-06T16:52:55Z",
+   "items": [
+    [
+     "list",
+     "Nieuwe rijen voor de pagina van een streamingdienst",
+     "Voor de nieuwe dienstpagina van de skin levert Lucent nu ook: films en series samen (Alles), Top 10 vandaag (het populairst op die dienst), Binnenkort voor series met de datum (nieuwe series en nieuwe seizoenen), en Verder kijken met alleen titels van die dienst. Bij Populair staat ook hoeveel films en series de dienst heeft.",
+     "New rows for a streaming service's page",
+     "For the skin's new service page Lucent now also gives: films and series together (All), Top 10 today (the most popular on that service), Coming soon for series with the date (new series and new seasons), and Continue watching with only that service's titles. Popular also tells how many films and series the service has."
+    ]
+   ]
+  },
+  {
    "v": "1.0.26",
    "label": "1.0.26",
    "label_en": "1.0.26",

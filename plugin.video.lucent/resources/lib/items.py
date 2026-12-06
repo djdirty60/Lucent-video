@@ -318,12 +318,16 @@ def title_item(meta, watched=False, resume=None, last_played="", counts=None):
         item.setProperty("TotalEpisodes", str(counts[0]))
         item.setProperty("WatchedEpisodes", str(counts[1]))
         item.setProperty("UnWatchedEpisodes", str(max(0, counts[0] - counts[1])))
+    for name, value in (meta.get("props") or {}).items():     # extra properties a list adds (service page: total, date)
+        item.setProperty(name, str(value))
     item.addContextMenuItems(context(meta, watched, bool(resume and resume[0])))
     if kind in ("movie", "episode"):
-        item.setProperty("IsPlayable", "true")
+        item.setProperty("IsPlayable", "false" if meta.get("not_playable") else "true")
         return play_url(meta), item, False
     if kind == "tvshow":
         item.setProperty("TotalSeasons", str(len(meta.get("seasons") or [])))
+        if meta.get("not_playable"):
+            item.setProperty("IsPlayable", "false")             # Coming soon on a service: nothing to play yet
         return util.url_for(action="seasons", tmdb=meta["tmdb"]), item, True
     return util.url_for(action="episodes", tmdb=meta["tmdb"], season=meta["season"]), item, True
 

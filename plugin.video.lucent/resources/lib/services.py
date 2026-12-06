@@ -3,7 +3,8 @@
 
 Rows for the skin (all with &widget=1):
   action=list&name=service_row                         the services as tiles; a click opens the service
-  action=list&name=service_list&provider=<id>&kind=<k>  k: newmovie newtv popmovie poptv topmovie toptv
+  action=list&name=service_list&provider=<id>&kind=<k>  k: newmovie newtv popmovie poptv topmovie toptv, and (1.0.27)
+      newall popall topall, top10movie top10tv top10all, soonmovie soontv soonall, continuemovie continuetv continueall
 
   action=list&name=service_catalog                     every service of your country (and the US), for the skin's editor:
                                                        properties provider_id, provider_name and logo_path
@@ -59,7 +60,10 @@ WHITE_FIRST = ("apple", "hbo")
 
 def label(kind):
     entry = KINDS.get(kind)
-    return T(entry[3], entry[4]) if entry else kind
+    if entry:
+        return T(entry[3], entry[4])
+    extra = EXTRA_KINDS.get(kind)
+    return T(extra[0], extra[1]) if extra else kind
 
 
 def _exists(path):
@@ -216,9 +220,24 @@ def region_of(provider):
     return tmdb.region()
 
 
-def titles(provider, kind, page=1):
-    """One of the six lists of a service: (titles, more pages?)."""
-    api, lucent_kind, extra, _nl, _en = KINDS[kind]
+MIXED = {"newall": ("newmovie", "newtv"), "popall": ("popmovie", "poptv"), "topall": ("topmovie", "toptv")}
+EXTRA_KINDS = {  # 1.0.27, for the skin's service page: kind -> (Dutch, English)
+    "newall": ("Nieuw", "New"), "popall": ("Populair", "Popular"), "topall": ("Best beoordeeld", "Top rated"),
+    "top10movie": ("Top 10 films vandaag", "Top 10 movies today"), "top10tv": ("Top 10 series vandaag", "Top 10 series today"),
+    "top10all": ("Top 10 vandaag", "Top 10 today"),
+    "soonmovie": ("Binnenkort: films", "Coming soon: movies"), "soontv": ("Binnenkort: series", "Coming soon: series"),
+    "soonall": ("Binnenkort", "Coming soon"),
+    "continuemovie": ("Verder kijken: films", "Continue watching: movies"),
+    "continuetv": ("Verder kijken: series", "Continue watching: series"), "continueall": ("Verder kijken", "Continue watching"),
+}
+# TMDB network ids of the services' own series (for Coming soon: TMDB only gives a title a watch provider once it is on)
+NETWORKS = {"netflix": "213", "prime": "1024", "disney": "2739", "apple": "2552", "hulu": "453", "hbo": "3186|49",
+            "paramount": "4330", "peacock": "3353", "starz": "318"}
+SOON_DAYS = 60
+
+
+def _params(provider, kind):
+    api, _lucent_kind, extra, _nl, _en = KINDS[kind]
     params = {"with_watch_providers": provider, "watch_region": region_of(provider), "with_watch_monetization_types": "flatrate",
               "include_adult": "false"}
     params.update(extra)
@@ -227,7 +246,163 @@ def titles(provider, kind, page=1):
         params["primary_release_date.lte"] = today
     elif kind == "newtv":
         params["first_air_date.lte"] = today
-    return tmdb.listing("discover/" + api, lucent_kind, page, **params)
+    return api, params
+
+
+def _with_props(titles, props):
+    """Copies of the titles with extra ListItem properties (the TMDB cache keeps its own dicts untouched)."""
+    out = []
+    for meta in titles:
+        meta = dict(meta)
+        meta["props"] = dict(meta.get("props") or {}, **props)
+        out.append(meta)
+    return out
+
+
+def titles(provider, kind, page=1):
+    """One list of a service: (titles, more pages?)."""
+    if kind in MIXED:
+        return _mixed(provider, kind, page)
+    if kind.startswith("top10"):
+        return _top10(provider, kind[5:]), False
+    if kind.startswith("soon"):
+        return _soon(provider, kind[4:]), False
+    if kind.startswith("continue"):
+        return _continue(provider, kind[8:]), False
+    api, params = _params(provider, kind)
+    data = tmdb.get("discover/" + api, ttl=6 * 3600, page=page, **params)
+    found = tmdb.many([(KINDS[kind][1], r["id"]) for r in data.get("results") or []])
+    if kind in ("popmovie", "poptv"):           # how many films / series the service has, for the skin's page header
+        found = _with_props(found, {"lucent.total": str(data.get("total_results") or 0)})
+    return found, page < min(data.get("total_pages") or 1, 500)
+
+
+def _mixed(provider, kind, page):
+    """Films and series together for the button 'All', mixed on the same order as each list."""
+    order = {"newall": lambda r: r.get("release_date") or r.get("first_air_date") or "",
+             "popall": lambda r: r.get("popularity") or 0, "topall": lambda r: r.get("vote_average") or 0}[kind]
+    rows, more = [], False
+    for part in MIXED[kind]:
+        api, params = _params(provider, part)
+        try:
+            data = tmdb.get("discover/" + api, ttl=6 * 3600, page=page, **params)
+        except util.HttpError:
+            continue
+        rows += [(order(r), KINDS[part][1], r["id"]) for r in data.get("results") or []]
+        more = more or page < min(data.get("total_pages") or 1, 500)
+    rows.sort(key=lambda r: r[0], reverse=True)
+    return tmdb.many([(k, i) for _value, k, i in rows]), more
+
+
+def _on_service(provider, kind, tmdb_id):
+    """Is this title in the service's subscription (flatrate) in the service's country?"""
+    try:
+        raw = tmdb.get("%s/%s/watch/providers" % ("movie" if kind == "movie" else "tv", tmdb_id), ttl=tmdb.DAY)
+    except util.HttpError:
+        return False
+    country = (raw.get("results") or {}).get(region_of(provider)) or {}
+    return any(str(row.get("provider_id")) == str(provider) for row in country.get("flatrate") or [])
+
+
+def _filter(provider, pairs):
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        keep = list(pool.map(lambda p: _on_service(provider, p[0], p[1]), pairs))
+    return [p for p, ok in zip(pairs, keep) if ok]
+
+
+def _top10(provider, which):
+    """What is trending today (TMDB) and on this service, in TMDB's order: at most 10. TMDB has no official top 10
+    of a service, so this is 'the most popular on <service> today'."""
+    path = {"movie": "trending/movie/day", "tv": "trending/tv/day", "all": "trending/all/day"}[which]
+    pairs = []
+    for page in (1, 2, 3, 4, 5):
+        try:
+            rows = tmdb.get(path, ttl=3 * 3600, page=page).get("results") or []
+        except util.HttpError:
+            break
+        candidates = [("movie" if (r.get("media_type") or which) == "movie" else "tvshow", r["id"]) for r in rows
+                      if (r.get("media_type") or which) in ("movie", "tv")]
+        pairs += _filter(provider, candidates)
+        if len(pairs) >= 10 or not rows:
+            break
+    found = tmdb.many(pairs[:10])
+    return [dict(m, props=dict(m.get("props") or {}, **{"lucent.top10": str(n)})) for n, m in enumerate(found, 1)]
+
+
+def _key_for(provider):
+    for entry in chosen():
+        if str(entry.get("id")) == str(provider):
+            return entry.get("key") or key_of(entry.get("name"))
+    return ""
+
+
+def _soon(provider, which):
+    """Series coming to the service: new series and new seasons of its own series (TMDB networks) whose first episode
+    airs within 60 days, with the date as lucent.soon.date. Films: TMDB gives a film a watch provider only once it is on
+    the service, so there is no reliable 'coming soon' for films: an empty list."""
+    if which == "movie":
+        return []
+    network = NETWORKS.get(_key_for(provider))
+    if not network:
+        return []
+    today = time.strftime("%Y-%m-%d")
+    until = time.strftime("%Y-%m-%d", time.localtime(time.time() + SOON_DAYS * 86400))
+    try:
+        rows = tmdb.get("discover/tv", ttl=6 * 3600, with_networks=network, include_adult="false", sort_by="popularity.desc",
+                        **{"air_date.gte": today, "air_date.lte": until}).get("results") or []
+    except util.HttpError:
+        return []
+
+    def coming(row):
+        try:
+            raw = tmdb.get("tv/%s" % row["id"], ttl=6 * 3600)
+        except util.HttpError:
+            return None
+        nxt = raw.get("next_episode_to_air") or {}
+        when = nxt.get("air_date") or ""
+        if nxt.get("episode_number") != 1 or not (today <= when <= until):
+            return None                         # only a new series or a new season, not next week's episode
+        season = nxt.get("season_number") or 1
+        label = util.T("nieuwe serie", "new series") if season <= 1 else util.T("seizoen %d", "season %d") % season
+        return row["id"], when, label
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        hits = [h for h in pool.map(coming, rows) if h]
+    hits.sort(key=lambda h: h[1])
+    metas = {m["tmdb"]: m for m in tmdb.many([("tvshow", h[0]) for h in hits])}
+    out = []
+    for tmdb_id, when, label in hits:
+        meta = metas.get(tmdb_id) or metas.get(str(tmdb_id))
+        if meta:
+            out.append(dict(meta, props=dict(meta.get("props") or {}, **{"lucent.soon.date": when, "lucent.soon.label": label}),
+                            not_playable=True))
+    return out
+
+
+def _continue(provider, which):
+    """Your Continue watching (and for series your Next up) with only the titles on this service."""
+    import router
+    found = []
+    if which in ("movie", "all"):
+        found += router.continue_titles("movie")
+    if which in ("tv", "all"):
+        found += router.continue_titles("episode") + router.next_up_titles()
+    seen, pairs, keep = set(), [], []
+    for meta in found:
+        kind = "movie" if meta["kind"] == "movie" else "tvshow"
+        key = (kind, str(meta["tmdb"]))
+        if key not in seen:
+            seen.add(key)
+            pairs.append(key)
+    allowed = set(_filter(provider, pairs))
+    shown = set()
+    for meta in found:
+        key = ("movie" if meta["kind"] == "movie" else "tvshow", str(meta["tmdb"]))
+        if key in allowed and key not in shown:     # one card per film or series
+            shown.add(key)
+            keep.append(meta)
+    return keep
 
 
 def tiles():
