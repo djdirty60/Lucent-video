@@ -35,6 +35,9 @@ PAGE = 40                               # titles per page when the setting is no
 ROW_ONLY = False                        # set by list_titles: this call fills a Home row, not a full list
 
 
+LIMIT_MAX = 100
+
+
 def page_size():
     """Titles per page of a list (setting 'Titles per page', issue #6)."""
     if ROW_ONLY:
@@ -820,6 +823,8 @@ def list_titles(handle, params):
         params = dict(params, full="1")
         params.pop("widget")
     size = util.number("widget_size", 20) if params.get("widget") == "1" else 0       # a Home row: as many as you chose
+    if size and str(params.get("limit", "")).isdigit() and int(params["limit"]) > 0:
+        size = min(int(params["limit"]), LIMIT_MAX)  # the skin's own row length (Rows, skin 3.1.6), at most 100
     global ROW_ONLY
     ROW_ONLY = bool(size)                   # a row on Home itself keeps pages of 40 (it shows 'Titles per Home row')
     cut = (lambda rows: rows[:size]) if size else (lambda rows: rows)
@@ -924,7 +929,7 @@ def gather_row(params, size):
     import hide
     name, page = params.get("name", ""), int(params.get("page") or 1)
     seen = {(t.get("kind"), str(t.get("tmdb")), t.get("season"), t.get("episode")) for t in titles}
-    while more and len(hide.keep(titles, hide.list_name(name, params))) < size and page < 6:
+    while more and len(hide.keep(titles, hide.list_name(name, params))) < size and page < 8:     # 100 titles fit in 8 pages
         page += 1
         extra, _content, more = gather(dict(params, page=page))
         for meta in extra:
@@ -1002,7 +1007,7 @@ def gather(params):
     elif name == "service_list":
         import services
         kind = params.get("kind", "newmovie")
-        titles, more = services.titles(params["provider"], kind, page)
+        titles, more = services.titles(params["provider"], kind, page, params.get("genre"))
         content = ("movies" if kind.endswith("movie") else "episodes" if kind == "continuetv"
                    else "videos" if kind.endswith("all") else "tvshows")
     elif name == "today_tv":

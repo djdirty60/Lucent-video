@@ -2,6 +2,29 @@
  "_comment": "Lucent Video: what's new per update, same item format as the skin's resources/whatsnew.json ([icon, heading nl, text nl, heading en, text en]). 'v' is the add-on version, 'label' what to show.",
  "versions": [
   {
+   "v": "1.0.28",
+   "label": "1.0.28",
+   "label_en": "1.0.28",
+   "date": "2026-12-06",
+   "at": "2026-12-06T17:17:57Z",
+   "items": [
+    [
+     "list",
+     "Genre-rijen op de dienstpagina",
+     "Voor de pagina van een streamingdienst levert Lucent nu per genre een rij films en een rij series, met alleen titels van die dienst, de populairste eerst.",
+     "Genre rows on the service page",
+     "For a streaming service's page Lucent now gives a row of films and a row of series per genre, with only that service's titles, most popular first."
+    ],
+    [
+     "list",
+     "Rijen zo lang als je kiest",
+     "Kies je in Rijen-beheer van de skin een lengte voor een Lucent Video-rij (tot 100 titels), dan levert Lucent nu ook zoveel titels.",
+     "Rows as long as you choose",
+     "When you choose a length for a Lucent Video row in the skin's row manager (up to 100 titles), Lucent now gives that many titles."
+    ]
+   ]
+  },
+  {
    "v": "1.0.27",
    "label": "1.0.27",
    "label_en": "1.0.27",

@@ -4,7 +4,8 @@
 Rows for the skin (all with &widget=1):
   action=list&name=service_row                         the services as tiles; a click opens the service
   action=list&name=service_list&provider=<id>&kind=<k>  k: newmovie newtv popmovie poptv topmovie toptv, and (1.0.27)
-      newall popall topall, top10movie top10tv top10all, soonmovie soontv soonall, continuemovie continuetv continueall
+      newall popall topall, top10movie top10tv top10all, soonmovie soontv soonall, continuemovie continuetv continueall,
+      (1.0.28) genremovie genretv with &genre=<TMDB genre id>
 
   action=list&name=service_catalog                     every service of your country (and the US), for the skin's editor:
                                                        properties provider_id, provider_name and logo_path
@@ -229,6 +230,7 @@ EXTRA_KINDS = {  # 1.0.27, for the skin's service page: kind -> (Dutch, English)
     "soonall": ("Binnenkort", "Coming soon"),
     "continuemovie": ("Verder kijken: films", "Continue watching: movies"),
     "continuetv": ("Verder kijken: series", "Continue watching: series"), "continueall": ("Verder kijken", "Continue watching"),
+    "genremovie": ("Films per genre", "Movies by genre"), "genretv": ("Series per genre", "Series by genre"),
 }
 # TMDB network ids of the services' own series (for Coming soon: TMDB only gives a title a watch provider once it is on)
 NETWORKS = {"netflix": "213", "prime": "1024", "disney": "2739", "apple": "2552", "hulu": "453", "hbo": "3186|49",
@@ -259,8 +261,10 @@ def _with_props(titles, props):
     return out
 
 
-def titles(provider, kind, page=1):
+def titles(provider, kind, page=1, genre=None):
     """One list of a service: (titles, more pages?)."""
+    if kind in ("genremovie", "genretv"):
+        return _genre(provider, kind, page, genre)
     if kind in MIXED:
         return _mixed(provider, kind, page)
     if kind.startswith("top10"):
@@ -275,6 +279,16 @@ def titles(provider, kind, page=1):
     if kind in ("popmovie", "poptv"):           # how many films / series the service has, for the skin's page header
         found = _with_props(found, {"lucent.total": str(data.get("total_results") or 0)})
     return found, page < min(data.get("total_pages") or 1, 500)
+
+
+def _genre(provider, kind, page, genre):
+    """1.0.28: one genre on this service (TMDB genre id), most popular first: the skin's genre rows."""
+    if not str(genre or "").isdigit() or genre == "0":
+        return [], False
+    api, params = _params(provider, "popmovie" if kind == "genremovie" else "poptv")
+    params["with_genres"] = genre
+    found, more = tmdb.listing("discover/" + api, "movie" if api == "movie" else "tvshow", page, **params)
+    return found, more
 
 
 def _mixed(provider, kind, page):
