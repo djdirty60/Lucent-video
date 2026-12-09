@@ -2,6 +2,22 @@
  "_comment": "Lucent Video: what's new per update, same item format as the skin's resources/whatsnew.json ([icon, heading nl, text nl, heading en, text en]). 'v' is the add-on version, 'label' what to show.",
  "versions": [
   {
+   "v": "1.0.32",
+   "label": "1.0.32",
+   "label_en": "1.0.32",
+   "date": "2026-12-09",
+   "at": "2026-12-09T13:25:59Z",
+   "items": [
+    [
+     "library",
+     "Vernieuwen haalt MediUX-plaatjes erbij",
+     "Vernieuw je een film of serie uit je bibliotheek via Opties > Vernieuwen, dan zet Lucent eerst de MediUX- en fanart.tv-plaatjes van nu in het .nfo-bestand en laat Kodi daarna alles opnieuw ophalen. Zo komen MediUX-plaatjes ook bij titels die er al stonden.",
+     "Refresh brings MediUX pictures",
+     "When you refresh a library film or series via Options > Refresh, Lucent first puts today's MediUX and fanart.tv pictures in its .nfo and then lets Kodi fetch everything again. So titles that were already there get MediUX pictures too."
+    ]
+   ]
+  },
+  {
    "v": "1.0.31",
    "label": "1.0.31",
    "label_en": "1.0.31",

@@ -1472,6 +1472,8 @@ def _run(argv):
         if action == "test_easynews":
             ok, text = usenet.check_easynews()
             return xbmcgui.Dialog().ok("Easynews" if ok else T("Niet gelukt", "Failed"), text)
+        if action == "refresh_title":            # the skin's Options > Refresh of a library title (1.0.32)
+            return library.refresh_title(params.get("dbtype", "movie"), params.get("dbid", "0"))
         if action == "auth_mediux":
             import mediux
             return mediux.login()

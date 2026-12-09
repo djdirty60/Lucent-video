@@ -388,6 +388,46 @@ def export_shows(manual, folders):
     return len(collection), changed, removed, held
 
 
+def refresh_title(dbtype, dbid):
+    """1.0.32: 'Refresh' of one library title, for the skin's Options > Refresh: first write its .nfo again (with the
+    MediUX / fanart.tv pictures of now, above the TMDB address), then let Kodi refresh it online, so Kodi reads the new
+    pictures. A title that is not Lucent's only gets Kodi's own refresh. Returns True when Kodi was asked."""
+    import artsrc
+    movie = dbtype == "movie"
+    if movie:
+        got = rpc("VideoLibrary.GetMovieDetails", {"movieid": int(dbid), "properties": ["file", "uniqueid"]}).get("moviedetails") or {}
+    else:
+        got = rpc("VideoLibrary.GetTVShowDetails", {"tvshowid": int(dbid), "properties": ["file", "uniqueid"]}).get("tvshowdetails") or {}
+    if not got:
+        util.log("library: refresh: %s %s not in Kodi's library" % (dbtype, dbid))
+        return False
+    path = xbmcvfs.translatePath(got.get("file") or "")
+    root = MOVIES if movie else SHOWS
+    nfo = ""
+    if os.path.normcase(path).startswith(os.path.normcase(root)):
+        folder = os.path.dirname(path) if movie else path.rstrip("/\\")
+        nfo = os.path.join(folder, (os.path.basename(folder) + ".nfo") if movie else "tvshow.nfo")
+    tmdb_id = str((got.get("uniqueid") or {}).get("tmdb") or "")
+    if not tmdb_id and nfo:
+        found = re.search(r"themoviedb\.org/(?:movie|tv)/(\d+)", _read(nfo))
+        tmdb_id = found.group(1) if found else ""
+    if nfo and tmdb_id and os.path.exists(nfo):
+        try:
+            meta = tmdb.details("movie" if movie else "tvshow", tmdb_id)
+            if meta and (artsrc.mediux_on() or artsrc.fanart_key()):
+                for kind in ("movie" if movie else "tv", "set"):        # this title's pictures fetched anew
+                    util.cache_set("art:mediux2:%s:%s" % (kind, meta.get("set_id") if kind == "set" else tmdb_id), None)
+            if meta and write_if_changed(nfo, url_nfo("movie" if movie else "tv", tmdb_id, meta)):
+                util.log("library: refresh: new pictures written for %s %s" % (dbtype, tmdb_id))
+        except util.HttpError as error:
+            util.log("library: refresh: pictures not written (%s)" % error.status)
+    if movie:
+        rpc("VideoLibrary.RefreshMovie", {"movieid": int(dbid), "ignorenfo": False})
+    else:
+        rpc("VideoLibrary.RefreshTVShow", {"tvshowid": int(dbid), "ignorenfo": False, "refreshepisodes": False})
+    return True
+
+
 def rpc(method, params=None):
     answer = json.loads(xbmc.executeJSONRPC(json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params or {}})))
     return answer.get("result") or {}
