@@ -2153,3 +2153,35 @@ msgstr ""
 msgctxt "#32615"
 msgid "Twice a day Lucent looks whether a film of your watchlist or collection came into the list of Dolby Vision Profile 7 FEL films (delosdinh/kodi-fel-list). If so, you get a message. They are also in Movies > Dolby Vision FEL > On your lists in FEL."
 msgstr ""
+
+msgctxt "#32616"
+msgid "MediUX pictures"
+msgstr ""
+
+msgctxt "#32617"
+msgid "Adds MediUX's fan-made poster and background sets (films, series, seasons, collections) to 'Choose art' in your library. No key needed."
+msgstr ""
+
+msgctxt "#32618"
+msgid "MediUX account"
+msgstr ""
+
+msgctxt "#32619"
+msgid "The MediUX account Lucent is signed in to. Sets of creators you follow come first; creators you hid are left out."
+msgstr ""
+
+msgctxt "#32620"
+msgid "Sign in to MediUX (optional)"
+msgstr ""
+
+msgctxt "#32621"
+msgid "Shows a code on the TV; approve it at mediux.io/link. Then sets of creators you follow come first. Without signing in MediUX works too."
+msgstr ""
+
+msgctxt "#32622"
+msgid "Sign out of MediUX"
+msgstr ""
+
+msgctxt "#32623"
+msgid "Lucent forgets your MediUX sign-in. MediUX pictures keep working."
+msgstr ""

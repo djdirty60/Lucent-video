@@ -162,12 +162,12 @@ HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
 def url_nfo(kind, tmdb_id, meta=None):
     """1.0.22: a standard .nfo with the TMDB address, as other add-ons write it. Kodi's own The Movie Database scraper
     fetches everything online (titles, plot, episodes), and what you change in Kodi stays yours.
-    1.0.29: with a MediUX or fanart.tv key, above the address only pictures (a 'combined' .nfo, no texts): MediUX's,
+    1.0.29: with MediUX on or a fanart.tv key, above the address only pictures (a 'combined' .nfo, no texts): MediUX's,
     TMDB's main one and fanart.tv's. Kodi puts these first and adds every picture its own TMDB scraper finds after them
     (CVideoInfoTag::ParseNative), so 'Choose art' offers them all; texts still come from the scraper."""
     import artsrc
     address = "https://www.themoviedb.org/%s/%s\n" % (kind, tmdb_id)
-    if not meta or not (artsrc.mediux_key() or artsrc.fanart_key()):
+    if not meta or not (artsrc.mediux_on() or artsrc.fanart_key()):
         return address
     try:
         pictures = art_block(dict(meta, gallery={}))       # TMDB's own list comes from Kodi's scraper: no doubles

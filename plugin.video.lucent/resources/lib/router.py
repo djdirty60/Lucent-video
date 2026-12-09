@@ -1472,6 +1472,12 @@ def _run(argv):
         if action == "test_easynews":
             ok, text = usenet.check_easynews()
             return xbmcgui.Dialog().ok("Easynews" if ok else T("Niet gelukt", "Failed"), text)
+        if action == "auth_mediux":
+            import mediux
+            return mediux.login()
+        if action == "logout_mediux":
+            import mediux
+            return mediux.logout()
         if action == "auth_tmdb":
             import tmdbacct
             return tmdbacct.login()

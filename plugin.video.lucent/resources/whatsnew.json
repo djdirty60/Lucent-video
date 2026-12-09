@@ -2,6 +2,22 @@
  "_comment": "Lucent Video: what's new per update, same item format as the skin's resources/whatsnew.json ([icon, heading nl, text nl, heading en, text en]). 'v' is the add-on version, 'label' what to show.",
  "versions": [
   {
+   "v": "1.0.30",
+   "label": "1.0.30",
+   "label_en": "1.0.30",
+   "date": "2026-12-09",
+   "at": "2026-12-09T13:10:39Z",
+   "items": [
+    [
+     "library",
+     "MediUX zonder sleutel, met je eigen makers",
+     "Lucent gebruikt nu het nieuwe MediUX: plaatjes zoeken kan zonder sleutel (Instellingen > Lijsten > Posters > MediUX-plaatjes). Had je een sleutel, dan staat MediUX vanzelf aan. Wil je, log dan in met een code op de tv (mediux.io/link): sets van makers die je volgt komen dan eerst, makers die je verborg vallen weg.",
+     "MediUX without a key, with your own creators",
+     "Lucent now uses the new MediUX: finding pictures needs no key (Settings > Lists > Posters > MediUX pictures). If you had a key, MediUX is switched on by itself. If you like, sign in with a code on the TV (mediux.io/link): sets of creators you follow come first, creators you hid are left out."
+    ]
+   ]
+  },
+  {
    "v": "1.0.29",
    "label": "1.0.29",
    "label_en": "1.0.29",

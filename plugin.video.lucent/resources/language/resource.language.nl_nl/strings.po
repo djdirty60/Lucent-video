@@ -2153,3 +2153,35 @@ msgstr "Melding: film van je lijsten op FEL-Blu-ray"
 msgctxt "#32615"
 msgid "Twice a day Lucent looks whether a film of your watchlist or collection came into the list of Dolby Vision Profile 7 FEL films (delosdinh/kodi-fel-list). If so, you get a message. They are also in Movies > Dolby Vision FEL > On your lists in FEL."
 msgstr "Twee keer per dag kijkt Lucent of een film van je kijklijst of collectie in de lijst van Dolby Vision Profile 7 FEL-films is gekomen (delosdinh/kodi-fel-list). Zo ja, dan krijg je een melding. Ze staan ook in Films > Dolby Vision FEL > Op je lijsten in FEL."
+
+msgctxt "#32616"
+msgid "MediUX pictures"
+msgstr "MediUX-plaatjes"
+
+msgctxt "#32617"
+msgid "Adds MediUX's fan-made poster and background sets (films, series, seasons, collections) to 'Choose art' in your library. No key needed."
+msgstr "Voegt de zelfgemaakte poster- en achtergrondsets van MediUX (films, series, seizoenen, collecties) toe aan 'Afbeelding kiezen' in je bibliotheek. Geen sleutel nodig."
+
+msgctxt "#32618"
+msgid "MediUX account"
+msgstr "MediUX-account"
+
+msgctxt "#32619"
+msgid "The MediUX account Lucent is signed in to. Sets of creators you follow come first; creators you hid are left out."
+msgstr "Het MediUX-account waarmee Lucent is ingelogd. Sets van makers die je volgt komen eerst; makers die je verborg vallen weg."
+
+msgctxt "#32620"
+msgid "Sign in to MediUX (optional)"
+msgstr "Inloggen bij MediUX (niet verplicht)"
+
+msgctxt "#32621"
+msgid "Shows a code on the TV; approve it at mediux.io/link. Then sets of creators you follow come first. Without signing in MediUX works too."
+msgstr "Toont een code op de tv; keur die goed op mediux.io/link. Daarna komen sets van makers die je volgt eerst. Zonder inloggen werkt MediUX ook."
+
+msgctxt "#32622"
+msgid "Sign out of MediUX"
+msgstr "Uitloggen bij MediUX"
+
+msgctxt "#32623"
+msgid "Lucent forgets your MediUX sign-in. MediUX pictures keep working."
+msgstr "Lucent vergeet je MediUX-inlog. MediUX-plaatjes blijven werken."

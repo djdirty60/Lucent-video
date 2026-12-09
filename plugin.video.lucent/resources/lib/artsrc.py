@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Extra pictures for the Kodi library, next to TMDB's: the special fan-made sets of MediUX and the logos, clearart,
-discs and banners of fanart.tv. Each needs your own key (Settings > General > Posters); without one nothing changes.
+discs and banners of fanart.tv. fanart.tv needs your own key, MediUX is switched on (Settings > Lists > Posters);
+without them nothing changes.
 
 What comes back is per kind of picture, best first: {'poster': [...], 'fanart': [...], 'clearlogo': [...], ...} and,
 for series, {'season': {1: [...]}}. library.py puts these before TMDB's in the .nfo files, so Kodi's 'Choose art'
@@ -13,11 +14,8 @@ import urllib.parse
 import util
 
 FANART = "https://webservice.fanart.tv/v3/"
-MEDIUX_API = "https://images.mediux.io/graphql"
-MEDIUX_IMG = "https://api.mediux.pro/assets/"          # the public address of a MediUX picture (no key needed)
 KEEP = 7 * 86400
 FAILED_KEEP = 3600
-_public = {}
 
 # fanart.tv field -> Kodi art type
 FANART_MOVIE = {"movieposter": "poster", "moviebackground": "fanart", "hdmovielogo": "clearlogo", "movielogo": "clearlogo",
@@ -31,8 +29,9 @@ def fanart_key():
     return util.setting("fanart_key").strip()
 
 
-def mediux_key():
-    return util.setting("mediux_key").strip()
+def mediux_on():
+    import mediux as mx
+    return mx.on()
 
 
 def _lang_rank(lang):
@@ -101,77 +100,13 @@ def preview(url):
     return url
 
 
-QUERY_MOVIE = """query($id: ID!) { movies_by_id(id: $id) {
-  movie_sets { popularity movie_poster { id } movie_backdrop { id } } } }"""
-QUERY_SET = """query($id: ID!) { collections_by_id(id: $id) {
-  posters { id collection_set { popularity } } backdrops { id collection_set { popularity } } } }"""
-QUERY_SHOW = """query($id: ID!) { shows_by_id(id: $id) {
-  show_sets { popularity show_poster { id } show_backdrop { id } season_posters { id season { season_number } } } } }"""
-
-
-def _many(value):
-    return value if isinstance(value, list) else ([value] if isinstance(value, dict) else [])
-
-
-def _ids(rows):
-    return [r["id"] for r in rows if isinstance(r, dict) and r.get("id")]
-
-
 def mediux(kind, tmdb_id):
-    """kind 'movie', 'set' (TMDB collection id) or 'tv' (TMDB id). Most popular sets first."""
-    key = mediux_key()
-    if not key or not tmdb_id or _public.get("ok") is False:
+    """kind 'movie', 'set' (TMDB collection id) or 'tv' (TMDB id): MediUX's sets, best first (1.0.30: the new public
+    MediUX API, no key; see mediux.py). Once a week per title."""
+    import mediux as mx
+    if not tmdb_id or not mx.on():
         return {}
-
-    def fetch():
-        query = {"movie": QUERY_MOVIE, "set": QUERY_SET, "tv": QUERY_SHOW}[kind]
-        data, _ = util.http(MEDIUX_API, data={"query": query, "variables": {"id": str(tmdb_id)}}, timeout=15,
-                            headers={"Authorization": "Bearer " + key})
-        root = (data or {}).get("data") or {}
-        out = {"poster": [], "fanart": []}
-        seasons = {}
-        if kind == "set":
-            item = root.get("collections_by_id") or {}
-            for art, field in (("poster", "posters"), ("fanart", "backdrops")):
-                rows = sorted(_many(item.get(field)), key=lambda r: -float(((r or {}).get("collection_set") or {}).get("popularity") or 0))
-                out[art] = _ids(rows)
-        else:
-            item = root.get("shows_by_id" if kind == "tv" else "movies_by_id") or {}
-            sets = sorted(_many(item.get("show_sets" if kind == "tv" else "movie_sets")), key=lambda s: -float(s.get("popularity") or 0))
-            for one in sets:
-                out["poster"] += _ids(_many(one.get("show_poster" if kind == "tv" else "movie_poster")))
-                out["fanart"] += _ids(_many(one.get("show_backdrop" if kind == "tv" else "movie_backdrop")))
-                for row in _many(one.get("season_posters")):
-                    number = ((row or {}).get("season") or {}).get("season_number")
-                    if row.get("id") and number is not None:
-                        seasons.setdefault(str(int(number)), []).append(MEDIUX_IMG + row["id"])
-        result = {k: [MEDIUX_IMG + i for i in dict.fromkeys(v)] for k, v in out.items() if v}
-        if seasons:
-            result["season"] = seasons
-        return result
-    found = _cached("mediux:%s:%s" % (kind, tmdb_id), fetch)
-    first = next((urls[0] for art, urls in found.items() if art != "season" and urls), None)
-    if first and not _reachable(first):
-        return {}
-    return found
-
-
-def _reachable(url):
-    """Kodi fetches the pictures itself, without a key (a key never goes in an .nfo or Kodi's log). Checked once a day
-    with a real picture: when MediUX wants a key for its pictures, MediUX is left out and the log says so."""
-    if "ok" in _public:
-        return _public["ok"]
-    hit = util.cache_get("art:mediux-public", 86400)
-    if hit is None:
-        try:
-            util.http(url, timeout=10, method="HEAD", headers={"Accept": "image/*"})
-            hit = {"ok": True}
-        except Exception as error:      # noqa: BLE001
-            hit = {"ok": False}
-            util.log("pictures: MediUX pictures are not public (%s): MediUX left out" % type(error).__name__)
-        util.cache_set("art:mediux-public", hit)
-    _public["ok"] = bool(hit.get("ok"))
-    return _public["ok"]
+    return _cached("mediux2:%s:%s" % (kind, tmdb_id), lambda: mx.sets(kind, tmdb_id))
 
 
 def order(art, tmdb_urls, from_mediux, from_fanart):
