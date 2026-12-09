@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="plugin.video.lucent" version="1.0.32" name="Lucent Video" provider-name="Wilfried van der Voort">
+<addon id="plugin.video.lucent" version="1.0.33" name="Lucent Video" provider-name="Wilfried van der Voort">
     <requires>
         <import addon="xbmc.python" version="3.0.1"/>
     </requires>
@@ -100,7 +100,8 @@
         <disclaimer lang="nl_NL">Dit product gebruikt de TMDB API, maar is niet goedgekeurd of gecertificeerd door TMDB. Lucent gebruikt Trakt, maar is niet goedgekeurd of gecertificeerd door Trakt.</disclaimer>
         <platform>all</platform>
         <license>MIT</license>
-        <news>1.0.32: refreshing a library title (action refresh_title, for the skin's Options > Refresh) first writes its .nfo with today's MediUX and fanart.tv pictures, then lets Kodi refresh it.
+        <news>1.0.33: the library update no longer waits for MediUX (its pictures are fetched quietly in the background and written at the next update); the progress bar moves with every film and series.
+1.0.32: refreshing a library title (action refresh_title, for the skin's Options > Refresh) first writes its .nfo with today's MediUX and fanart.tv pictures, then lets Kodi refresh it.
 1.0.31: the old MediUX key setting is gone from the settings.
 1.0.30: MediUX through its new API: no key needed any more (MediUX pictures on/off), and an optional sign-in with a code on the TV so sets of creators you follow come first.
 1.0.29: with a MediUX or fanart.tv key the library .nfo carries their pictures again above the TMDB address; Kodi shows them first in Choose art and adds all TMDB pictures itself.
@@ -206,7 +207,8 @@
 1.0.0~rc1: release candidate 1. Background search skips titles that found nothing for 3 hours; the NZB of the two best Usenet releases is fetched while the source list is open; audio languages show per release right away; fast reader 0.1.4 (precise skips from the MKV index, chapter pictures wait for the film).
 1.0.0 beta 1, update 91: searching no longer waits for a slow subtitle source (at most 2 s); Podnapisi removed.
 1.0.0 beta 1, update 90: the skin's own menu on an episode in the series page gets the Lucent options of that episode.</news>
-        <news lang="nl_NL">1.0.32: een bibliotheektitel vernieuwen (actie refresh_title, voor Opties > Vernieuwen in de skin) schrijft eerst het .nfo-bestand met de MediUX- en fanart.tv-plaatjes van nu, en laat Kodi daarna vernieuwen.
+        <news lang="nl_NL">1.0.33: het bijwerken van de bibliotheek wacht niet meer op MediUX (de plaatjes worden rustig op de achtergrond opgehaald en bij de volgende update geschreven); het balkje loopt per film en serie mee.
+1.0.32: een bibliotheektitel vernieuwen (actie refresh_title, voor Opties > Vernieuwen in de skin) schrijft eerst het .nfo-bestand met de MediUX- en fanart.tv-plaatjes van nu, en laat Kodi daarna vernieuwen.
 1.0.31: de oude instelling MediUX-sleutel is uit de instellingen gehaald.
 1.0.30: MediUX via de nieuwe API: geen sleutel meer nodig (MediUX-plaatjes aan/uit), en inloggen met een code op de tv als je wilt, zodat sets van makers die je volgt eerst komen.
 1.0.29: met een MediUX- of fanart.tv-sleutel staan hun plaatjes weer in het .nfo-bestand boven het TMDb-adres; Kodi zet ze bovenaan in Kies afbeelding en haalt alle TMDb-plaatjes er zelf bij.

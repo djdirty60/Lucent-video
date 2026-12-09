@@ -298,7 +298,13 @@ def write_movie(tmdb_id, meta, folder, added, seen=None):
     return changed            # watched comes from sync_state; Kodi's information is never refreshed by Lucent
 
 
-def export_movies(manual, folders):
+def _step(progress, start, span, done, total, word):
+    """1.0.33: the bar moves with every title (films 0-45, series 45-80)."""
+    if progress and total and (done == total or done % 5 == 0):
+        progress.update(start + int(span * done / total), message="%s %d/%d" % (word, done, total))
+
+
+def export_movies(manual, folders, progress=None):
     collection = tracker.library_rows("movies")
     metas = {}
     def load(row):
@@ -310,7 +316,8 @@ def export_movies(manual, folders):
     names = plan("movie", rows, folders)
     wanted, changed = set(names.values()), 0
     seen = tracker.watched_movies()
-    for row in collection:
+    for done, row in enumerate(collection, 1):
+        _step(progress, 0, 45, done, len(collection), T("Films", "Movies"))
         tmdb_id = str(row["movie"]["ids"]["tmdb"])
         meta = metas.get(tmdb_id)
         if not meta:                     # TMDB failed: leave what is there and try again next time
@@ -369,7 +376,7 @@ def write_show(tmdb_id, show, episodes, folder, added, skips, seen=None):
     return changed
 
 
-def export_shows(manual, folders):
+def export_shows(manual, folders, progress=None):
     collection = tracker.library_rows("shows")
     with ThreadPoolExecutor(max_workers=6) as pool:
         loaded = {i: (s, e) for i, s, e in pool.map(_load_show, collection)}
@@ -378,7 +385,8 @@ def export_shows(manual, folders):
     wanted, changed = set(names.values()), 0
     skips = util.load_json(SKIPS, {})
     seen = tracker.watched_episodes()
-    for row in collection:
+    for done, row in enumerate(collection, 1):
+        _step(progress, 45, 35, done, len(collection), T("Series", "Shows"))
         tmdb_id = str(row["show"]["ids"]["tmdb"])
         show, episodes = loaded.get(tmdb_id, (None, []))
         if not show:
@@ -393,6 +401,7 @@ def refresh_title(dbtype, dbid):
     MediUX / fanart.tv pictures of now, above the TMDB address), then let Kodi refresh it online, so Kodi reads the new
     pictures. A title that is not Lucent's only gets Kodi's own refresh. Returns True when Kodi was asked."""
     import artsrc
+    artsrc.WAIT = True                      # this one title: ask MediUX right away
     movie = dbtype == "movie"
     if movie:
         got = rpc("VideoLibrary.GetMovieDetails", {"movieid": int(dbid), "properties": ["file", "uniqueid"]}).get("moviedetails") or {}
@@ -773,10 +782,8 @@ def run(manual=False):
             os.makedirs(SHOWS, exist_ok=True)
             folders = util.load_json(FOLDERS, {})
             try:
-                films = export_movies(manual, folders)
-                if progress:
-                    progress.update(50, message=T("Series...", "Shows..."))
-                series = export_shows(manual, folders)
+                films = export_movies(manual, folders, progress)
+                series = export_shows(manual, folders, progress)
             except util.HttpError as error:
                 util.log("library stopped, nothing removed: %s" % error, xbmc.LOGERROR)
                 if manual:

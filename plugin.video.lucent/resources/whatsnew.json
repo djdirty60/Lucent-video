@@ -2,6 +2,22 @@
  "_comment": "Lucent Video: what's new per update, same item format as the skin's resources/whatsnew.json ([icon, heading nl, text nl, heading en, text en]). 'v' is the add-on version, 'label' what to show.",
  "versions": [
   {
+   "v": "1.0.33",
+   "label": "1.0.33",
+   "label_en": "1.0.33",
+   "date": "2026-12-09",
+   "at": "2026-12-09T13:45:24Z",
+   "items": [
+    [
+     "library",
+     "Bibliotheek bijwerken weer snel",
+     "Het bijwerken van de bibliotheek wacht niet meer op MediUX. Lucent haalt de MediUX-plaatjes rustig op de achtergrond op en zet ze bij de volgende update in de bestanden. Het balkje loopt nu per film en serie mee.",
+     "Library update fast again",
+     "Updating the library no longer waits for MediUX. Lucent fetches the MediUX pictures quietly in the background and puts them in the files at the next update. The bar now moves with every film and series."
+    ]
+   ]
+  },
+  {
    "v": "1.0.32",
    "label": "1.0.32",
    "label_en": "1.0.32",

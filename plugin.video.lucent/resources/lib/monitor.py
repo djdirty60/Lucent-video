@@ -739,6 +739,10 @@ def run():
                 import fel
                 if fel.due():                                   # a film of your lists came out on FEL Blu-ray
                     threading.Thread(target=fel.run, daemon=True).start()
+            if seconds >= 240 and seconds % 120 == 0 and not watcher.isPlaying():
+                import artsrc
+                if artsrc.fill_due():                           # MediUX pictures, quietly in the background (1.0.33)
+                    threading.Thread(target=artsrc.fill, daemon=True).start()
             if seconds >= 300 and seconds % 300 == 0 and not watcher.isPlaying() and alerts.due():
                 threading.Thread(target=alerts.run, daemon=True).start()
             if seconds >= 90 and seconds % 300 == 90 and not watcher.isPlaying():

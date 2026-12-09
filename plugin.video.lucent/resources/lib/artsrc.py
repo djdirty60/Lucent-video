@@ -8,6 +8,7 @@ for series, {'season': {1: [...]}}. library.py puts these before TMDB's in the .
 offers them all and uses the first. Collections (Kodi's movie sets) get theirs the same way, as set.poster etc.
 
 ThePosterDB is not here on purpose: its terms do not allow automated fetching and it has no API."""
+import threading
 import time
 import urllib.parse
 
@@ -100,13 +101,70 @@ def preview(url):
     return url
 
 
+WAIT = False          # True: ask MediUX right away (one title: Refresh); False: what is known, the rest in the background
+QUEUE = "mediux_queue.json"
+FILL_PER_ROUND = 40   # titles asked per background round
+FILL_GAP = 2.0        # seconds between two titles: MediUX asks to take it easy
+_filling = threading.Lock()
+
+
 def mediux(kind, tmdb_id):
     """kind 'movie', 'set' (TMDB collection id) or 'tv' (TMDB id): MediUX's sets, best first (1.0.30: the new public
-    MediUX API, no key; see mediux.py). Once a week per title."""
+    MediUX API, no key; see mediux.py). Once a week per title.
+    1.0.33: the library update does not wait for MediUX (up to 9 questions per title made it very slow): it uses what
+    Lucent already knows and puts the rest in a queue that the service asks for quietly (fill)."""
     import mediux as mx
     if not tmdb_id or not mx.on():
         return {}
-    return _cached("mediux2:%s:%s" % (kind, tmdb_id), lambda: mx.sets(kind, tmdb_id))
+    name = "mediux2:%s:%s" % (kind, tmdb_id)
+    if WAIT:
+        return _cached(name, lambda: mx.sets(kind, tmdb_id))
+    hit = util.cache_get("art:" + name, KEEP)
+    if hit is not None and not hit.get("failed"):
+        return hit
+    queue = util.load_json(QUEUE, [])
+    if [kind, str(tmdb_id)] not in queue:
+        queue.append([kind, str(tmdb_id)])
+        util.save_json(QUEUE, queue)
+    return {}
+
+
+def fill_due():
+    import mediux as mx
+    return mx.on() and bool(util.load_json(QUEUE, [])) and not mx._paused()
+
+
+def fill():
+    """Service: ask MediUX for the queued titles, a few seconds apart. When the queue is empty and pictures came in,
+    the library update is made due, so the .nfo files get them (that update is fast now: everything is known)."""
+    if not _filling.acquire(False):          # a round is still busy
+        return
+    try:
+        _fill()
+    finally:
+        _filling.release()
+
+
+def _fill():
+    import xbmc
+    import library
+    import mediux as mx
+    monitor, asked = xbmc.Monitor(), 0
+    for _ in range(FILL_PER_ROUND):
+        queue = util.load_json(QUEUE, [])
+        if not queue or mx._paused() or xbmc.Player().isPlaying():
+            break
+        kind, tmdb_id = queue[0]
+        _cached("mediux2:%s:%s" % (kind, tmdb_id), lambda: mx.sets(kind, tmdb_id))
+        util.save_json(QUEUE, [q for q in util.load_json(QUEUE, []) if q != [kind, tmdb_id]])
+        asked += 1
+        if monitor.waitForAbort(FILL_GAP):
+            return
+    left = len(util.load_json(QUEUE, []))
+    if asked:
+        util.log("pictures: MediUX asked for %d title(s), %d still to go" % (asked, left))
+    if asked and not left:
+        util.save_json(library.LAST, {"at": 0})        # write the .nfo files with them at the next service round
 
 
 def order(art, tmdb_urls, from_mediux, from_fanart):
