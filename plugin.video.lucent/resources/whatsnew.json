@@ -2,6 +2,22 @@
  "_comment": "Lucent Video: what's new per update, same item format as the skin's resources/whatsnew.json ([icon, heading nl, text nl, heading en, text en]). 'v' is the add-on version, 'label' what to show.",
  "versions": [
   {
+   "v": "1.0.31",
+   "label": "1.0.31",
+   "label_en": "1.0.31",
+   "date": "2026-12-09",
+   "at": "2026-12-09T13:16:18Z",
+   "items": [
+    [
+     "list",
+     "Oude MediUX-sleutel weg uit de instellingen",
+     "De oude instelling MediUX-sleutel (en het schakelaartje eronder) is weg: MediUX heeft geen sleutel meer nodig.",
+     "Old MediUX key gone from the settings",
+     "The old MediUX key setting (and the switch below it) is gone: MediUX needs no key any more."
+    ]
+   ]
+  },
+  {
    "v": "1.0.30",
    "label": "1.0.30",
    "label_en": "1.0.30",

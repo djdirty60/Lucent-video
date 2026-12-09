@@ -34,12 +34,7 @@ def agent():
 
 
 def on():
-    """MediUX pictures wanted (Settings > Lists > Posters). The old personal key is not needed any more: who had one,
-    gets MediUX switched on once and the old key is forgotten."""
-    if util.setting("mediux_key") and not util.flag("mediux_moved"):
-        util.ADDON.setSetting("mediux_on", "true")
-        util.ADDON.setSetting("mediux_key", "")
-        util.ADDON.setSetting("mediux_moved", "true")
+    """MediUX pictures wanted (Settings > Lists > Posters). No key needed (1.0.31: the old key setting is gone)."""
     return util.flag("mediux_on")
 
 
