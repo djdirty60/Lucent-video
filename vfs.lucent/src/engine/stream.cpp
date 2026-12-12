@@ -65,6 +65,7 @@ struct Job
   int part = 0;
   int article = 0;
   int avoid = -1;
+  int only = -1;                 // a last-resort provider: this pool and no other
   bool hedge = false;
 };
 
@@ -117,6 +118,7 @@ public:
   ~Pool() { Shutdown(); }
 
   bool Dead() const { return dead_.load(); }
+  bool Reserve() const { return config.reserve > 0; }
   int Limit() const { return limit_; }
 
   bool TryAcquire(std::shared_ptr<NntpConnection>& connection, bool& reserved)
@@ -262,6 +264,7 @@ struct Slot
   int64_t bytes = 0;
   int attempts = 0;
   int avoid_pool = -1;
+  int only_pool = -1;            // the last-resort provider this article is asked at now
   int fetch_pool = -1;
   double fetch_started = 0;
   bool hedged = false;
@@ -496,7 +499,8 @@ public:
       pools_.push_back(std::make_unique<Pool>(plan_->servers[index], index));
     int connections = 0;
     for (const auto& pool : pools_)
-      connections += pool->Limit();
+      if (!pool->Reserve())
+        connections += pool->Limit();
     workers_ = std::max(1, std::min(plan_->workers, std::max(1, connections)));
     pipeline_ = plan_->pipeline;
     max_attempts_ = std::max(4, static_cast<int>(pools_.size()) * 2 + 1);
@@ -508,7 +512,8 @@ public:
       if (!pList.empty())
         pList += ", ";
       pList += pool->config.label + " " + std::to_string(pool->Limit()) +
-               (pool->config.backup ? " backup" : "");
+               (pool->Reserve() ? " reserve " + std::to_string(pool->config.reserve)
+                                : (pool->config.backup ? " backup" : ""));
     }
 
     const auto self = shared_from_this();
@@ -840,7 +845,7 @@ private:
         continue;
       int live = 0;
       for (const auto& pool : pools_)
-        if (!pool->Dead())
+        if (!pool->Dead() && !pool->Reserve())
           ++live;
       if (live < 2)
         continue;
@@ -945,6 +950,7 @@ private:
     if (queue_.empty())
       return jobs;
     int avoid = -2;
+    int only = -2;
     int side_room = -1;                         // worked out at the first extra reader's article
     auto entry = queue_.begin();
     while (entry != queue_.end() && static_cast<int>(jobs.size()) < pipeline_)
@@ -968,8 +974,11 @@ private:
         --side_room;
       }
       if (avoid == -2)
+      {
         avoid = slot.avoid_pool;
-      if (slot.avoid_pool != avoid)
+        only = slot.only_pool;
+      }
+      if (slot.avoid_pool != avoid || slot.only_pool != only)
       {
         ++entry;
         continue;
@@ -985,6 +994,7 @@ private:
       job.part = PartOf(entry->key);
       job.article = ArticleOf(entry->key);
       job.avoid = avoid;
+      job.only = only;
       slot.state = Slot::State::Fetching;
       ++slot.attempts;
       slot.fetch_started = Now();
@@ -1002,7 +1012,7 @@ private:
     return jobs;
   }
 
-  bool Acquire(int avoid, std::shared_ptr<NntpConnection>& connection, Pool*& pool,
+  bool Acquire(int avoid, int only, std::shared_ptr<NntpConnection>& connection, Pool*& pool,
                std::string& error, double limit_seconds = 0.0)
   {
     const double started = Now();
@@ -1023,7 +1033,9 @@ private:
       for (const auto& owner : pools_)
       {
         Pool* candidate = owner.get();
-        if (candidate->index_ == avoid || candidate->Dead())
+        if (candidate->Dead())
+          continue;
+        if (only >= 0 ? candidate->index_ != only : (candidate->index_ == avoid || candidate->Reserve()))
           continue;
         any = true;
         std::shared_ptr<NntpConnection> found;
@@ -1094,7 +1106,7 @@ private:
     std::shared_ptr<NntpConnection> connection;
     Pool* pool = nullptr;
     std::string error;
-    if (!Acquire(jobs.front().avoid, connection, pool, error,
+    if (!Acquire(jobs.front().avoid, jobs.front().only, connection, pool, error,
                  hedge ? kHedgeAcquireSeconds : 0.0))
     {
       if (hedge)
@@ -1358,22 +1370,36 @@ private:
           std::find(slot.missing_pools.begin(), slot.missing_pools.end(), pool_index) ==
               slot.missing_pools.end())
         slot.missing_pools.push_back(pool_index);
+      // first the normal providers (any order), then the last-resort ones, one by one in their own order
       int untried = 0;
+      int next_reserve = -1;
       for (const auto& pool : pools_)
       {
         if (pool->Dead())
           continue;
-        if (std::find(slot.missing_pools.begin(), slot.missing_pools.end(), pool->index_) ==
+        if (std::find(slot.missing_pools.begin(), slot.missing_pools.end(), pool->index_) !=
             slot.missing_pools.end())
+          continue;
+        if (!pool->Reserve())
           ++untried;
+        else if (next_reserve < 0 ||
+                 pool->config.reserve < pools_[static_cast<size_t>(next_reserve)]->config.reserve)
+          next_reserve = pool->index_;
       }
-      if (untried == 0 || slot.attempts >= limit)
+      if ((untried == 0 && next_reserve < 0) || slot.attempts >= limit)
       {
         FailLocked(job, reason);
         return;
       }
       slot.state = Slot::State::Queued;
-      slot.avoid_pool = pool_index;
+      slot.avoid_pool = untried > 0 ? pool_index : -1;
+      slot.only_pool = untried > 0 ? -1 : next_reserve;
+      if (untried == 0 && reserve_logs_ < 10)
+      {
+        ++reserve_logs_;
+        Log(LogLevel::Info, "article %d of part %d: asked at last-resort provider %s", job.article, job.part,
+            pools_[static_cast<size_t>(next_reserve)]->config.label.c_str());
+      }
       slot.queue_distance = 0;
       queue_.insert({0, job.key});
     }
@@ -2380,6 +2406,7 @@ private:
   double batch_ewma_ = 0;                         // what one fetch normally takes (seconds)
   int64_t batch_samples_ = 0;
   std::vector<std::unique_ptr<Pool>> pools_;
+  int reserve_logs_ = 0;
   std::vector<std::thread> threads_;
   std::once_flag close_once_;
   int workers_ = 1;

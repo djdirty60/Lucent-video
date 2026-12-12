@@ -2,6 +2,7 @@
 
 #include "common.h"
 
+#include <algorithm>
 #include <cerrno>
 #include <cstdlib>
 #include <unordered_map>
@@ -160,6 +161,8 @@ Plan Plan::Parse(const std::string& text)
       server.user = Decoded(fields[6], line_number, "user");
       server.password = Decoded(fields[7], line_number, "password");
       server.label = fields.size() >= 9 ? Decoded(fields[8], line_number, "label") : server.host;
+      if (fields.size() >= 10)
+        server.reserve = std::max(0, static_cast<int>(Number(fields[9], line_number, "reserve")));
       if (server.host.empty() || server.port <= 0 || server.port > 65535)
         throw PlanError("line " + std::to_string(line_number) + ": bad server address");
       if (server.connections < 1)

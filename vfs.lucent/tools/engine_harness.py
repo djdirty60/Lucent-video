@@ -207,10 +207,12 @@ def write_plan(server_ports, ids, count, pipeline=2, connections=4, workers=4,
         lines.append('cacert %s' % cacert)
     if seconds:
         lines.append('seconds %d' % seconds)
-    for port, backup, label, limits in server_ports:
-        lines.append('server 127.0.0.1 %d %d %d %d %s %s %s'
+    for entry in server_ports:
+        port, backup, label, limits = entry[:4]
+        reserve = (' %d' % entry[4]) if len(entry) > 4 else ''
+        lines.append('server 127.0.0.1 %d %d %d %d %s %s %s%s'
                      % (port, 1 if tls else 0, limits, 1 if backup else 0,
-                        b64('u'), b64('p'), b64(label)))
+                        b64('u'), b64('p'), b64(label), reserve))
     lines.append('part 0 0 %d %d' % (length, SEG))
     lines.extend('a 0 %s' % mid for mid in ids)
     return '\n'.join(lines) + '\n'
@@ -391,6 +393,42 @@ def test_backup():
         check('backup asked after 430', 'a%04d@fake' % hole in backup.requests)
     finally:
         for server in (primary, backup):
+            server.shutdown()
+            server.server_close()
+
+
+def test_reserves():
+    print('native, last-resort providers in their own order')
+    gone_main = (3, 9, 14)              # not at the main provider
+    gone_backup = (9, 14)               # nor at the backup
+    gone_first_reserve = (14,)          # nor at the first last-resort provider
+    primary = FakeNntp(articles_for(20, skip=gone_main))
+    backup = FakeNntp(articles_for(20, skip=gone_backup))
+    first = FakeNntp(articles_for(20, skip=gone_first_reserve))
+    last = FakeNntp(articles_for(20))
+    servers = (primary, backup, first, last)
+    for server in servers:
+        serve(server)
+    try:
+        # the last one is written before the first one: the number, not the line order, decides
+        plan = write_plan([(primary.server_address[1], False, 'primary', 4),
+                           (backup.server_address[1], True, 'backup', 2),
+                           (last.server_address[1], True, 'last', 2, 2),
+                           (first.server_address[1], True, 'first', 2, 1)],
+                          ids_for(20), 20, workers=6)
+        result, found = run_plan(plan)
+        expected = expected_file(20)
+        check('reserve: whole file intact', found == expected,
+              'len %d vs %d' % (len(found), len(expected)))
+        check('reserve: no article lost', 'missing=0' in result.stdout, result.stdout)
+        want_first = sorted('a%04d@fake' % n for n in gone_backup)
+        want_last = sorted('a%04d@fake' % n for n in gone_first_reserve)
+        check('reserve 1 only asked what main and backup lack', sorted(set(first.requests)) == want_first,
+              str(sorted(set(first.requests))))
+        check('reserve 2 only asked what reserve 1 lacks too', sorted(set(last.requests)) == want_last,
+              str(sorted(set(last.requests))))
+    finally:
+        for server in servers:
             server.shutdown()
             server.server_close()
 
@@ -779,6 +817,7 @@ def main():
     test_check_silent()
     test_missing()
     test_backup()
+    test_reserves()
     test_hedge()
     test_silent_provider()
     test_pipeline_one()

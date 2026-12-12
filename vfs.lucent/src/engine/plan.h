@@ -21,6 +21,7 @@ struct ServerConfig
   bool tls = true;
   int connections = 4;
   bool backup = false;
+  int reserve = 0;               // 1, 2 ...: a last-resort provider, only asked for articles all others lack, in this order
   std::string user;
   std::string password;
   std::string label;
