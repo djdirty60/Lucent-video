@@ -202,11 +202,22 @@ def is_free(base):
     return base == NZBINDEX
 
 
+def order():
+    """The slot numbers in the order you set ('Order of indexers'): the saved order first, the others after it."""
+    saved = []
+    for part in util.setting("nzb_ix_order").split(","):
+        part = part.strip()
+        if part.isdigit() and 1 <= int(part) <= SLOTS and int(part) not in saved:
+            saved.append(int(part))
+    return saved + [slot for slot in range(1, SLOTS + 1) if slot not in saved]
+
+
 def indexers():
-    """[(slot, base address, key)] of the filled-in indexers. The address may be the site or its /api. The free
-    NZBIndex search comes last, with slot 99 and no key."""
+    """[(slot, base address, key)] of the filled-in indexers, in the order you set (one at a time: the first one is
+    asked first). The address may be the site or its /api. The free NZBIndex search comes last, with slot 99 and no
+    key. The slot stays the indexer's own number, whatever its place in the order."""
     out = []
-    for slot in range(1, SLOTS + 1):
+    for slot in order():
         base = util.setting("nzb_ix%d_url" % slot).strip().rstrip("/")
         key = util.setting("nzb_ix%d_key" % slot).strip()
         if base and key:
@@ -695,3 +706,46 @@ def _free_search(meta, text_titles, background):
         stats.indexer(name_of(NZBINDEX), r=len(rows))
     util.cache_set(cache, rows)
     return rows
+
+
+def order_menu():
+    """The settings button 'Order of indexers': pick an indexer, then move it up or down. Saved at once."""
+    import xbmcgui
+    T = util.T
+    dialog = xbmcgui.Dialog()
+    title = T("Volgorde van indexers", "Order of indexers")
+    at = 0
+    while True:
+        filled = [(slot, base) for slot, base, _key in indexers() if slot != FREE_SLOT]
+        if len(filled) < 2:
+            dialog.ok(title, T("Vul eerst minstens twee indexers in.", "Fill in at least two indexers first."))
+            return
+        free = util.flag("nzb_free_nzbindex")
+        mode = T("één voor één: van boven naar beneden, tot er genoeg bronnen zijn", "one at a time: top to bottom, until there are enough sources") \
+            if util.number("nzb_search", 0) != 1 else T("allemaal tegelijk: de volgorde maakt dan weinig uit", "all at once: the order then matters little")
+        rows = ["%d.  %s" % (n, name_of(base)) for n, (_slot, base) in enumerate(filled, 1)]
+        if free:
+            rows.append("%d.  NZBIndex  [COLOR grey](%s)[/COLOR]" % (len(filled) + 1, T("gratis, altijd als laatste", "free, always last")))
+        picked = dialog.select("%s  [COLOR grey](%s)[/COLOR]" % (title, mode), rows, preselect=min(at, len(rows) - 1))
+        if picked < 0 or picked >= len(filled):
+            return
+        name = name_of(filled[picked][1])
+        choices, moves = [], []
+        if picked > 0:
+            choices.append(T("Naar boven", "Move to the top")); moves.append(-picked)
+            choices.append(T("Omhoog", "Move up")); moves.append(-1)
+        if picked < len(filled) - 1:
+            choices.append(T("Omlaag", "Move down")); moves.append(1)
+            choices.append(T("Naar beneden", "Move to the bottom")); moves.append(len(filled) - 1 - picked)
+        how = dialog.contextmenu(choices) if hasattr(dialog, "contextmenu") else dialog.select(name, choices)
+        if how < 0:
+            at = picked
+            continue
+        slots = [slot for slot, _base in filled]
+        moved = slots.pop(picked)
+        at = picked + moves[how]
+        slots.insert(at, moved)
+        rest = [slot for slot in order() if slot not in slots]          # empty slots keep their place behind
+        util.ADDON.setSetting("nzb_ix_order", ",".join(str(slot) for slot in slots + rest))
+        util.log("usenet: order of indexers changed: %s" % ", ".join(name_of(base) for slot in slots
+                                                                    for s, base in filled if s == slot))

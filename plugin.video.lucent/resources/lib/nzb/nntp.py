@@ -337,3 +337,57 @@ class Pool:
             raise
         self.give(connection)
         return answer
+
+
+class Chain:
+    """The backup provider and the last-resort ones after it (backup provider 2 and 3), as one pool: an article is
+    asked at the first one, and only at the next one when the one before does not have it. The order is the order
+    of the settings, so a block account set as the last one is only used for what all others lack."""
+
+    def __init__(self, pools):
+        self.pools = [p for p in pools if p]
+
+    @property
+    def limit(self):
+        return self.pools[0].limit
+
+    @limit.setter
+    def limit(self, value):
+        self.pools[0].limit = value
+
+    @property
+    def record(self):
+        return self.pools[0].record
+
+    @record.setter
+    def record(self, value):
+        for pool in self.pools:
+            pool.record = value
+
+    def body(self, message_id, urgent=False):
+        for number, pool in enumerate(self.pools):
+            try:
+                return pool.body(message_id, urgent=urgent) if urgent else pool.body(message_id)
+            except Missing:
+                if number == len(self.pools) - 1:
+                    raise
+        raise Missing(message_id)
+
+    def stat_many(self, message_ids):
+        answer = {message_id: False for message_id in message_ids}
+        left = list(message_ids)
+        for pool in self.pools:
+            if not left:
+                break
+            found = pool.stat_many(left)
+            answer.update({message_id: True for message_id in left if found.get(message_id)})
+            left = [message_id for message_id in left if not found.get(message_id)]
+        return answer
+
+    def drop_idle(self):
+        for pool in self.pools:
+            pool.drop_idle()
+
+    def close(self):
+        for pool in self.pools:
+            pool.close()

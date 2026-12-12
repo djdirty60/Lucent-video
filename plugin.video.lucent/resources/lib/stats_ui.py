@@ -158,11 +158,14 @@ class Screen(dialogs.Base):
     def _providers(self, providers):
         control = self.getControl(200)
         control.reset()
-        backup = (server.provider(backup=True) or {}).get("host")
+        spares = {}
+        for number, item in enumerate(server.backups()):
+            spares.setdefault(item.get("host"), T(" (reserve)", " (backup)") if not number else
+                              T(" (reserve %d)", " (backup %d)") % (number + 1))
         total = sum(v.get("b", 0) for v in providers.values())
         items = []
         for number, (host, v) in enumerate(sorted(providers.items(), key=lambda kv: -kv[1].get("b", 0))):
-            item = xbmcgui.ListItem(provider_name(host) + (T(" (reserve)", " (backup)") if host == backup else ""))
+            item = xbmcgui.ListItem(provider_name(host) + spares.get(host, ""))
             asked = v.get("a", 0) + v.get("m", 0)
             item.setProperty("color", COLORS[number % len(COLORS)])
             item.setProperty("sbar", _bar(v.get("b", 0) / total if total else 0))

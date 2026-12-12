@@ -39,14 +39,46 @@ def folder():
     return path
 
 
-def provider(backup=False):
-    """The provider settings, read fresh (never logged). backup=True: the backup provider, or None when it is off."""
-    pre = "nzb2_" if backup else "nzb_"
-    if backup and not (util.flag("nzb2_on") and util.setting("nzb2_host")):
-        return None
+BACKUP_SLOTS = (2, 3, 4)         # the settings nzb2_ (backup provider), nzb3_ and nzb4_ (backup provider 2 and 3)
+
+
+def _read(pre, connections):
     return {"host": util.setting(pre + "host"), "port": util.number(pre + "port", 563), "ssl": util.setting(pre + "ssl").lower() != "false",
             "user": util.setting(pre + "user"), "password": util.setting(pre + "pass"),
-            "connections": util.number(pre + "conns", 10 if backup else 20)}
+            "connections": util.number(pre + "conns", connections)}
+
+
+def provider(backup=False):
+    """The provider settings, read fresh (never logged). backup=True: the backup provider, or None when it is off."""
+    if backup:
+        found = backups()
+        return found[0] if found else None
+    return _read("nzb_", 20)
+
+
+def backups():
+    """[backup provider, backup provider 2, backup provider 3], only the ones that are on, in this order. The ones
+    after the first are a last resort: "reserve" 1, 2 says in which order they are asked (see nntp.Chain)."""
+    if not util.flag("nzb2_on"):
+        return []                       # backup provider 2 and 3 only count with the first one on
+    out = []
+    for slot in BACKUP_SLOTS:
+        pre = "nzb%d_" % slot
+        if util.flag(pre + "on") and util.setting(pre + "host"):
+            item = _read(pre, 10 if slot == 2 else 4)
+            item["reserve"] = len(out)          # 0 for the first one found
+            out.append(item)
+    return out
+
+
+def spare_pool(limit=None, found=None):
+    """The pool for the backup provider(s): None (none on), one nntp.Pool (only the backup provider, as before), or an
+    nntp.Chain that asks the last-resort providers after it, one by one. limit: at most this many connections each."""
+    found = backups() if found is None else found
+    if not found:
+        return None
+    pools = [nntp.Pool(p, limit=min(int(limit), int(p.get("connections") or limit)) if limit else None) for p in found]
+    return pools[0] if len(pools) == 1 else nntp.Chain(pools)
 
 
 def wanted():
@@ -90,6 +122,7 @@ def prepare(name, season=None, episode=None, pack=False, minutes=0):
     try:
         _close_release()
         spare_settings = provider(backup=True)
+        spare_list = backups()
         started = time.time()
         warmed = _take_warm(_warm_key(name, season, episode, pack))
         if warmed:
@@ -101,7 +134,7 @@ def prepare(name, season=None, episode=None, pack=False, minutes=0):
         else:
             drop_warm()                             # another release than the one opened in advance
             pool = nntp.Pool(provider())
-            spare = nntp.Pool(spare_settings) if spare_settings else None
+            spare = spare_pool(found=spare_list)
             pool.record = True                      # this one plays: its counts go to the statistics
             if spare:
                 spare.record = True
@@ -129,7 +162,7 @@ def prepare(name, season=None, episode=None, pack=False, minutes=0):
         util.log("usenet: release ready in %.1f s" % (time.time() - started))
         vfs.clear()                                 # an older plan (with the sign-in) never stays behind
         if vfs.wanted():
-            native = vfs.hand_over(release, provider(), spare_settings, fill=util.flag("nzb_fill"))
+            native = vfs.hand_over(release, provider(), spare_list, fill=util.flag("nzb_fill"))
             if native:
                 release.close()                     # vfs.lucent makes its own connections: free these now
                 pool.close()
@@ -164,8 +197,7 @@ def warm(name, season=None, episode=None, pack=False, minutes=0):
         return False
     started = time.time()
     pool = nntp.Pool(provider(), limit=WARM_CONNS)
-    spare_settings = provider(backup=True)
-    spare = nntp.Pool(spare_settings, limit=2) if spare_settings else None
+    spare = spare_pool(limit=2)
     for one in (pool, spare):
         if one:
             one.record = True

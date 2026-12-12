@@ -406,10 +406,10 @@ def health(job, stop=lambda: False, beside=False, again=False):
     provider = server.provider()
     allowed = int(provider.get("connections") or 8)
     most = HEALTH_CONNS_LIST if beside else HEALTH_CONNS
-    spare_settings = server.provider(backup=True)
+    spare_list = server.backups()
     if vfs.check_available():                   # the separate C++ add-on: faster, Python stays free for the list
         try:
-            native = vfs.check_articles(ids, provider, spare_settings, max(4, min(most, allowed - (6 if beside else 4))),
+            native = vfs.check_articles(ids, provider, spare_list, max(4, min(most, allowed - (6 if beside else 4))),
                                         HEALTH_SECONDS, stop)
         except (InterruptedError, TimeoutError):   # a film started, or far too slow: no badge, no second try
             return None
@@ -417,7 +417,7 @@ def health(job, stop=lambda: False, beside=False, again=False):
             util.cache_set("nzbhealth" + _dead_key(job["link"]), list(native))
             return native
     pool = nntp.Pool(provider, limit=max(4, min(most, allowed - (6 if beside else 4))))
-    spare = nntp.Pool(spare_settings, limit=min(4, int(spare_settings.get("connections") or 4))) if spare_settings else None
+    spare = server.spare_pool(limit=4, found=spare_list)
     parts = [ids[at:at + HEALTH_PART] for at in range(0, len(ids), HEALTH_PART)]
 
     def one(part):
@@ -502,8 +502,7 @@ def tracks(job, stop=lambda: False):
         return None
     provider = server.provider()
     pool = nntp.Pool(provider, limit=4)
-    spare_settings = server.provider(backup=True)
-    spare = nntp.Pool(spare_settings, limit=2) if spare_settings else None
+    spare = server.spare_pool(limit=2)
     release = None
     started = time.time()
     found = None
@@ -759,7 +758,10 @@ def test():
     p = server.provider()
     if not p["host"]:
         return False, [util.T("Vul eerst de server van je provider in.", "Enter your provider's server first.")]
-    for p, who in ((p, util.T("Provider", "Provider")), (server.provider(backup=True), util.T("Reserve-provider", "Backup provider"))):
+    spares = server.backups()
+    named = [(p, util.T("Provider", "Provider"))] + [
+        (s, util.T("Reserve-provider", "Backup provider") + (" %d" % (n + 1) if n else "")) for n, s in enumerate(spares)]
+    for p, who in named:
         if not p:
             continue
         try:

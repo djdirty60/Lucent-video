@@ -2,6 +2,29 @@
  "_comment": "Lucent Video: what's new per update, same item format as the skin's resources/whatsnew.json ([icon, heading nl, text nl, heading en, text en]). 'v' is the add-on version, 'label' what to show.",
  "versions": [
   {
+   "v": "1.0.34",
+   "label": "1.0.34",
+   "label_en": "1.0.34",
+   "date": "2026-12-12",
+   "at": "2026-12-12T12:00:00Z",
+   "items": [
+    [
+     "settings",
+     "Meer reserve-providers voor Usenet",
+     "Naast je reserve-provider kun je nu reserve-provider 2 en 3 invullen, bijvoorbeeld een blok-abonnement. Die worden alleen gevraagd naar stukken die je provider en de reserve ervoor niet hebben, precies in die volgorde. Zo gaat je blok niet op aan gewone films.",
+     "More backup providers for Usenet",
+     "Next to your backup provider you can now fill in backup provider 2 and 3, for example a block account. They are only asked for pieces your provider and the backup before them don't have, in exactly that order. So your block isn't used up on ordinary films."
+    ],
+    [
+     "list",
+     "Volgorde van indexers",
+     "In de Usenet-instellingen staat nu Volgorde van indexers. Kies een indexer en zet hem omhoog of omlaag. Met Eén voor één wordt de bovenste het eerst gevraagd.",
+     "Order of indexers",
+     "The Usenet settings now have Order of indexers. Pick an indexer and move it up or down. With One at a time the top one is asked first."
+    ]
+   ]
+  },
+  {
    "v": "1.0.33",
    "label": "1.0.33",
    "label_en": "1.0.33",

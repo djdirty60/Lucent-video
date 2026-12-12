@@ -304,7 +304,15 @@ class Release:
 
         def done(n, future, body):
             try:
-                if body is None or isinstance(body, nntp.Missing):
+                if isinstance(body, nntp.Missing):
+                    # the provider just said it does not have it: straight to the backup provider(s), without asking the
+                    # provider again (that needs a second connection while this one is held: with every connection in
+                    # such a pair, reading stood still until the 30 s wait ran out)
+                    if not self.backup:
+                        raise body
+                    body = self.backup.body(posted.segments[n][2])
+                    self.stats["backup"] = self.stats.get("backup", 0) + 1
+                if body is None:
                     data, _info = self._decode(posted, n)              # alone, with the backup provider when it is gone
                 else:
                     data, _info = self._decode(posted, n, body=body)

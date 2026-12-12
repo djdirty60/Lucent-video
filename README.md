@@ -6,7 +6,7 @@
 
 <p align="center">
   Movies and series for Kodi – made for the <a href="https://github.com/djdirty60/Lucent">Lucent</a> skin, working in any skin.<br>
-  <b>1.0.33</b> · Kodi 20 and newer · MIT licence
+  <b>1.0.34</b> · Kodi 20 and newer · MIT licence
 </p>
 
 <p align="center">
@@ -27,7 +27,7 @@
 
 **Play**
 - With your own sources: an AIOStreams address (with its debrid, Easynews and Usenet results), Easynews (also its own search), TorBox, Real-Debrid, AllDebrid, Premiumize, or the scraper packs CocoScrapers, FenomScrapers and OpenScrapers. Lucent Video ships no sources of its own.
-- **Usenet, built in.** Your own Newznab indexers and NNTP providers (with a backup provider), no download client needed: the film plays straight from Usenet while it streams, also from RAR and 7z releases.
+- **Usenet, built in.** Your own Newznab indexers and NNTP providers (with up to three backup providers, asked in the order you set: a block account can be the last resort), no download client needed: the film plays straight from Usenet while it streams, also from RAR and 7z releases.
   - Before you choose, the best releases are checked at your provider: *✓ complete* or *97% complete*, and the audio and subtitle languages that are really inside the file.
   - Season packs play the right episode straight from the pack.
   - The optional fast reader **vfs.lucent** (Android, Linux including CoreELEC / LibreELEC, and Windows) reads in parallel, skips at once using the film's own index, and lets chapter pictures wait for the film.

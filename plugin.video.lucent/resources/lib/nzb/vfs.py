@@ -195,15 +195,44 @@ def _container(name):
     return ext if ext in ("mkv", "mp4", "m4v", "avi", "ts", "m2ts", "mov", "wmv") else "mkv"
 
 
-def _servers(provider, backup):
+RESERVES_FROM = (0, 1, 11)              # vfs.lucent 0.1.11: last-resort backup providers (asked only for what others lack)
+
+
+def _spares(backup):
+    """The backup provider(s) as a list: backup may be one provider (a dict), a list of them (server.backups()) or None."""
+    if not backup:
+        return []
+    return [backup] if isinstance(backup, dict) else [b for b in backup if b]
+
+
+def _label(number):
+    return "provider" if number < 0 else ("backup" if number == 0 else "reserve%d" % number)
+
+
+def _version(text):
+    return tuple(int(n) for n in re.findall(r"\d+", (text or "").split("+")[0])[:3])
+
+
+def reserves_ok():
+    """True when the vfs.lucent that Kodi runs knows last-resort providers. An older one would use them for every
+    article (a block account would run out), so then they are left out of the plan."""
+    loaded = util.HOME.getProperty(LOADED) or _installed()
+    return bool(loaded) and _version(loaded) >= RESERVES_FROM
+
+
+def _servers(provider, backup, reserves=True):
+    """The server lines. Backup provider 2 and 3 get their place in the order as a last field (vfs.lucent 0.1.11);
+    reserves=False leaves them out."""
     out = []
-    for item, spare in ((provider, False), (backup, True)):
+    items = [(provider, -1)] + [(item, number) for number, item in enumerate(_spares(backup)) if reserves or number == 0]
+    for item, number in items:
         if not item or not item.get("host"):
             continue
-        out.append("server %s %d %d %d %d %s %s %s" % (
+        out.append("server %s %d %d %d %d %s %s %s%s" % (
             item["host"], int(item.get("port") or 563), 1 if item.get("ssl", True) else 0,
-            max(1, int(item.get("connections") or 1)), 1 if spare else 0,
-            _b64(item.get("user")), _b64(item.get("password")), _b64("backup" if spare else "provider")))
+            max(1, int(item.get("connections") or 1)), 0 if number < 0 else 1,
+            _b64(item.get("user")), _b64(item.get("password")), _b64(_label(number)),
+            " %d" % number if number > 0 else ""))
     return out
 
 
@@ -214,7 +243,8 @@ def pipeline():
 
 def _sizes(release, provider, backup):
     """(workers, prefetch, cache): as many workers as connections, read-ahead from Lucent's own settings."""
-    connections = sum(max(1, int(p.get("connections") or 1)) for p in (provider, backup) if p and p.get("host"))
+    first = _spares(backup)[:1]             # last-resort providers are not read from in the normal way: no workers
+    connections = sum(max(1, int(p.get("connections") or 1)) for p in [provider] + first if p and p.get("host"))
     workers = max(1, min(MAX_WORKERS, connections))
     prefetch = min(HARD_PREFETCH, max(int(release.ahead), min(HARD_PREFETCH, workers * pipeline() * PER_SLOT // 2)))
     cache = max(int(release.cache_limit), prefetch + CACHE_MARGIN)
@@ -243,7 +273,10 @@ def plan_text(release, provider, backup, token, name, fill=True):
         lines.append("cacert " + _cacert())
     if getattr(release, "minutes", 0):
         lines.append("seconds %d" % (int(release.minutes) * 60))       # vfs.lucent 0.1.3: ready for skips forward
-    lines += _servers(provider, backup)
+    reserves = reserves_ok()
+    if len(_spares(backup)) > 1 and not reserves:
+        util.log("usenet: the fast reader is older than 0.1.11 and does not know backup provider 2 and 3: they are left out")
+    lines += _servers(provider, backup, reserves)
     if not any(line.startswith("server ") for line in lines):
         return None
     for number, piece in enumerate(release.pieces):
@@ -387,6 +420,7 @@ def hand_over(release, provider, backup, fill=True):
         clear()
         return None
     _state["token"], _state["stopped"] = token, 0.0
-    _state["hosts"] = {"provider": (provider or {}).get("host"), "backup": (backup or {}).get("host")}
+    _state["hosts"] = dict([("provider", (provider or {}).get("host"))] +
+                           [(_label(number), item.get("host")) for number, item in enumerate(_spares(backup))])
     util.log("usenet: handed to the fast reader (vfs.lucent): %d piece(s), %.2f GB" % (len(release.pieces), release.size / 1e9))
     return "%s://%s/%s" % (SCHEME, token, urllib.parse.quote(name))

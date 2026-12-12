@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <addons>
-<addon id="plugin.video.lucent" version="1.0.33" name="Lucent Video" provider-name="Wilfried van der Voort">
+<addon id="plugin.video.lucent" version="1.0.34" name="Lucent Video" provider-name="Wilfried van der Voort">
     <requires>
         <import addon="xbmc.python" version="3.0.1"/>
     </requires>
@@ -101,7 +101,8 @@
         <disclaimer lang="nl_NL">Dit product gebruikt de TMDB API, maar is niet goedgekeurd of gecertificeerd door TMDB. Lucent gebruikt Trakt, maar is niet goedgekeurd of gecertificeerd door Trakt.</disclaimer>
         <platform>all</platform>
         <license>MIT</license>
-        <news>1.0.33: the library update no longer waits for MediUX (its pictures are fetched quietly in the background and written at the next update); the progress bar moves with every film and series.
+        <news>1.0.34: Usenet: backup provider 2 and 3 as a last resort (for example a block account), only asked for what your provider and the backup before them lack, in that order (fast reader 0.1.11); Order of indexers in the Usenet settings, with move up and down; an article your provider lacks goes straight to the backup provider (reading could stand still for 30 s).
+1.0.33: the library update no longer waits for MediUX (its pictures are fetched quietly in the background and written at the next update); the progress bar moves with every film and series.
 1.0.32: refreshing a library title (action refresh_title, for the skin's Options > Refresh) first writes its .nfo with today's MediUX and fanart.tv pictures, then lets Kodi refresh it.
 1.0.31: the old MediUX key setting is gone from the settings.
 1.0.30: MediUX through its new API: no key needed any more (MediUX pictures on/off), and an optional sign-in with a code on the TV so sets of creators you follow come first.
@@ -208,7 +209,8 @@
 1.0.0~rc1: release candidate 1. Background search skips titles that found nothing for 3 hours; the NZB of the two best Usenet releases is fetched while the source list is open; audio languages show per release right away; fast reader 0.1.4 (precise skips from the MKV index, chapter pictures wait for the film).
 1.0.0 beta 1, update 91: searching no longer waits for a slow subtitle source (at most 2 s); Podnapisi removed.
 1.0.0 beta 1, update 90: the skin's own menu on an episode in the series page gets the Lucent options of that episode.</news>
-        <news lang="nl_NL">1.0.33: het bijwerken van de bibliotheek wacht niet meer op MediUX (de plaatjes worden rustig op de achtergrond opgehaald en bij de volgende update geschreven); het balkje loopt per film en serie mee.
+        <news lang="nl_NL">1.0.34: Usenet: reserve-provider 2 en 3 als laatste redmiddel (bijvoorbeeld een blok-abonnement), alleen gevraagd naar wat je provider en de reserve ervoor missen, in die volgorde (snelle lezer 0.1.11); Volgorde van indexers in de Usenet-instellingen, met omhoog en omlaag; een stuk dat je provider mist gaat meteen naar de reserve-provider (lezen kon 30 s stilstaan).
+1.0.33: het bijwerken van de bibliotheek wacht niet meer op MediUX (de plaatjes worden rustig op de achtergrond opgehaald en bij de volgende update geschreven); het balkje loopt per film en serie mee.
 1.0.32: een bibliotheektitel vernieuwen (actie refresh_title, voor Opties > Vernieuwen in de skin) schrijft eerst het .nfo-bestand met de MediUX- en fanart.tv-plaatjes van nu, en laat Kodi daarna vernieuwen.
 1.0.31: de oude instelling MediUX-sleutel is uit de instellingen gehaald.
 1.0.30: MediUX via de nieuwe API: geen sleutel meer nodig (MediUX-plaatjes aan/uit), en inloggen met een code op de tv als je wilt, zodat sets van makers die je volgt eerst komen.
@@ -751,7 +753,7 @@
 0.1.0: first release: native Usenet reader for Lucent Video, faster seeking.</news>
   </extension>
 </addon>
-<addon id="vfs.lucent" version="0.1.9+android.aarch64.k21" name="Lucent Video VFS" provider-name="Wilfried van der Voort">
+<addon id="vfs.lucent" version="0.1.11+android.aarch64.k21" name="Lucent Video VFS" provider-name="Wilfried van der Voort">
   <requires>
     <import addon="kodi.binary.global.main" minversion="2.0.0" version="2.0.2"/>
     <import addon="kodi.binary.global.general" minversion="1.0.4" version="1.0.5"/>
@@ -771,7 +773,9 @@
     <assets>
       <icon>icon.png</icon>
     </assets>
-    <news>0.1.9: installs Lucent Video Check (vfs.lucentcheck) with it: the fast full article check of the source list.
+    <news>0.1.11: extra backup providers as a last resort: they are only asked for an article that every provider before them lacks, one by one in the order you set (for a block account).
+0.1.10: on a box with 2.5 GB of memory or less (such as a Fire TV Cube) the cache stays at most 160 MB, so Kodi keeps room for 4K films.
+0.1.9: installs Lucent Video Check (vfs.lucentcheck) with it: the fast full article check of the source list.
 0.1.8: when a new film starts, a film that was just stopped gives back its memory first. On a box with 2 GB of memory two caches next to each other could fill it, and the system then closed Kodi.
 0.1.7: the cache Lucent Video asks for a heavy film (a remux) is no longer made smaller on a box with enough free memory.
 0.1.6: with a small cache (128 MB) the read-ahead no longer throws out what it just fetched and fetches it again (much less data and processor load, smooth 4K on small boxes).
@@ -783,7 +787,7 @@
 0.1.0: first release: native Usenet reader for Lucent Video, faster seeking.</news>
   </extension>
 </addon>
-<addon id="vfs.lucent" version="0.1.9+android.aarch64.k22" name="Lucent Video VFS" provider-name="Wilfried van der Voort">
+<addon id="vfs.lucent" version="0.1.11+android.aarch64.k22" name="Lucent Video VFS" provider-name="Wilfried van der Voort">
   <requires>
     <import addon="kodi.binary.global.main" minversion="2.0.3" version="2.0.4"/>
     <import addon="kodi.binary.global.general" minversion="1.0.4" version="1.0.6"/>
@@ -803,7 +807,9 @@
     <assets>
       <icon>icon.png</icon>
     </assets>
-    <news>0.1.9: installs Lucent Video Check (vfs.lucentcheck) with it: the fast full article check of the source list.
+    <news>0.1.11: extra backup providers as a last resort: they are only asked for an article that every provider before them lacks, one by one in the order you set (for a block account).
+0.1.10: on a box with 2.5 GB of memory or less (such as a Fire TV Cube) the cache stays at most 160 MB, so Kodi keeps room for 4K films.
+0.1.9: installs Lucent Video Check (vfs.lucentcheck) with it: the fast full article check of the source list.
 0.1.8: when a new film starts, a film that was just stopped gives back its memory first. On a box with 2 GB of memory two caches next to each other could fill it, and the system then closed Kodi.
 0.1.7: the cache Lucent Video asks for a heavy film (a remux) is no longer made smaller on a box with enough free memory.
 0.1.6: with a small cache (128 MB) the read-ahead no longer throws out what it just fetched and fetches it again (much less data and processor load, smooth 4K on small boxes).
@@ -815,7 +821,7 @@
 0.1.0: first release: native Usenet reader for Lucent Video, faster seeking.</news>
   </extension>
 </addon>
-<addon id="vfs.lucent" version="0.1.9+android.armv7.k21" name="Lucent Video VFS" provider-name="Wilfried van der Voort">
+<addon id="vfs.lucent" version="0.1.11+android.armv7.k21" name="Lucent Video VFS" provider-name="Wilfried van der Voort">
   <requires>
     <import addon="kodi.binary.global.main" minversion="2.0.0" version="2.0.2"/>
     <import addon="kodi.binary.global.general" minversion="1.0.4" version="1.0.5"/>
@@ -835,7 +841,9 @@
     <assets>
       <icon>icon.png</icon>
     </assets>
-    <news>0.1.9: installs Lucent Video Check (vfs.lucentcheck) with it: the fast full article check of the source list.
+    <news>0.1.11: extra backup providers as a last resort: they are only asked for an article that every provider before them lacks, one by one in the order you set (for a block account).
+0.1.10: on a box with 2.5 GB of memory or less (such as a Fire TV Cube) the cache stays at most 160 MB, so Kodi keeps room for 4K films.
+0.1.9: installs Lucent Video Check (vfs.lucentcheck) with it: the fast full article check of the source list.
 0.1.8: when a new film starts, a film that was just stopped gives back its memory first. On a box with 2 GB of memory two caches next to each other could fill it, and the system then closed Kodi.
 0.1.7: the cache Lucent Video asks for a heavy film (a remux) is no longer made smaller on a box with enough free memory.
 0.1.6: with a small cache (128 MB) the read-ahead no longer throws out what it just fetched and fetches it again (much less data and processor load, smooth 4K on small boxes).
@@ -847,7 +855,7 @@
 0.1.0: first release: native Usenet reader for Lucent Video, faster seeking.</news>
   </extension>
 </addon>
-<addon id="vfs.lucent" version="0.1.9+android.armv7.k22" name="Lucent Video VFS" provider-name="Wilfried van der Voort">
+<addon id="vfs.lucent" version="0.1.11+android.armv7.k22" name="Lucent Video VFS" provider-name="Wilfried van der Voort">
   <requires>
     <import addon="kodi.binary.global.main" minversion="2.0.3" version="2.0.4"/>
     <import addon="kodi.binary.global.general" minversion="1.0.4" version="1.0.6"/>
@@ -867,7 +875,9 @@
     <assets>
       <icon>icon.png</icon>
     </assets>
-    <news>0.1.9: installs Lucent Video Check (vfs.lucentcheck) with it: the fast full article check of the source list.
+    <news>0.1.11: extra backup providers as a last resort: they are only asked for an article that every provider before them lacks, one by one in the order you set (for a block account).
+0.1.10: on a box with 2.5 GB of memory or less (such as a Fire TV Cube) the cache stays at most 160 MB, so Kodi keeps room for 4K films.
+0.1.9: installs Lucent Video Check (vfs.lucentcheck) with it: the fast full article check of the source list.
 0.1.8: when a new film starts, a film that was just stopped gives back its memory first. On a box with 2 GB of memory two caches next to each other could fill it, and the system then closed Kodi.
 0.1.7: the cache Lucent Video asks for a heavy film (a remux) is no longer made smaller on a box with enough free memory.
 0.1.6: with a small cache (128 MB) the read-ahead no longer throws out what it just fetched and fetches it again (much less data and processor load, smooth 4K on small boxes).
@@ -879,7 +889,7 @@
 0.1.0: first release: native Usenet reader for Lucent Video, faster seeking.</news>
   </extension>
 </addon>
-<addon id="vfs.lucent" version="0.1.9+linux.aarch64.k21" name="Lucent Video VFS" provider-name="Wilfried van der Voort">
+<addon id="vfs.lucent" version="0.1.11+linux.aarch64.k21" name="Lucent Video VFS" provider-name="Wilfried van der Voort">
   <requires>
     <import addon="kodi.binary.global.main" minversion="2.0.0" version="2.0.2"/>
     <import addon="kodi.binary.global.general" minversion="1.0.4" version="1.0.5"/>
@@ -899,7 +909,9 @@
     <assets>
       <icon>icon.png</icon>
     </assets>
-    <news>0.1.9: installs Lucent Video Check (vfs.lucentcheck) with it: the fast full article check of the source list.
+    <news>0.1.11: extra backup providers as a last resort: they are only asked for an article that every provider before them lacks, one by one in the order you set (for a block account).
+0.1.10: on a box with 2.5 GB of memory or less (such as a Fire TV Cube) the cache stays at most 160 MB, so Kodi keeps room for 4K films.
+0.1.9: installs Lucent Video Check (vfs.lucentcheck) with it: the fast full article check of the source list.
 0.1.8: when a new film starts, a film that was just stopped gives back its memory first. On a box with 2 GB of memory two caches next to each other could fill it, and the system then closed Kodi.
 0.1.7: the cache Lucent Video asks for a heavy film (a remux) is no longer made smaller on a box with enough free memory.
 0.1.6: with a small cache (128 MB) the read-ahead no longer throws out what it just fetched and fetches it again (much less data and processor load, smooth 4K on small boxes).
@@ -911,7 +923,7 @@
 0.1.0: first release: native Usenet reader for Lucent Video, faster seeking.</news>
   </extension>
 </addon>
-<addon id="vfs.lucent" version="0.1.9+linux.aarch64.k22" name="Lucent Video VFS" provider-name="Wilfried van der Voort">
+<addon id="vfs.lucent" version="0.1.11+linux.aarch64.k22" name="Lucent Video VFS" provider-name="Wilfried van der Voort">
   <requires>
     <import addon="kodi.binary.global.main" minversion="2.0.3" version="2.0.4"/>
     <import addon="kodi.binary.global.general" minversion="1.0.4" version="1.0.6"/>
@@ -931,7 +943,9 @@
     <assets>
       <icon>icon.png</icon>
     </assets>
-    <news>0.1.9: installs Lucent Video Check (vfs.lucentcheck) with it: the fast full article check of the source list.
+    <news>0.1.11: extra backup providers as a last resort: they are only asked for an article that every provider before them lacks, one by one in the order you set (for a block account).
+0.1.10: on a box with 2.5 GB of memory or less (such as a Fire TV Cube) the cache stays at most 160 MB, so Kodi keeps room for 4K films.
+0.1.9: installs Lucent Video Check (vfs.lucentcheck) with it: the fast full article check of the source list.
 0.1.8: when a new film starts, a film that was just stopped gives back its memory first. On a box with 2 GB of memory two caches next to each other could fill it, and the system then closed Kodi.
 0.1.7: the cache Lucent Video asks for a heavy film (a remux) is no longer made smaller on a box with enough free memory.
 0.1.6: with a small cache (128 MB) the read-ahead no longer throws out what it just fetched and fetches it again (much less data and processor load, smooth 4K on small boxes).
@@ -943,7 +957,7 @@
 0.1.0: first release: native Usenet reader for Lucent Video, faster seeking.</news>
   </extension>
 </addon>
-<addon id="vfs.lucent" version="0.1.9+linux.armv7.k21" name="Lucent Video VFS" provider-name="Wilfried van der Voort">
+<addon id="vfs.lucent" version="0.1.11+linux.armv7.k21" name="Lucent Video VFS" provider-name="Wilfried van der Voort">
   <requires>
     <import addon="kodi.binary.global.main" minversion="2.0.0" version="2.0.2"/>
     <import addon="kodi.binary.global.general" minversion="1.0.4" version="1.0.5"/>
@@ -963,7 +977,9 @@
     <assets>
       <icon>icon.png</icon>
     </assets>
-    <news>0.1.9: installs Lucent Video Check (vfs.lucentcheck) with it: the fast full article check of the source list.
+    <news>0.1.11: extra backup providers as a last resort: they are only asked for an article that every provider before them lacks, one by one in the order you set (for a block account).
+0.1.10: on a box with 2.5 GB of memory or less (such as a Fire TV Cube) the cache stays at most 160 MB, so Kodi keeps room for 4K films.
+0.1.9: installs Lucent Video Check (vfs.lucentcheck) with it: the fast full article check of the source list.
 0.1.8: when a new film starts, a film that was just stopped gives back its memory first. On a box with 2 GB of memory two caches next to each other could fill it, and the system then closed Kodi.
 0.1.7: the cache Lucent Video asks for a heavy film (a remux) is no longer made smaller on a box with enough free memory.
 0.1.6: with a small cache (128 MB) the read-ahead no longer throws out what it just fetched and fetches it again (much less data and processor load, smooth 4K on small boxes).
@@ -975,7 +991,7 @@
 0.1.0: first release: native Usenet reader for Lucent Video, faster seeking.</news>
   </extension>
 </addon>
-<addon id="vfs.lucent" version="0.1.9+linux.armv7.k22" name="Lucent Video VFS" provider-name="Wilfried van der Voort">
+<addon id="vfs.lucent" version="0.1.11+linux.armv7.k22" name="Lucent Video VFS" provider-name="Wilfried van der Voort">
   <requires>
     <import addon="kodi.binary.global.main" minversion="2.0.3" version="2.0.4"/>
     <import addon="kodi.binary.global.general" minversion="1.0.4" version="1.0.6"/>
@@ -995,7 +1011,9 @@
     <assets>
       <icon>icon.png</icon>
     </assets>
-    <news>0.1.9: installs Lucent Video Check (vfs.lucentcheck) with it: the fast full article check of the source list.
+    <news>0.1.11: extra backup providers as a last resort: they are only asked for an article that every provider before them lacks, one by one in the order you set (for a block account).
+0.1.10: on a box with 2.5 GB of memory or less (such as a Fire TV Cube) the cache stays at most 160 MB, so Kodi keeps room for 4K films.
+0.1.9: installs Lucent Video Check (vfs.lucentcheck) with it: the fast full article check of the source list.
 0.1.8: when a new film starts, a film that was just stopped gives back its memory first. On a box with 2 GB of memory two caches next to each other could fill it, and the system then closed Kodi.
 0.1.7: the cache Lucent Video asks for a heavy film (a remux) is no longer made smaller on a box with enough free memory.
 0.1.6: with a small cache (128 MB) the read-ahead no longer throws out what it just fetched and fetches it again (much less data and processor load, smooth 4K on small boxes).
@@ -1007,7 +1025,7 @@
 0.1.0: first release: native Usenet reader for Lucent Video, faster seeking.</news>
   </extension>
 </addon>
-<addon id="vfs.lucent" version="0.1.9+linux.x8664.k21" name="Lucent Video VFS" provider-name="Wilfried van der Voort">
+<addon id="vfs.lucent" version="0.1.11+linux.x8664.k21" name="Lucent Video VFS" provider-name="Wilfried van der Voort">
   <requires>
     <import addon="kodi.binary.global.main" minversion="2.0.0" version="2.0.2"/>
     <import addon="kodi.binary.global.general" minversion="1.0.4" version="1.0.5"/>
@@ -1027,7 +1045,9 @@
     <assets>
       <icon>icon.png</icon>
     </assets>
-    <news>0.1.9: installs Lucent Video Check (vfs.lucentcheck) with it: the fast full article check of the source list.
+    <news>0.1.11: extra backup providers as a last resort: they are only asked for an article that every provider before them lacks, one by one in the order you set (for a block account).
+0.1.10: on a box with 2.5 GB of memory or less (such as a Fire TV Cube) the cache stays at most 160 MB, so Kodi keeps room for 4K films.
+0.1.9: installs Lucent Video Check (vfs.lucentcheck) with it: the fast full article check of the source list.
 0.1.8: when a new film starts, a film that was just stopped gives back its memory first. On a box with 2 GB of memory two caches next to each other could fill it, and the system then closed Kodi.
 0.1.7: the cache Lucent Video asks for a heavy film (a remux) is no longer made smaller on a box with enough free memory.
 0.1.6: with a small cache (128 MB) the read-ahead no longer throws out what it just fetched and fetches it again (much less data and processor load, smooth 4K on small boxes).
@@ -1039,7 +1059,7 @@
 0.1.0: first release: native Usenet reader for Lucent Video, faster seeking.</news>
   </extension>
 </addon>
-<addon id="vfs.lucent" version="0.1.9+linux.x8664.k22" name="Lucent Video VFS" provider-name="Wilfried van der Voort">
+<addon id="vfs.lucent" version="0.1.11+linux.x8664.k22" name="Lucent Video VFS" provider-name="Wilfried van der Voort">
   <requires>
     <import addon="kodi.binary.global.main" minversion="2.0.3" version="2.0.4"/>
     <import addon="kodi.binary.global.general" minversion="1.0.4" version="1.0.6"/>
@@ -1059,7 +1079,9 @@
     <assets>
       <icon>icon.png</icon>
     </assets>
-    <news>0.1.9: installs Lucent Video Check (vfs.lucentcheck) with it: the fast full article check of the source list.
+    <news>0.1.11: extra backup providers as a last resort: they are only asked for an article that every provider before them lacks, one by one in the order you set (for a block account).
+0.1.10: on a box with 2.5 GB of memory or less (such as a Fire TV Cube) the cache stays at most 160 MB, so Kodi keeps room for 4K films.
+0.1.9: installs Lucent Video Check (vfs.lucentcheck) with it: the fast full article check of the source list.
 0.1.8: when a new film starts, a film that was just stopped gives back its memory first. On a box with 2 GB of memory two caches next to each other could fill it, and the system then closed Kodi.
 0.1.7: the cache Lucent Video asks for a heavy film (a remux) is no longer made smaller on a box with enough free memory.
 0.1.6: with a small cache (128 MB) the read-ahead no longer throws out what it just fetched and fetches it again (much less data and processor load, smooth 4K on small boxes).
@@ -1071,7 +1093,7 @@
 0.1.0: first release: native Usenet reader for Lucent Video, faster seeking.</news>
   </extension>
 </addon>
-<addon id="vfs.lucent" version="0.1.9+windows.x8664.k21" name="Lucent Video VFS" provider-name="Wilfried van der Voort">
+<addon id="vfs.lucent" version="0.1.11+windows.x8664.k21" name="Lucent Video VFS" provider-name="Wilfried van der Voort">
   <requires>
     <import addon="kodi.binary.global.main" minversion="2.0.0" version="2.0.2"/>
     <import addon="kodi.binary.global.general" minversion="1.0.4" version="1.0.5"/>
@@ -1091,7 +1113,9 @@
     <assets>
       <icon>icon.png</icon>
     </assets>
-    <news>0.1.9: installs Lucent Video Check (vfs.lucentcheck) with it: the fast full article check of the source list.
+    <news>0.1.11: extra backup providers as a last resort: they are only asked for an article that every provider before them lacks, one by one in the order you set (for a block account).
+0.1.10: on a box with 2.5 GB of memory or less (such as a Fire TV Cube) the cache stays at most 160 MB, so Kodi keeps room for 4K films.
+0.1.9: installs Lucent Video Check (vfs.lucentcheck) with it: the fast full article check of the source list.
 0.1.8: when a new film starts, a film that was just stopped gives back its memory first. On a box with 2 GB of memory two caches next to each other could fill it, and the system then closed Kodi.
 0.1.7: the cache Lucent Video asks for a heavy film (a remux) is no longer made smaller on a box with enough free memory.
 0.1.6: with a small cache (128 MB) the read-ahead no longer throws out what it just fetched and fetches it again (much less data and processor load, smooth 4K on small boxes).
@@ -1103,7 +1127,7 @@
 0.1.0: first release: native Usenet reader for Lucent Video, faster seeking.</news>
   </extension>
 </addon>
-<addon id="vfs.lucent" version="0.1.9+windows.x8664.k22" name="Lucent Video VFS" provider-name="Wilfried van der Voort">
+<addon id="vfs.lucent" version="0.1.11+windows.x8664.k22" name="Lucent Video VFS" provider-name="Wilfried van der Voort">
   <requires>
     <import addon="kodi.binary.global.main" minversion="2.0.3" version="2.0.4"/>
     <import addon="kodi.binary.global.general" minversion="1.0.4" version="1.0.6"/>
@@ -1123,7 +1147,9 @@
     <assets>
       <icon>icon.png</icon>
     </assets>
-    <news>0.1.9: installs Lucent Video Check (vfs.lucentcheck) with it: the fast full article check of the source list.
+    <news>0.1.11: extra backup providers as a last resort: they are only asked for an article that every provider before them lacks, one by one in the order you set (for a block account).
+0.1.10: on a box with 2.5 GB of memory or less (such as a Fire TV Cube) the cache stays at most 160 MB, so Kodi keeps room for 4K films.
+0.1.9: installs Lucent Video Check (vfs.lucentcheck) with it: the fast full article check of the source list.
 0.1.8: when a new film starts, a film that was just stopped gives back its memory first. On a box with 2 GB of memory two caches next to each other could fill it, and the system then closed Kodi.
 0.1.7: the cache Lucent Video asks for a heavy film (a remux) is no longer made smaller on a box with enough free memory.
 0.1.6: with a small cache (128 MB) the read-ahead no longer throws out what it just fetched and fetches it again (much less data and processor load, smooth 4K on small boxes).

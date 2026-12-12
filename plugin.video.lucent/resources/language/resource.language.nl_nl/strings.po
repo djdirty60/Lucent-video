@@ -2185,3 +2185,31 @@ msgstr "Uitloggen bij MediUX"
 msgctxt "#32623"
 msgid "Lucent forgets your MediUX sign-in. MediUX pictures keep working."
 msgstr "Lucent vergeet je MediUX-inlog. MediUX-plaatjes blijven werken."
+
+msgctxt "#32624"
+msgid "Backup provider 2 (last resort)"
+msgstr "Reserve-provider 2 (laatste redmiddel)"
+
+msgctxt "#32625"
+msgid "Backup provider 3 (last resort)"
+msgstr "Reserve-provider 3 (laatste redmiddel)"
+
+msgctxt "#32626"
+msgid "Use backup provider 2"
+msgstr "Reserve-provider 2 gebruiken"
+
+msgctxt "#32627"
+msgid "Use backup provider 3"
+msgstr "Reserve-provider 3 gebruiken"
+
+msgctxt "#32628"
+msgid "A last resort, for example a block account. It is only asked for articles that your provider and every backup provider before it do not have. Lucent asks them in this order: backup provider, backup provider 2, backup provider 3."
+msgstr "Een laatste redmiddel, bijvoorbeeld een blok-abonnement. Die wordt alleen gevraagd naar stukken die je provider en elke reserve-provider ervoor niet hebben. Lucent vraagt ze in deze volgorde: reserve-provider, reserve-provider 2, reserve-provider 3."
+
+msgctxt "#32629"
+msgid "Order of indexers"
+msgstr "Volgorde van indexers"
+
+msgctxt "#32630"
+msgid "Which indexer is asked first. With 'One at a time' Lucent stops once it has enough sources, so the indexers at the bottom are asked less often. The free NZBIndex search always comes last."
+msgstr "Welke indexer het eerst wordt gevraagd. Met 'Eén voor één' stopt Lucent zodra hij genoeg bronnen heeft, dus de indexers onderaan worden minder vaak gevraagd. De gratis NZBIndex-zoekfunctie komt altijd als laatste."

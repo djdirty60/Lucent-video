@@ -26,7 +26,7 @@ MAX_LINES = 1500
 
 # what you filled in yourself and must never leave the box: your Usenet provider and indexers (Kodi itself may log a
 # setting's value or a host name without 'http://' in front)
-PRIVATE_SETTINGS = ("nzb_host", "nzb_user", "nzb_pass", "nzb2_host", "nzb2_user", "nzb2_pass", "easynews_user", "easynews_pass") \
+PRIVATE_SETTINGS = ("nzb_host", "nzb_user", "nzb_pass", "nzb2_host", "nzb2_user", "nzb2_pass", "nzb3_host", "nzb3_user", "nzb3_pass", "nzb4_host", "nzb4_user", "nzb4_pass", "easynews_user", "easynews_pass") \
     + tuple("nzb_ix%d_%s" % (n, part) for n in range(1, 11) for part in ("url", "key"))
 
 

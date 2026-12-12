@@ -2185,3 +2185,31 @@ msgstr ""
 msgctxt "#32623"
 msgid "Lucent forgets your MediUX sign-in. MediUX pictures keep working."
 msgstr ""
+
+msgctxt "#32624"
+msgid "Backup provider 2 (last resort)"
+msgstr ""
+
+msgctxt "#32625"
+msgid "Backup provider 3 (last resort)"
+msgstr ""
+
+msgctxt "#32626"
+msgid "Use backup provider 2"
+msgstr ""
+
+msgctxt "#32627"
+msgid "Use backup provider 3"
+msgstr ""
+
+msgctxt "#32628"
+msgid "A last resort, for example a block account. It is only asked for articles that your provider and every backup provider before it do not have. Lucent asks them in this order: backup provider, backup provider 2, backup provider 3."
+msgstr ""
+
+msgctxt "#32629"
+msgid "Order of indexers"
+msgstr ""
+
+msgctxt "#32630"
+msgid "Which indexer is asked first. With 'One at a time' Lucent stops once it has enough sources, so the indexers at the bottom are asked less often. The free NZBIndex search always comes last."
+msgstr ""
