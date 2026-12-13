@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
 """Fetches playable links from the user's AIOStreams address. AIOStreams does the searching and sorting."""
 import re
+import time
 import urllib.parse
+import urllib.request
 
 import mylang
 import util
@@ -203,7 +205,7 @@ def convert(raw, include_uncached=True):
         # comes from a season pack (a folder much bigger than the file) and how long it plays (bitrate)
         library = data.get("library") is True
         folder_size = data.get("folderSize") if isinstance(data.get("folderSize"), (int, float)) else 0
-        pack = bool(folder_size and isinstance(size, (int, float)) and size and folder_size > size * 2.5)
+        pack = parsed.get("seasonPack") is True or bool(folder_size and isinstance(size, (int, float)) and size and folder_size > size * 2.5)
         seconds = data.get("duration") if isinstance(data.get("duration"), (int, float)) else 0
         if seconds > 86400:                     # AIOStreams keeps durations in milliseconds
             seconds = seconds / 1000.0
@@ -216,8 +218,18 @@ def convert(raw, include_uncached=True):
         if not parsed:                          # no parsedFile from this AIOStreams: the labels from the name
             import usenet
             flags = flags + [f for f in usenet._flags(name) if f not in flags]      # noqa: SLF001 - same add-on
+        torrent = data.get("torrent") if isinstance(data.get("torrent"), dict) else {}
+        seeders = torrent.get("seeders") if isinstance(torrent.get("seeders"), int) else None
+        group = str(parsed.get("releaseGroup") or "").strip()[:24]
+        hours = age_hours(data.get("age"))
+        if seeders is not None and service.get("cached") is False:
+            extra.append("%d seeders" % seeders)
         out.append({
             "flags": flags,
+            "kind": kind,
+            "seeders": seeders,
+            "group": group,
+            "posted": time.time() - hours * 3600 if hours is not None else 0,
             "meta": " · ".join(p for p in [service_name, addon, indexer, size_label] + extra if p),
             "library": library,
             "pack": pack,
@@ -260,6 +272,7 @@ def stream_id(meta):
 
 def fetch(meta):
     """Returns the sources, or raises util.HttpError. Short-lived cache: links stay valid for a while."""
+    PROBLEMS[:] = []
     base = base_url(util.setting("manifest_url"))
     if not base:
         return None
@@ -279,6 +292,25 @@ def fetch(meta):
     return found
 
 
+def age_hours(age):
+    """AIOStreams' age of a release in hours: a number of hours, or a text such as '5d', '3 weeks', '12h'. None when
+    unknown. 1.0.36: used like Usenet's posting date, newer first among equal sources."""
+    if isinstance(age, (int, float)) and not isinstance(age, bool):
+        return float(age) if age >= 0 else None
+    found = re.match(r"\s*(\d+(?:\.\d+)?)\s*([a-zA-Z]*)", str(age or ""))
+    if not found:
+        return None
+    number, unit = float(found.group(1)), found.group(2).lower()[:2]
+    per = {"": 1, "h": 1, "ho": 1, "m": 24 * 30, "mo": 24 * 30, "mi": 1 / 60.0, "d": 24, "da": 24, "w": 24 * 7, "we": 24 * 7,
+           "y": 24 * 365, "ye": 24 * 365}
+    if unit not in per and unit[:1] not in per:
+        return None
+    return number * per.get(unit, per.get(unit[:1], 1))
+
+
+PROBLEMS = []                               # 1.0.36: the last search's AIOStreams problems, for the sources window
+
+
 def mbps(source):
     """The average bitrate of the whole file in Mbps (size / playing time), 0 when unknown."""
     seconds, size = source.get("seconds") or 0, source.get("size") or 0
@@ -292,9 +324,12 @@ def with_bitrate(sources, meta):
     (ranking.heavy_last). No measurement yet: nothing is marked."""
     import usenet
     runtime = float((meta or {}).get("runtime") or 0) * 60
-    line = (util.load_json(usenet.EN_SPEED, {}) or {}).get("rate") or 0      # bytes per second
+    easynews = (util.load_json(usenet.EN_SPEED, {}) or {}).get("rate") or 0      # bytes per second
+    debrid = debrid_speed(sources)
     heavy = 0
     for source in sources:
+        # 1.0.36: a debrid file against the debrid measurement, Usenet and Easynews through AIOStreams against Easynews'
+        line = (debrid or easynews) if source.get("kind") == "debrid" else easynews
         if not source.get("seconds") and runtime:
             source["seconds"] = runtime
         rate = mbps(source)
@@ -306,7 +341,56 @@ def with_bitrate(sources, meta):
             source["meta"] += " · " + util.T("mogelijk te zwaar", "may be too heavy")
             heavy += 1
     if heavy:
-        util.log("AIOStreams: %d of %d result(s) may be too heavy for %.1f MB/s" % (heavy, len(sources), line / 1048576))
+        util.log("AIOStreams: %d of %d result(s) may be too heavy (debrid %.1f MB/s, Easynews %.1f MB/s)" % (
+            heavy, len(sources), debrid / 1048576, easynews / 1048576))
+
+
+DEBRID_SPEED = "debrid_speed.json"          # {"rate": bytes per second of one debrid download, "at": when measured}
+DEBRID_SPEED_DAYS = 7
+DEBRID_SPEED_SIZE = 64 * 1048576
+
+
+def debrid_speed(sources):
+    """1.0.36: bytes per second this box gets from your debrid service, measured once a week like Easynews: one
+    file that is ready (in your library first), one connection, the clock from the first byte, up to 64 MB or 5
+    seconds. Only debrid files that are ready are used: those cost nothing (no torrent is added, no Usenet import).
+    0 when unknown. The address is never written in the log."""
+    saved = util.load_json(DEBRID_SPEED, {}) or {}
+    if saved.get("rate") and time.time() - saved.get("at", 0) < DEBRID_SPEED_DAYS * 86400:
+        return saved["rate"]
+    ready = [s for s in sources if s.get("kind") == "debrid" and s.get("cached") is True and s.get("url")]
+    if not ready:
+        return saved.get("rate") or 0
+    ready.sort(key=lambda s: not s.get("library"))
+    url, _, extra = ready[0]["url"].partition("|")
+    head = {"User-Agent": USER_AGENT, "Range": "bytes=0-%d" % (DEBRID_SPEED_SIZE - 1)}
+    for key, value in urllib.parse.parse_qsl(extra):
+        if key.lower() != "range":
+            head[key] = value
+    asked, started, got = time.time(), None, 0
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers=head), timeout=8) as response:
+            while True:
+                block = response.read(262144)
+                if not block:
+                    break
+                if started is None:
+                    started = time.time()
+                else:
+                    got += len(block)
+                if time.time() - started >= 5:
+                    break
+    except (OSError, ValueError) as error:
+        util.log("Debrid speed: not measured (%s)" % type(error).__name__)
+        return saved.get("rate") or 0
+    seconds = time.time() - (started or asked)
+    if got < 4 * 1048576 or seconds <= 0.2:
+        util.log("Debrid speed: too little to measure (%.1f MB)" % (got / 1048576))
+        return saved.get("rate") or 0
+    rate = got / seconds
+    util.save_json(DEBRID_SPEED, {"rate": rate, "at": time.time()})
+    util.log("Debrid speed: %.1f MB/s (%.1f MB in %.1f s)" % (rate / 1048576, got / 1048576, seconds))
+    return rate
 
 
 def _log_errors(raw):
@@ -322,8 +406,18 @@ def _log_errors(raw):
         what = str(error.get("title") or "").strip()
         why = str(error.get("description") or stream.get("description") or "").replace("\n", " ").strip()
         lines.append("%s: %s" % (who, (what + (" - " if what and why else "") + why)[:160]))
+    PROBLEMS[:] = lines
     if lines:
         util.log("AIOStreams reported %d problem(s): %s" % (len(lines), " | ".join(lines[:8])))
+
+
+def notice():
+    """One short line for the sources window: which add-ons inside AIOStreams failed this search."""
+    if not PROBLEMS:
+        return ""
+    names = [line.split(":", 1)[0] for line in PROBLEMS]
+    shown = ", ".join(names[:3]) + (" +%d" % (len(names) - 3) if len(names) > 3 else "")
+    return util.T("AIOStreams: %s gaf geen bronnen (te traag of fout)", "AIOStreams: %s gave no sources (too slow or an error)") % shown
 
 
 def check():

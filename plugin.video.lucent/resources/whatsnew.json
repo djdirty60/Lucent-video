@@ -2,6 +2,50 @@
  "_comment": "Lucent Video: what's new per update, same item format as the skin's resources/whatsnew.json ([icon, heading nl, text nl, heading en, text en]). 'v' is the add-on version, 'label' what to show.",
  "versions": [
   {
+   "v": "1.0.36",
+   "label": "1.0.36",
+   "label_en": "1.0.36",
+   "date": "2026-12-13",
+   "at": "2026-12-13T12:25:29Z",
+   "items": [
+    [
+     "search",
+     "AIOStreams: nieuwste release eerst",
+     "Bij twee even goede bronnen komt nu de nieuwste upload eerst, net als bij Easynews en Usenet. AIOStreams geeft daarvoor de leeftijd van de release door.",
+     "AIOStreams: newest release first",
+     "Of two equally good sources the newest upload now comes first, as with Easynews and Usenet. AIOStreams passes on the age of the release for that."
+    ],
+    [
+     "star",
+     "AIOStreams: release-groep uit AIOStreams",
+     "Lucent gebruikt nu de release-groep die AIOStreams zelf heeft gelezen, in plaats van die alleen uit de bestandsnaam te halen. Daardoor kloppen goede en slechte groepen en je eigen voorkeursgroepen vaker. Ook AIOStreams’ eigen seizoenspakket-kenmerk telt nu mee.",
+     "AIOStreams: release group from AIOStreams",
+     "Lucent now uses the release group AIOStreams read itself, instead of only taking it from the file name. Good and bad groups and your own preferred groups are right more often. AIOStreams’ own season-pack mark counts too."
+    ],
+    [
+     "search",
+     "Weinig seeders lager",
+     "Een torrent die nog niet klaarstaat en minder dan 5 seeders heeft, start traag of nooit. Die komt nu onderaan zijn resolutie, en het aantal seeders staat bij de bron.",
+     "Few seeders lower",
+     "A torrent that is not ready yet and has fewer than 5 seeders starts slowly or never. It now goes to the bottom of its resolution, and the number of seeders is shown."
+    ],
+    [
+     "stats",
+     "Snelheidsmeting voor debrid",
+     "Lucent meet nu ook één keer per week hoe snel je debrid-dienst is, met een bestand dat al klaarstaat. ‘Mogelijk te zwaar’ vergelijkt een debrid-bestand voortaan met die meting, en Usenet en Easynews met de Easynews-meting.",
+     "Speed measurement for debrid",
+     "Lucent now also measures once a week how fast your debrid service is, with a file that is already ready. ‘May be too heavy’ now compares a debrid file with that measurement, and Usenet and Easynews with the Easynews one."
+    ],
+    [
+     "info",
+     "Mislukte add-ons in beeld",
+     "Gaf een add-on binnen AIOStreams geen bronnen omdat hij te traag was of een fout gaf, dan staat dat nu in oranje links in de bronnenlijst.",
+     "Failed add-ons shown",
+     "When an add-on inside AIOStreams gave no sources because it was too slow or had an error, the sources list now says so in orange on the left."
+    ]
+   ]
+  },
+  {
    "v": "1.0.35",
    "label": "1.0.35",
    "label_en": "1.0.35",

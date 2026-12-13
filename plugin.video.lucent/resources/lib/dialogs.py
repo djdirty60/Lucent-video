@@ -106,6 +106,11 @@ class Sources(Base):
         self.fill(head_props(self.meta))
         self.has_uncached = any(not s["cached"] for s in self.sources) and any(s["cached"] for s in self.sources)
         self.setProperty("has_uncached", "1" if self.has_uncached else "")
+        try:
+            import streams
+            self.setProperty("notice", streams.notice())       # 1.0.36: add-ons inside AIOStreams that failed
+        except Exception as error:      # noqa: BLE001 - a line of text must never stop the list
+            util.log("sources: no AIOStreams line (%s)" % type(error).__name__)
         self.tabs, self.rows = self.getControl(100), self.getControl(200)
         self.tab = None
         self.done = False

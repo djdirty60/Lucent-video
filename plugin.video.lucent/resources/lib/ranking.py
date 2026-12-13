@@ -173,6 +173,8 @@ POSTER_TAGS = re.compile(r"(?:[-.](?:xpost|repost|postbot|obfuscated))+(?=(?:\.[
 
 
 def release_group(source):
+    if source.get("group"):                 # 1.0.36: the group AIOStreams read from the release itself
+        return source["group"]
     found = GROUP_RE.search(POSTER_TAGS.sub("", source.get("name") or ""))
     return found.group(1) if found else ""
 
@@ -616,18 +618,32 @@ def within_class(sources, first, apart=lambda s: None):
     return sorted(sources, key=lambda s: keys[id(s)])
 
 
+FEW_SEEDERS = 5                         # 1.0.36: a torrent that is not ready yet with fewer seeders starts slowly or never
+
+
+def few_seeders(source):
+    """A torrent that still has to be fetched by your debrid service, with fewer than FEW_SEEDERS seeders."""
+    seeders = source.get("seeders")
+    return source.get("cached") is False and isinstance(seeders, int) and seeders < FEW_SEEDERS
+
+
 def heavy_last(sources):
     """Usenet releases that need more per second than this box ever got from Usenet (measured while Kodi was waiting)
-    go to the end of their own resolution: the best one that plays smoothly on your line comes first."""
-    if not any(s.get("heavy") for s in sources):
+    go to the end of their own resolution: the best one that plays smoothly on your line comes first. 1.0.36: so does
+    a torrent that is not ready yet and has almost no seeders, after the heavy ones."""
+    if not any(s.get("heavy") or few_seeders(s) for s in sources):
         return sources
     groups = {}
     for source in sources:
         groups.setdefault(source.get("resolution"), len(groups))
-        if source.get("heavy") and source.get("why") is not None:
+        if source.get("why") is None:
+            continue
+        if source.get("heavy"):
             source["why"] = list(source["why"]) + [(T("Te zwaar voor je lijn", "Too heavy for your line"), T("Lager gezet", "Moved down"))]
+        if few_seeders(source):
+            source["why"] = list(source["why"]) + [(T("Weinig seeders (%d)", "Few seeders (%d)") % source["seeders"], T("Lager gezet", "Moved down"))]
     order = {id(s): n for n, s in enumerate(sources)}
-    return sorted(sources, key=lambda s: (groups[s.get("resolution")], bool(s.get("heavy")), order[id(s)]))
+    return sorted(sources, key=lambda s: (groups[s.get("resolution")], few_seeders(s), bool(s.get("heavy")), order[id(s)]))
 
 
 def apply(sources, profile, kind="movie", scraper_order=None, original=""):
