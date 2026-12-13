@@ -93,6 +93,10 @@ check("newer first among equal sources (%s)" % first, first == "new")
 seeds = ranking.heavy_last(ranking.apply([by["fewseed"], by["manyseed"]], ranking.presets()["aio"], "episode", []))
 check("few seeders below many seeders", [s["url"].rsplit("/", 1)[-1] for s in seeds] == ["manyseed", "fewseed"])
 
+film = streams.convert(RAW[:2])
+streams.not_packs(film)
+check("a film never shows 'season pack'", not any(s["pack"] or "season pack" in s["meta"] or "seizoenspakket" in s["meta"] for s in film))
+
 streams.PROBLEMS[:] = []
 check("no problem line when nothing failed", streams.notice() == "")
 

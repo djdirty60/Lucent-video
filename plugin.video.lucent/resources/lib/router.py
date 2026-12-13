@@ -1198,7 +1198,7 @@ def _action_of(command):
 def title_menu(params):
     """All of Lucent Video's options for one title, as one menu (for a '...' button on the skin's info page; works for
     titles from other add-ons too): choose source, ready for tonight, watched, intro, library and lists, trailer, cast,
-    similar, rate."""
+    similar, rate. full=1 (action item_menu): every line of items.context, as on a list item, nothing left out."""
     meta = _meta_for(params)
     full = tmdb.details("movie" if meta["kind"] == "movie" else "tvshow", meta["tmdb"]) if tmdb.key() else None
     if full:
@@ -1218,7 +1218,7 @@ def title_menu(params):
         except (util.HttpError, KeyError, TypeError, ValueError):
             resumable = False
     entries = items.context(meta, seen, resumable)
-    if meta["kind"] in ("movie", "tvshow"):
+    if meta["kind"] in ("movie", "tvshow") and params.get("full") != "1":
         on_top = [entry for entry in entries if _action_of(entry[1]) == "lists"]       # items.context has it (#10)
         entries = on_top + [entry for entry in entries if entry not in on_top]
         # the skin's info page always has these as a button or tab (Watched, Trailers, Cast and crew, Reviews, the row
@@ -1237,6 +1237,8 @@ def title_menu(params):
             seen_labels.add(entry[0])
             unique.append(entry)
     entries = unique
+    if params.get("kodi") == "1":               # item_menu: Kodi's own menu stays one press away
+        entries.append((T("Meer (Kodi)", "More (Kodi)"), "Action(ContextMenu)"))
     # the skin's context menu adds its own library buttons for a library title; lucent.ctx.own hides them while this
     # menu is open (as the skin's own menus do), so nothing shows twice
     util.HOME.setProperty("lucent.ctx.own", "1")
@@ -1627,6 +1629,13 @@ def _run(argv):
             return None
         if action == "title_menu":
             return title_menu(params)
+        if action == "item_menu":
+            # 1.0.37: the same menu as on a list item, for a tile the skin made itself (its Home rows come from JSON-RPC,
+            # which does not pass on addContextMenuItems)
+            if not params.get("tmdb") or params.get("type") not in ("movie", "tvshow", "season", "episode"):
+                util.log("item menu: no tmdb id or unknown type (%s)" % params.get("type"))
+                return None
+            return title_menu(dict(params, full="1"))
         if action == "lists":
             import lists
             return lists.open_lists(params.get("type", "movie"), params["tmdb"])

@@ -288,6 +288,8 @@ def fetch(meta):
     _log_fields(raw)
     _log_errors(raw)
     found = convert(raw)
+    if (meta or {}).get("kind") != "episode":
+        not_packs(found)                    # 1.0.37: a film is never a season pack (a big folder there is a collection)
     with_bitrate(found, meta)
     return found
 
@@ -309,6 +311,15 @@ def age_hours(age):
 
 
 PROBLEMS = []                               # 1.0.36: the last search's AIOStreams problems, for the sources window
+
+
+def not_packs(sources):
+    """Takes the season-pack mark and its label off (for a film)."""
+    label = util.T("seizoenspakket", "season pack")
+    for source in sources:
+        if source.get("pack"):
+            source["pack"] = False
+            source["meta"] = " · ".join(part for part in source["meta"].split(" · ") if part != label)
 
 
 def mbps(source):

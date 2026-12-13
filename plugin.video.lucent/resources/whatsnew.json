@@ -2,6 +2,29 @@
  "_comment": "Lucent Video: what's new per update, same item format as the skin's resources/whatsnew.json ([icon, heading nl, text nl, heading en, text en]). 'v' is the add-on version, 'label' what to show.",
  "versions": [
   {
+   "v": "1.0.37",
+   "label": "1.0.37",
+   "label_en": "1.0.37",
+   "date": "2026-12-13",
+   "at": "2026-12-13T13:58:47Z",
+   "items": [
+    [
+     "info",
+     "Lucent-menu op de tegels van Home",
+     "Op een tegel van Lucent in een rij op Home geeft de menuknop nu weer Lucents eigen knoppen, zoals Bron kiezen, Klaarzetten voor vanavond en Markeer als bekeken. Kodi’s eigen menu staat eronder bij ‘Meer (Kodi)’. Dit werkt zodra de skin het aanroept.",
+     "Lucent menu on Home tiles",
+     "On a Lucent tile in a Home row the menu button now gives Lucent’s own buttons again, such as Choose source, Get ready for tonight and Mark as watched. Kodi’s own menu is below at ‘More (Kodi)’. This works once the skin calls it."
+    ],
+    [
+     "search",
+     "Geen seizoenspakket meer bij films",
+     "Bij een film stond soms ‘seizoenspakket’ bij een AIOStreams-bron. Dat staat nu alleen nog bij afleveringen.",
+     "No more season pack on films",
+     "A film sometimes showed ‘season pack’ on an AIOStreams source. That now only shows on episodes."
+    ]
+   ]
+  },
+  {
    "v": "1.0.36",
    "label": "1.0.36",
    "label_en": "1.0.36",
