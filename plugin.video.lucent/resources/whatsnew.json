@@ -2,6 +2,43 @@
  "_comment": "Lucent Video: what's new per update, same item format as the skin's resources/whatsnew.json ([icon, heading nl, text nl, heading en, text en]). 'v' is the add-on version, 'label' what to show.",
  "versions": [
   {
+   "v": "1.0.35",
+   "label": "1.0.35",
+   "label_en": "1.0.35",
+   "date": "2026-12-13",
+   "at": "2026-12-13T12:11:37Z",
+   "items": [
+    [
+     "search",
+     "AIOStreams: wat al in je bibliotheek staat eerst",
+     "Staat een bestand al in je eigen debrid-bibliotheek, dan zegt AIOStreams dat nu en zie je ‘in je bibliotheek’ bij de bron. Zo’n bestand start meteen en komt boven een even goede bron te staan.",
+     "AIOStreams: what is already in your library first",
+     "When a file is already in your own debrid library, AIOStreams now says so and the source shows ‘in your library’. Such a file starts at once and goes above an equally good source."
+    ],
+    [
+     "search",
+     "AIOStreams: seizoenspakketten herkend",
+     "Een aflevering uit een heel seizoen (de map is veel groter dan het bestand) heet nu ‘seizoenspakket’ en komt, net als bij Usenet, boven een even goede losse aflevering.",
+     "AIOStreams: season packs recognised",
+     "An episode from a whole season (the folder is much bigger than the file) is now called ‘season pack’ and, as with Usenet, goes above an equally good single episode."
+    ],
+    [
+     "search",
+     "AIOStreams: bitrate en te zwaar",
+     "Bij elke AIOStreams-bron staat nu hoeveel Mbps het bestand gemiddeld nodig heeft. Is dat meer dan je kastje bij de laatste snelheidsmeting haalde, dan staat er ‘mogelijk te zwaar’ en zakt de bron binnen zijn resolutie, net als bij Easynews.",
+     "AIOStreams: bitrate and too heavy",
+     "Every AIOStreams source now shows how many Mbps the file needs on average. When that is more than your box got in its last speed measurement it says ‘may be too heavy’ and the source moves down within its resolution, as with Easynews."
+    ],
+    [
+     "settings",
+     "AIOStreams: fouten in het rapport",
+     "Als een add-on binnen AIOStreams mislukt of te traag is, staat in het logboek en het rapport nu welke add-on het was en waarom.",
+     "AIOStreams: errors in the report",
+     "When an add-on inside AIOStreams fails or is too slow, the log and the report now say which add-on it was and why."
+    ]
+   ]
+  },
+  {
    "v": "1.0.34",
    "label": "1.0.34",
    "label_en": "1.0.34",

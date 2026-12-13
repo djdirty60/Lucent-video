@@ -476,9 +476,10 @@ def red_flag(source, tags, kind="movie"):
 
 
 def is_pack(source):
-    """A season pack (Usenet): one NZB with the whole season, ranked by the size of one episode."""
+    """A season pack: one NZB with the whole season (Usenet), ranked by the size of one episode, or a file AIOStreams
+    found inside a season pack (1.0.35)."""
     job = source.get("resolve")
-    return isinstance(job, dict) and job.get("pack") is True
+    return (isinstance(job, dict) and job.get("pack") is True) or source.get("pack") is True
 
 
 def _order_key(source, tags, profile, scraper_order, kind="movie"):
@@ -515,6 +516,7 @@ def _order_key(source, tags, profile, scraper_order, kind="movie"):
             if group["order"]:
                 if number > 1:
                     # 1.0.21 (Wilfried): a season pack goes above a single episode that is just as good, before size
+                    ladder.append(0 if source.get("library") is True else 1)     # 1.0.35: in your own debrid library: starts at once
                     ladder.append(0 if is_pack(source) else 1)
                     size_at = len(ladder)       # learned choices and subtitles-first may still part sources that
                     #                             only differ in size (see 'equal' below); as first group size is binding

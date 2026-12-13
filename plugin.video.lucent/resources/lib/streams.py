@@ -199,13 +199,29 @@ def convert(raw, include_uncached=True):
         addon = str(data.get("addon") or "").strip()[:24] if kind != "usenet" else ""
         if addon.lower() in (service_name.lower(), indexer.lower(), "aiostreams"):
             addon = ""
+        # 1.0.35: AIOStreams also says whether the file is in your own debrid library (starts at once), whether it
+        # comes from a season pack (a folder much bigger than the file) and how long it plays (bitrate)
+        library = data.get("library") is True
+        folder_size = data.get("folderSize") if isinstance(data.get("folderSize"), (int, float)) else 0
+        pack = bool(folder_size and isinstance(size, (int, float)) and size and folder_size > size * 2.5)
+        seconds = data.get("duration") if isinstance(data.get("duration"), (int, float)) else 0
+        if seconds > 86400:                     # AIOStreams keeps durations in milliseconds
+            seconds = seconds / 1000.0
+        extra = []
+        if library:
+            extra.append(util.T("in je bibliotheek", "in your library"))
+        if pack:
+            extra.append(util.T("seizoenspakket", "season pack"))
         flags = flags_of(parsed, name)
         if not parsed:                          # no parsedFile from this AIOStreams: the labels from the name
             import usenet
             flags = flags + [f for f in usenet._flags(name) if f not in flags]      # noqa: SLF001 - same add-on
         out.append({
             "flags": flags,
-            "meta": " · ".join(p for p in (service_name, addon, indexer, size_label) if p),
+            "meta": " · ".join(p for p in [service_name, addon, indexer, size_label] + extra if p),
+            "library": library,
+            "pack": pack,
+            "seconds": seconds,
             "always": kind in ("usenet", "http"),        # nothing to cache: 'CACHED' would say nothing
             "url": with_headers(stream["url"], hints),
             "name": name,
@@ -257,7 +273,57 @@ def fetch(meta):
         if raw:
             util.cache_set(key, raw)
     _log_fields(raw)
-    return convert(raw)
+    _log_errors(raw)
+    found = convert(raw)
+    with_bitrate(found, meta)
+    return found
+
+
+def mbps(source):
+    """The average bitrate of the whole file in Mbps (size / playing time), 0 when unknown."""
+    seconds, size = source.get("seconds") or 0, source.get("size") or 0
+    return size * 8.0 / seconds / 1e6 if seconds > 60 and size else 0.0
+
+
+def with_bitrate(sources, meta):
+    """1.0.35: the bitrate on each AIOStreams source: from AIOStreams' own playing time, or else the title's runtime
+    (a season pack: the size of the file, which is the episode itself). A file that needs more per second than this
+    box got in its last speed measurement is marked 'heavy', like Easynews results: it goes down in its own resolution
+    (ranking.heavy_last). No measurement yet: nothing is marked."""
+    import usenet
+    runtime = float((meta or {}).get("runtime") or 0) * 60
+    line = (util.load_json(usenet.EN_SPEED, {}) or {}).get("rate") or 0      # bytes per second
+    heavy = 0
+    for source in sources:
+        if not source.get("seconds") and runtime:
+            source["seconds"] = runtime
+        rate = mbps(source)
+        if not rate:
+            continue
+        source["meta"] += " · %.0f Mbps" % rate
+        if line and rate * 1e6 / 8 > line * 0.9:
+            source["heavy"] = True
+            source["meta"] += " · " + util.T("mogelijk te zwaar", "may be too heavy")
+            heavy += 1
+    if heavy:
+        util.log("AIOStreams: %d of %d result(s) may be too heavy for %.1f MB/s" % (heavy, len(sources), line / 1048576))
+
+
+def _log_errors(raw):
+    """1.0.35: what went wrong inside AIOStreams (an add-on that failed or was too slow) into the log, for a report.
+    AIOStreams sends that as streams of the type 'error'; they are never shown as sources."""
+    lines = []
+    for stream in raw or []:
+        data = stream.get("streamData") or {}
+        error = data.get("error") if isinstance(data.get("error"), dict) else {}
+        if (data.get("type") or "").lower() != "error" and not error:
+            continue
+        who = str(data.get("addon") or stream.get("name") or "?").replace("\n", " ")[:40]
+        what = str(error.get("title") or "").strip()
+        why = str(error.get("description") or stream.get("description") or "").replace("\n", " ").strip()
+        lines.append("%s: %s" % (who, (what + (" - " if what and why else "") + why)[:160]))
+    if lines:
+        util.log("AIOStreams reported %d problem(s): %s" % (len(lines), " | ".join(lines[:8])))
 
 
 def check():
