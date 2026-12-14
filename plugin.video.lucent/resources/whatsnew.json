@@ -2,6 +2,22 @@
  "_comment": "Lucent Video: what's new per update, same item format as the skin's resources/whatsnew.json ([icon, heading nl, text nl, heading en, text en]). 'v' is the add-on version, 'label' what to show.",
  "versions": [
   {
+   "v": "1.0.38",
+   "label": "1.0.38",
+   "label_en": "1.0.38",
+   "date": "2026-12-14",
+   "at": "2026-12-14T19:21:54Z",
+   "items": [
+    [
+     "info",
+     "Bronnenlijst beter leesbaar",
+     "De linkerkant van de bronnenlijst is vernieuwd. In plaats van de poster staat nu de titel in grote letters, met daaronder de tweede regel (bij een serie de aflevering), de labels en de hele beschrijving in gewone grootte. De oranje AIOStreams-regel is ook groter.",
+     "Sources list easier to read",
+     "The left side of the sources list is new. Instead of the poster it now shows the title in big letters, with the second line below it (the episode for a series), the labels and the whole description in normal size. The orange AIOStreams line is bigger too."
+    ]
+   ]
+  },
+  {
    "v": "1.0.37",
    "label": "1.0.37",
    "label_en": "1.0.37",

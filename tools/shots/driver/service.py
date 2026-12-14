@@ -78,6 +78,17 @@ def test_sources():
     del window
 
 
+def test_sources_episode():
+    import dialogs
+    meta = dict(meta_episode(), show="De Buitengewoon Lange Naam Van Een Serie", title="Een aflevering met ook een lange titel")
+    window = dialogs._open(dialogs.Sources, "lucent_sources.xml", meta=meta, sources=sample_sources(), show_uncached=False)
+    window.show()
+    mon.waitForAbort(4)
+    shot("sources-episode")
+    window.close()
+    del window
+
+
 def test_why():
     import dialogs
     source = sample_sources()[0]
