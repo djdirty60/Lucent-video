@@ -46,3 +46,7 @@ De hook `.claude/hooks/before_push.py` houdt een push tegen als stap 2 niet goed
 - `aio_test.py`: AIOStreams-gegevens, met nep-antwoorden.
 - Test een rangorde altijd met een profiel dat echt sorteert (`ranking.presets()["fel"]` of `["best"]`). Het profiel "Zoals AIOStreams" laat de volgorde staan zoals hij binnenkomt.
 - Niet op zijn kastje getest? Zeg dat er altijd bij.
+
+## Schermen bekijken
+- `tools/shots/run.sh estuary` (of `lucent`) opent Lucents eigen schermen in een echte Kodi 20.5 met verzonnen gegevens. De foto's komen in `/tmp/lucent-shots`.
+- Laat hem een foto alleen zien als het het echte resultaat is. Zeg erbij dat het Kodi 20 op Linux is, niet zijn Cube met Kodi 22.
