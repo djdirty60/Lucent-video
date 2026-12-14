@@ -214,8 +214,10 @@ TESTS = [(name[5:], fn) for name, fn in sorted(globals().items()) if name.starts
 
 
 def main():
-    mon.waitForAbort(8)
-    xbmc.executebuiltin("Dialog.Close(all,true)")
+    # first-start screens of Kodi or the skin (the skin's own setup assistant) can come up late: close them a few times
+    for _ in range(6):
+        mon.waitForAbort(4)
+        xbmc.executebuiltin("Dialog.Close(all,true)")
     results = {}
     for name, fn in TESTS:
         if ONLY and name not in ONLY:

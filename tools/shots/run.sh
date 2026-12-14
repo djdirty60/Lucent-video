@@ -4,12 +4,14 @@
 # lucent needs a checkout of the skin in SKIN_DIR (default /tmp/skinlook: git clone --depth 1 https://github.com/djdirty60/lucent.git)
 # Test data is made up; TMDB and other services are not reachable, so screens that need them show their empty state.
 REPO=$(cd "$(dirname "$0")/../.." && pwd); SKIN_DIR=${SKIN_DIR:-/tmp/skinlook}
-SKIN=${1:-estuary}; export SHOTS_ONLY=$2; export SHOTS_OUT=/tmp/lucent-shots
+SKIN=${1:-estuary}; export SHOTS_ONLY=$2; export SHOTS_OUT=${SHOTS_OUT:-/tmp/lucent-shots}
 export HOME=/tmp/kh-$SKIN; K=$HOME/.kodi
 rm -rf $HOME; mkdir -p $K/addons $K/userdata/addon_data/plugin.video.lucent /tmp/shots-art $SHOTS_OUT
 [ -f /tmp/shots-art/fanart.jpg ] || convert -size 1920x1080 gradient:'#1b2a4a'-'#5b3a6a' -blur 0x20 /tmp/shots-art/fanart.jpg
 [ -f /tmp/shots-art/poster.jpg ] || convert -size 500x750 gradient:'#2a4a5b'-'#a0603a' /tmp/shots-art/poster.jpg
 cp -r $REPO/plugin.video.lucent $K/addons/
+# XML_OVERRIDE=<folder>: try other layouts of Lucent windows without changing the add-on
+[ -n "$XML_OVERRIDE" ] && cp "$XML_OVERRIDE"/*.xml $K/addons/plugin.video.lucent/resources/skins/Default/1080i/
 cp -r $REPO/tools/shots/driver $K/addons/service.lucentshots
 if [ "$SKIN" = lucent ]; then
   rsync -a --exclude .git --exclude repo --exclude screenshots --exclude "*.zip" $SKIN_DIR/ $K/addons/skin.lucent/
