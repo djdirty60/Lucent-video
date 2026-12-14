@@ -40,6 +40,11 @@ class Base(xbmcgui.WindowXMLDialog):
         for key, value in props.items():
             self.setProperty(key, str(value if value is not None else ""))
 
+    def setProperty(self, key, value):
+        # 1.0.39: other skins' fonts lack some characters (★ ✓ ▲▼ ▶): they get a stand-in (anyskin.GLYPHS)
+        import anyskin
+        xbmcgui.WindowXMLDialog.setProperty(self, key, anyskin.plain(value) if isinstance(value, str) else value)
+
     def onAction(self, action):
         if action.getId() in BACK:
             self.close()

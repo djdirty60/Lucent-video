@@ -159,7 +159,10 @@ def test_credits():
 
 
 def test_known():
-    _card("known", "Known", "lucent_known.xml", "known", people=[{"name": "Anna de Vries", "role": "Mara"}, {"name": "Tom Bakker", "role": "Joris"}])
+    _card("known", "Known", "lucent_known.xml", "known", people=[
+        {"name": "Anna de Vries", "role": "Mara", "thumb": "", "titles": [("De Glazen Stad", 2024, ART + "/poster.jpg"), ("Het Eiland", 2021, ""),
+                                                                           ("Nachtdienst", 2019, ART + "/poster.jpg")]},
+        {"name": "Tom Bakker", "role": "Joris", "thumb": "", "titles": [("Kustlicht", 2023, ART + "/poster.jpg")]}])
 
 
 def _screen(module, cls, xml, name, wait=5, **kwargs):
@@ -175,11 +178,13 @@ def test_profiles():
 
 
 def test_filters():
-    _screen("ranking_ui", "Filters", "lucent_filters.xml", "filters")
+    import ranking
+    _screen("ranking_ui", "Filters", "lucent_filters.xml", "filters", profile_id=ranking.active_id())
 
 
 def test_scrapers():
-    _screen("ranking_ui", "Scrapers", "lucent_scrapers.xml", "scrapers")
+    import ranking
+    _screen("ranking_ui", "Scrapers", "lucent_scrapers.xml", "scrapers", profile_id=ranking.active_id())
 
 
 def test_setup():

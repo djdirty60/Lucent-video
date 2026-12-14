@@ -2,6 +2,36 @@
  "_comment": "Lucent Video: what's new per update, same item format as the skin's resources/whatsnew.json ([icon, heading nl, text nl, heading en, text en]). 'v' is the add-on version, 'label' what to show.",
  "versions": [
   {
+   "v": "1.0.39",
+   "label": "1.0.39",
+   "label_en": "1.0.39",
+   "date": "2026-12-14",
+   "at": "2026-12-14T19:45:19Z",
+   "items": [
+    [
+     "info",
+     "Mooier in andere skins",
+     "Gebruik je een andere skin dan Lucent, zoals Estuary? Dan zijn de koppen in Lucents schermen nu vet, en staan er geen lege blokjes meer waar een ster, vinkje of pijltje hoorde. Die tekens heeft het lettertype van zulke skins niet; Lucent zet er nu iets voor in de plaats.",
+     "Nicer in other skins",
+     "Using a skin other than Lucent, such as Estuary? The headings in Lucent's screens are now bold, and there are no more empty boxes where a star, tick or arrow belonged. Those skins' fonts do not have these characters; Lucent now puts something in their place."
+    ],
+    [
+     "info",
+     "Waarom bovenaan: teller",
+     "Zijn er meer regels dan in het venster passen, dan zie je onderaan nu hoeveel het er zijn, bijvoorbeeld 1/8.",
+     "Why on top: counter",
+     "When there are more rules than fit in the window, you now see how many there are at the bottom, for example 1/8."
+    ],
+    [
+     "info",
+     "Geen lege vakken",
+     "Kijkjaar en Jouw smaak tonen geen lege grijze vakken meer als er nog niets bekeken of beoordeeld is.",
+     "No empty boxes",
+     "Watching year and Your taste no longer show empty grey boxes when nothing has been watched or rated yet."
+    ]
+   ]
+  },
+  {
    "v": "1.0.38",
    "label": "1.0.38",
    "label_en": "1.0.38",
