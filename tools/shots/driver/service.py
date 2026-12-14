@@ -89,6 +89,41 @@ def test_sources_episode():
     del window
 
 
+def test_subtitles():
+    import threading
+    import xbmcgui
+    import dialogs
+    import subs_live
+    window = subs_live.SubsWindow("lucent_subtitles.xml", dialogs.path(), "Default", "1080i")
+    window.setup([("service.subtitles.fake", "Fake")], ["eng", "dut"], "nl")
+    window.guard = lambda: None             # no film plays in the test: the guard would close the window at once
+    window.watch = lambda gen: None
+    runner = threading.Thread(target=window.doModal)
+    runner.start()
+    mon.waitForAbort(3)
+    rows = [{"lang": "Nederlands", "release": "De.Glazen.Stad.2024.2160p.WEB-DL", "code": "nl", "source": "OpenSubtitles", "sync": True,
+             "hi": False, "rating": 4, "path": "x1"},
+            {"lang": "English", "release": "De.Glazen.Stad.2024.1080p.BluRay", "code": "en", "source": "Subdl", "sync": False,
+             "hi": True, "rating": 0, "path": "x2"},
+            {"lang": "Nederlands", "release": "De.Glazen.Stad.2024.WEB", "code": "nl", "source": "Podnapisi", "sync": False,
+             "hi": False, "rating": 2, "path": "x3"}]
+    with window.lock:
+        window.results = rows
+    try:
+        window.redraw()
+    except Exception:  # noqa: BLE001
+        log("subtitles redraw: %s" % traceback.format_exc()[-300:])
+    window.setFocusId(500)
+    mon.waitForAbort(2)
+    shot("subtitles")
+    xbmc.executebuiltin("Action(Down)")
+    mon.waitForAbort(1.5)
+    shot("subtitles-down")
+    window.closing = True
+    xbmcgui.WindowXMLDialog.close(window)
+    runner.join(10)
+
+
 def test_why():
     import dialogs
     source = sample_sources()[0]
