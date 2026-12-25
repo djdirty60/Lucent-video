@@ -2,6 +2,22 @@
  "_comment": "Lucent Video: what's new per update, same item format as the skin's resources/whatsnew.json ([icon, heading nl, text nl, heading en, text en]). 'v' is the add-on version, 'label' what to show.",
  "versions": [
   {
+   "v": "1.0.40",
+   "label": "1.0.40",
+   "label_en": "1.0.40",
+   "date": "2026-12-25",
+   "at": "2026-12-25T20:41:49Z",
+   "items": [
+    [
+     "info",
+     "Niet meer twee vensters over elkaar",
+     "Aan het eind van een aflevering kwamen de aftiteling-knop en de grote kaart ‘Volgende aflevering’ tegelijk, over elkaar heen. Loopt de aftiteling door tot het eind en staat ‘Volgende aflevering aanbieden’ aan, dan komt nu alleen de grote kaart, met het aftellen. Stopt de aftiteling eerder, dan blijft de knop ‘Overslaan’ gewoon.",
+     "No more two windows on top of each other",
+     "At the end of an episode the credits button and the big ‘Next episode’ card came at the same time, on top of each other. When the credits run to the end and ‘Offer the next episode’ is on, only the big card comes now, with the countdown. When the credits stop earlier, the ‘Skip’ button stays as before."
+    ]
+   ]
+  },
+  {
    "v": "1.0.39",
    "label": "1.0.39",
    "label_en": "1.0.39",

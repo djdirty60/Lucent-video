@@ -168,6 +168,11 @@ class Watch:
     def _offer(self, kind, start, end, total):
         to_end = end is None or end >= total - 15
         following = self._next_episode() if kind in ("credits", "preview") and to_end else None
+        if following and util.flag("next_episode") and not self.meta.get("bedtime_last"):
+            # 1.0.40 (issue #14): the big 'Next episode' card comes at the same moment and does this too (with a
+            # countdown and 'Still watching?'): no second window on top of it
+            util.log("skip: %s runs to the end - left to the 'Next episode' card" % kind)
+            return
         target = (end if end is not None else total - 1) + offset()
         target = min(target, total - 1)
         auto = mode(kind, self.meta) == AUTO
