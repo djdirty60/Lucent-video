@@ -2,6 +2,29 @@
  "_comment": "Lucent Video: what's new per update, same item format as the skin's resources/whatsnew.json ([icon, heading nl, text nl, heading en, text en]). 'v' is the add-on version, 'label' what to show.",
  "versions": [
   {
+   "v": "1.0.43",
+   "label": "1.0.43",
+   "label_en": "1.0.43",
+   "date": "2026-12-26",
+   "at": "2026-12-26T21:24:17Z",
+   "items": [
+    [
+     "trakt",
+     "Trakt koppelen werkt weer",
+     "Trakt heeft zijn inlogsysteem vernieuwd: een vernieuwingscode werkt nog maar één keer. Lucent vernieuwt nu één keer voor heel Kodi, zodat je koppeling niet meer stukgaat als meerdere rijen tegelijk laden.",
+     "Linking Trakt works again",
+     "Trakt renewed its sign-in: a renewal code now works only once. Lucent now renews once for all of Kodi, so your link no longer breaks when several rows load at the same time."
+    ],
+    [
+     "info",
+     "Duidelijke melding",
+     "Accepteert Trakt je oude koppeling niet meer, dan vraagt Lucent één keer om opnieuw te koppelen en stopt het met proberen. Mislukt het koppelen, dan zie je waarom.",
+     "Clear message",
+     "When Trakt no longer accepts your old link, Lucent asks once to link again and stops retrying. When linking fails, you see why."
+    ]
+   ]
+  },
+  {
    "v": "1.0.42",
    "label": "1.0.42",
    "label_en": "1.0.42",

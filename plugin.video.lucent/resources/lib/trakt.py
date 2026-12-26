@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Your Trakt account: login, lists, progress and scrobbling. Tokens are never logged."""
 import os
+import threading
 import time
 import urllib.parse
 
@@ -48,9 +49,57 @@ def needs_relink():
 
 
 def relink_notice():
-    """Once per start of Kodi: the Trakt login belongs to another Trakt app, link once more."""
+    """Once per start of Kodi: the Trakt login belongs to another Trakt app, or Trakt no longer accepts it."""
     if needs_relink():
         util.notify(util.T("Koppel Trakt opnieuw: Lucent heeft een nieuwe Trakt-app", "Link Trakt again: Lucent has a new Trakt app"))
+    elif account().get("expired"):
+        util.notify(util.T("Trakt accepteert je oude koppeling niet meer: koppel Trakt opnieuw",
+                           "Trakt no longer accepts your old link: link Trakt again"))
+
+
+def _oauth_head():
+    """The headers Trakt asks every app to send, also on auth.trakt.tv."""
+    return {"trakt-api-version": "2", "trakt-api-key": client()[0]}
+
+
+def _why(error):
+    """What Trakt said, for the log: the status and its OAuth error words. Never a token or a code."""
+    detail = error.detail if isinstance(error.detail, dict) else {}
+    words = " ".join(str(detail.get(key, ""))[:80] for key in ("error", "error_description") if detail.get(key))
+    return ("HTTP %s %s" % (error.status, words)).strip()
+
+
+LOCK = "trakt_refresh.lock"
+
+
+def _lock():
+    """One renewal at a time for all of Kodi: a renewal code works only once at Trakt, so two rows renewing at the
+    same moment would end the login. Returns (path, own mark), or None when another renewal did not finish in 15 s.
+    A lock older than 90 s (more than the longest renewal) or dated in the future (the clock was set after a restart)
+    was left behind and is taken over."""
+    path = os.path.join(util.PROFILE, LOCK)
+    os.makedirs(util.PROFILE, exist_ok=True)
+    mark = "%s.%s" % (os.getpid(), threading.get_ident()) + "." + str(time.time())
+    waited = 0.0
+    while True:
+        try:
+            handle = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.write(handle, mark.encode("ascii"))
+            os.close(handle)
+            return path, mark
+        except FileExistsError:
+            try:
+                if abs(time.time() - os.path.getmtime(path)) > 90:
+                    os.replace(path, path + ".old")             # only one waiter wins this; the others wait on
+                    continue
+            except OSError:
+                continue
+        except OSError:
+            return None
+        if waited >= 15:
+            return None
+        xbmc.sleep(250)
+        waited += 0.25
 
 
 def _store(token):
@@ -62,24 +111,64 @@ def _store(token):
     return token
 
 
-def _with_secret(body, secret):
-    """New Trakt apps have no secret at all; older ones still send theirs."""
-    if secret:
-        body["client_secret"] = secret
-    return body
+PAUSE = 600      # after a renewal that failed for another reason (no network, Trakt busy): wait this long
 
 
-def _refresh():
-    cid, secret = client()
-    saved = account()
+def _unlock(held):
+    """Removes the lock only when it is still ours."""
+    path, mark = held
     try:
-        token, _ = util.http(OAUTH + "oauth/token", data=_with_secret({
-            "refresh_token": saved["refresh_token"], "client_id": cid,
-            "redirect_uri": "urn:ietf:wg:oauth:2.0:oob", "grant_type": "refresh_token"}, secret))
-    except (util.HttpError, KeyError) as error:
-        util.log("Trakt renewal failed: %s" % type(error).__name__)
+        with open(path, encoding="ascii") as handle:
+            if handle.read() != mark:
+                return
+        os.remove(path)
+    except OSError:
+        pass
+
+
+def _refresh(used=None):
+    """Renews the login once for all of Kodi. `used`: the access token the caller just saw refused; when the saved
+    one is already different, another row renewed it and that one is used."""
+    cid = client()[0]
+    if not account().get("refresh_token"):
         return None
-    return _store(token)
+    held = _lock()
+    if not held:
+        return None
+    try:
+        saved = account()
+        if not saved.get("refresh_token"):
+            return None
+        if used and saved.get("access_token") and saved["access_token"] != used:
+            return saved                                         # already renewed by another row
+        if not used and saved.get("expires_at", 0) - time.time() >= 3600:
+            return saved
+        if time.time() < saved.get("pause_until", 0):
+            return None
+        try:
+            token, _ = util.http(OAUTH + "oauth/token", headers=_oauth_head(), data={
+                "refresh_token": saved["refresh_token"], "client_id": cid,
+                "redirect_uri": "urn:ietf:wg:oauth:2.0:oob", "grant_type": "refresh_token"})
+        except util.HttpError as error:
+            detail = error.detail if isinstance(error.detail, dict) else {}
+            if error.status in (400, 401) and detail.get("error") in ("invalid_grant", "invalid_client", "unauthorized_client"):
+                util.log("Trakt renewal refused (%s): link Trakt again" % _why(error))
+                util.save_json(FILE, {"user": saved.get("user", ""), "client_id": saved.get("client_id", ""), "expired": True})
+                util.cache_clear()
+                relink_notice()
+            else:
+                util.log("Trakt renewal failed (%s): again in %d minutes" % (_why(error), PAUSE // 60))
+                saved["pause_until"] = time.time() + PAUSE
+                util.save_json(FILE, saved)
+            return None
+        if not isinstance(token, dict) or not token.get("access_token") or not token.get("refresh_token"):
+            util.log("Trakt renewal: empty answer, again in %d minutes" % (PAUSE // 60))
+            saved["pause_until"] = time.time() + PAUSE
+            util.save_json(FILE, saved)
+            return None
+        return _store(token)
+    finally:
+        _unlock(held)
 
 
 def _access():
@@ -106,7 +195,7 @@ def call(path, data=None, method=None, auth=True, retry=True):
     try:
         return util.http(API + path, data=data, headers=head, method=method)
     except util.HttpError as error:
-        if error.status == 401 and auth and retry and _refresh():
+        if error.status == 401 and auth and retry and head.get("Authorization") and _refresh(token):
             return call(path, data, method, auth, False)
         if error.status == 429 and retry:
             xbmc.sleep(1500)
@@ -374,18 +463,20 @@ def choose_library():
 def login():
     import dialogs
     import threading
-    cid, secret = client()
+    cid = client()[0]
     if not cid:
         xbmcgui.Dialog().ok("Lucent", util.T("Vul eerst de Trakt Client ID in bij de instellingen.",
                                              "Enter the Trakt Client ID in the settings first."))
         return False
     try:
-        code, _ = util.http(OAUTH + "oauth/device/code", data={"client_id": cid})
-    except util.HttpError:
+        code, _ = util.http(OAUTH + "oauth/device/code", headers=_oauth_head(), data={"client_id": cid})
+    except util.HttpError as error:
+        util.log("Trakt link: no code (%s)" % _why(error))
         util.notify(util.T("Trakt is niet bereikbaar", "Trakt cannot be reached"))
         return False
+    util.log("Trakt link: code received, asking every %ss" % code.get("interval"))
     dialog, picture = dialogs.link_dialog("Trakt", code["verification_url"], code["user_code"])
-    state = {"open": True, "linked": False}
+    state = {"open": True, "linked": False, "error": None}
 
     def poll():
         interval, started = int(code["interval"]), time.time()
@@ -394,17 +485,37 @@ def login():
             if monitor.waitForAbort(interval):
                 break
             try:
-                token, _ = util.http(OAUTH + "oauth/device/token", data=_with_secret({"code": code["device_code"], "client_id": cid}, secret))
+                token, _ = util.http(OAUTH + "oauth/device/token", headers=_oauth_head(),
+                                     data={"code": code["device_code"], "client_id": cid})
             except util.HttpError as error:
-                if error.status == 400:      # not entered yet
-                    continue
-                if error.status == 429:
+                kind = error.detail.get("error") if isinstance(error.detail, dict) else None
+                if error.status == 429 or kind == "slow_down":           # asking too fast
                     interval += 1
                     continue
+                if error.status == 400 and kind in (None, "", "authorization_pending"):     # not entered yet
+                    continue
+                if not isinstance(error.status, int) or error.status >= 500:    # network hiccup or Trakt busy
+                    util.log("Trakt link: asking again (%s)" % _why(error))
+                    continue
+                if kind == "expired_token":
+                    error.status = 410
+                elif kind == "access_denied":
+                    error.status = 418
+                util.log("Trakt link: stopped (%s)" % _why(error))
+                state["error"] = error.status
+                break
+            if not isinstance(token, dict) or not token.get("access_token"):
+                util.log("Trakt link: empty answer")
+                state["error"] = "-"
                 break
             _store(token)
             state["linked"] = True
+            util.log("Trakt link: linked")
             break
+        else:
+            if state["open"]:
+                util.log("Trakt link: the code expired")
+                state["error"] = 410
         if state["open"]:
             state["open"] = False
             dialog.close()
@@ -428,6 +539,16 @@ def login():
             pass
         util.cache_clear()
         util.notify(util.T("Trakt is gekoppeld", "Trakt is linked"))
+    elif state["error"]:
+        reasons = {
+            404: util.T("Trakt kent deze code niet. Probeer het opnieuw.", "Trakt does not know this code. Try again."),
+            409: util.T("Deze code is al gebruikt. Probeer het opnieuw.", "This code was already used. Try again."),
+            410: util.T("De code is verlopen. Probeer het opnieuw.", "The code expired. Try again."),
+            418: util.T("Trakt weigerde de koppeling. Keurde je goed met een ander Trakt-account, of drukte je op weigeren?",
+                        "Trakt refused the link. Did you approve with another Trakt account, or press deny?")}
+        text = reasons.get(state["error"], util.T("Trakt gaf fout %s. Probeer het later opnieuw.",
+                                                  "Trakt gave error %s. Try again later.") % state["error"])
+        xbmcgui.Dialog().ok(util.T("Trakt koppelen", "Link Trakt"), text)
     return state["linked"]
 
 
