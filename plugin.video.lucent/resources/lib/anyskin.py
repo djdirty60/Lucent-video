@@ -28,7 +28,8 @@ COLORS = {"amber": "FFF2B84B", "bg": "FF0B1119", "bg_95": "F20B1119", "card": "1
 # Fonts nearly every skin has (Kodi itself falls back to font13 when one is missing).
 FONTS = {"font_tiny": "font10", "font_small_bold": "font25_title", "font_caps": "font12", "font_label": "font13",
          "font_label_bold": "font30_title", "font_body": "font13", "font_plot": "font13", "font_heading_small": "font36_title",
-         "font_heading": "font45_title", "font_hero": "font52_title"}
+         "font_heading": "font45_title", "font_hero": "font52_title",
+         "font_big_title": "font36_title", "font_big_sub": "font30", "font_big_body": "font30"}
 # 1.0.39: bold headings with the bold font names of Estuary and most skins based on it (fontXX_title). A skin without
 # them gets Kodi's font13, as before.
 # Characters the usual skin fonts (Noto Sans in Estuary) do not have: they showed as empty boxes.

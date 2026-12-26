@@ -2,6 +2,22 @@
  "_comment": "Lucent Video: what's new per update, same item format as the skin's resources/whatsnew.json ([icon, heading nl, text nl, heading en, text en]). 'v' is the add-on version, 'label' what to show.",
  "versions": [
   {
+   "v": "1.0.41",
+   "label": "1.0.41",
+   "label_en": "1.0.41",
+   "date": "2026-12-26",
+   "at": "2026-12-26T17:11:35Z",
+   "items": [
+    [
+     "info",
+     "Grote tekst ook in Lucents lijsten",
+     "Zet je in de Lucent-skin ‘Grote tekst in lijsten’ aan (Uiterlijk), dan krijgen ook de bronnenlijst, de ondertitellijst en ‘Waarom bovenaan’ grotere regels: grotere letters en 4 regels per scherm, beter leesbaar op afstand. Staat de instelling uit, dan blijft alles zoals het was.",
+     "Large text in Lucent's lists too",
+     "When you switch on ‘Large text in lists’ in the Lucent skin (Look and feel), the sources list, the subtitle list and ‘Why on top?’ get bigger rows too: bigger letters and 4 rows per screen, easier to read from a distance. With the setting off, everything stays as it was."
+    ]
+   ]
+  },
+  {
    "v": "1.0.40",
    "label": "1.0.40",
    "label_en": "1.0.40",

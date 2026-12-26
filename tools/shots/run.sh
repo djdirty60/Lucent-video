@@ -22,6 +22,8 @@ p=sys.argv[1]; s=open(p).read()
 s=re.sub(r'\s*<import addon="(?!xbmc\.)[^"]*"[^>]*/>','',s)
 open(p,"w").write(s)
 P
+  # BIGLIST=1: the skin's setting "Grote tekst in lijsten" on
+  if [ -n "$BIGLIST" ]; then mkdir -p $K/userdata/addon_data/skin.lucent; echo '<settings version="2"><setting id="lucent.biglist" type="bool">true</setting></settings>' > $K/userdata/addon_data/skin.lucent/settings.xml; fi
   mkdir -p $K/userdata && echo '<settings version="2"><setting id="lookandfeel.skin">skin.lucent</setting><setting id="locale.language">resource.language.nl_nl</setting></settings>' > $K/userdata/guisettings.xml
 fi
 # first start: Kodi makes its database and sees the add-ons as installed but disabled; then switch them on
