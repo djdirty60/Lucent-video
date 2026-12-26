@@ -2,6 +2,29 @@
  "_comment": "Lucent Video: what's new per update, same item format as the skin's resources/whatsnew.json ([icon, heading nl, text nl, heading en, text en]). 'v' is the add-on version, 'label' what to show.",
  "versions": [
   {
+   "v": "1.0.42",
+   "label": "1.0.42",
+   "label_en": "1.0.42",
+   "date": "2026-12-26",
+   "at": "2026-12-26T17:29:11Z",
+   "items": [
+    [
+     "search",
+     "Viper Scrapers erbij",
+     "Heb je Viper Scrapers geïnstalleerd en een debriddienst ingesteld? Dan zoekt Lucent er nu ook mee, net als met CocoScrapers, FenomScrapers, OpenScrapers en GearsScrapers. Welke providers aan staan, bepaal je in de instellingen van Viper zelf.",
+     "Viper Scrapers added",
+     "Have you installed Viper Scrapers and set up a debrid service? Then Lucent now searches with it too, like with CocoScrapers, FenomScrapers, OpenScrapers and GearsScrapers. Which providers are on is set in Viper’s own settings."
+    ],
+    [
+     "settings",
+     "Pakketten niet meer door elkaar",
+     "Scraperpakketten gebruiken vaak dezelfde namen voor hun providers. Met twee pakketten tegelijk kon het ene de code van het andere overnemen. Ze laden nu elk apart.",
+     "Packs no longer mixed up",
+     "Scraper packs often use the same names for their providers. With two packs at once, one could take over the other’s code. They now load separately."
+    ]
+   ]
+  },
+  {
    "v": "1.0.41",
    "label": "1.0.41",
    "label_en": "1.0.41",

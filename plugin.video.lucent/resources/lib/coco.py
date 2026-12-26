@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Scraper packs from others, as scrapers: CocoScrapers, and its relatives FenomScrapers, OpenScrapers and
-GearsScrapers (same build: sources(specified_folders=...) gives providers with a sources(data, hostDict) method).
+GearsScrapers, and the fork ViperScrapers (same build: sources(specified_folders=...) gives providers with a
+sources(data, hostDict) method).
 They find torrents; a debrid service plays them (see debrid.py).
 
 A pack is only used when it is installed and at least one debrid service has a key. The pack's own settings decide
@@ -11,6 +12,7 @@ from concurrent.futures import ThreadPoolExecutor, wait
 import os
 import sys
 import xml.etree.ElementTree as ET
+import threading
 
 import xbmc
 import xbmcaddon
@@ -25,7 +27,9 @@ WAIT = 25
 PACKS = {"CocoScrapers": (ADDON, "cocoscrapers"),
          "FenomScrapers": ("script.module.fenomscrapers", "fenomscrapers"),
          "OpenScrapers": ("script.module.openscrapers", "openscrapers"),
-         "GearsScrapers": ("script.module.gearsscrapers", "gearsscrapers")}
+         "GearsScrapers": ("script.module.gearsscrapers", "gearsscrapers"),
+         "ViperScrapers": ("script.module.viperscrapers", "viperscrapers")}       # 1.0.42: a CocoScrapers fork (issue #55)
+LOADING = threading.Lock()
 BTIH = re.compile(r"btih:([0-9a-fA-F]{40}|[A-Za-z2-7]{32})")
 
 
@@ -54,14 +58,25 @@ def _add_paths(addon_id, done):
 
 
 def _providers(name):
+    """The providers of one pack. The packs load each provider as a top-level module with a short name ('torrentio',
+    'comet'), the same names in CocoScrapers and its forks: one pack loading after another would run its code into the
+    other's module. So packs load one at a time, and the provider modules a pack added are taken out of sys.modules
+    again afterwards (its classes keep them), so the next pack gets modules of its own (1.0.42)."""
     addon_id, package = PACKS[name]
     _add_paths(addon_id, set())
     import importlib
-    sources = importlib.import_module(package).sources        # only there when installed
-    try:
-        return sources(specified_folders=["torrents"])
-    except TypeError:                                           # an older pack without folders: all its providers
-        return sources()
+    with LOADING:
+        sources = importlib.import_module(package).sources    # only there when installed
+        before = set(sys.modules)
+        try:
+            try:
+                return sources(specified_folders=["torrents"])
+            except TypeError:                                   # an older pack without folders: all its providers
+                return sources()
+        finally:
+            for added in set(sys.modules) - before:
+                if "." not in added:
+                    sys.modules.pop(added, None)
 
 
 def _data(meta):

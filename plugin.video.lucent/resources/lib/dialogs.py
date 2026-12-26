@@ -564,7 +564,7 @@ class Why(Base):
         self.close()
 
 
-SCRAPER_SHORT = {"AIOStreams": "AIO", "CocoScrapers": "Coco", "FenomScrapers": "Fenom", "OpenScrapers": "Open", "GearsScrapers": "Gears",
+SCRAPER_SHORT = {"AIOStreams": "AIO", "CocoScrapers": "Coco", "FenomScrapers": "Fenom", "OpenScrapers": "Open", "GearsScrapers": "Gears", "ViperScrapers": "Viper",
                  "Easynews": "Easynews", "TorBox": "TorBox"}
 
 
