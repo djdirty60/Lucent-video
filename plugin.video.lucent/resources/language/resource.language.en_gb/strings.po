@@ -2213,3 +2213,11 @@ msgstr ""
 msgctxt "#32630"
 msgid "Which indexer is asked first. With 'One at a time' Lucent stops once it has enough sources, so the indexers at the bottom are asked less often. The free NZBIndex search always comes last."
 msgstr ""
+
+msgctxt "#32631"
+msgid "Hidden series"
+msgstr ""
+
+msgctxt "#32632"
+msgid "Series you dropped (menu > Drop this series) or hid on Trakt, Simkl or MDBList. They stay out of Continue watching and Next up. Pick one to bring it back everywhere."
+msgstr ""

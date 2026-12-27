@@ -208,10 +208,25 @@ def unique(rows):
     return out
 
 
-def paused():
-    """Where you stopped, one row per film or episode (the newest), newest first."""
+def paused(without_dropped=False):
+    """Where you stopped, one row per film or episode (the newest), newest first. without_dropped: for the rows
+    Continue watching and Next up, episodes of series you dropped are left out (resume points themselves stay)."""
     account = active()
-    return unique(account.paused() if account else _local_paused())
+    rows = unique(account.paused() if account else _local_paused())
+    if not without_dropped:
+        return rows
+    import dropshow
+    return dropshow.keep_shows(rows, _paused_show)
+
+
+def _paused_show(row):
+    """The series of a paused episode (None for a film): for leaving out series you dropped."""
+    if row.get("type") == "movie":
+        return None
+    try:
+        return row["show"]["ids"].get("tmdb")
+    except (KeyError, TypeError, AttributeError):
+        return None
 
 
 def forget_resume(meta):
@@ -241,7 +256,8 @@ def resume_percent(kind, tmdb_id, season=None, episode=None):
 def next_up():
     """[(show tmdb id, season, episode)], most recent first."""
     account = active()
-    return account.next_up() if account else _local_next_up()
+    import dropshow
+    return dropshow.keep_shows(account.next_up() if account else _local_next_up(), lambda entry: entry[0])
 
 
 def pairs(name_of_list):

@@ -2213,3 +2213,11 @@ msgstr "Volgorde van indexers"
 msgctxt "#32630"
 msgid "Which indexer is asked first. With 'One at a time' Lucent stops once it has enough sources, so the indexers at the bottom are asked less often. The free NZBIndex search always comes last."
 msgstr "Welke indexer het eerst wordt gevraagd. Met 'Eén voor één' stopt Lucent zodra hij genoeg bronnen heeft, dus de indexers onderaan worden minder vaak gevraagd. De gratis NZBIndex-zoekfunctie komt altijd als laatste."
+
+msgctxt "#32631"
+msgid "Hidden series"
+msgstr "Verborgen series"
+
+msgctxt "#32632"
+msgid "Series you dropped (menu > Drop this series) or hid on Trakt, Simkl or MDBList. They stay out of Continue watching and Next up. Pick one to bring it back everywhere."
+msgstr "Series die je hebt laten vallen (menu > Serie laten vallen) of op Trakt, Simkl of MDBList verborg. Ze blijven uit Verder kijken en Volgende aflevering. Kies er een om hem overal terug te halen."

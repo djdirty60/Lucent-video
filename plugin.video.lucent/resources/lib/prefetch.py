@@ -47,7 +47,7 @@ def soon():
 def _candidates():
     out = []
     try:
-        paused, following = tracker.paused()[:4], tracker.next_up()[:4]
+        paused, following = tracker.paused(without_dropped=True)[:4], tracker.next_up()[:4]
     except util.HttpError as error:
         util.log("prefetch: account not reachable (%s)" % error)
         paused, following = [], []

@@ -582,7 +582,7 @@ def continue_titles(only=None):
             meta["resume_percent"] = row.get("progress") or 0
         return meta
     with ThreadPoolExecutor(max_workers=6) as pool:
-        titles = [m for m in pool.map(load, [r for r in tracker.paused() if not only or r.get("type") == only][:40]) if m]
+        titles = [m for m in pool.map(load, [r for r in tracker.paused(without_dropped=True) if not only or r.get("type") == only][:40]) if m]
     return titles
 
 
@@ -615,7 +615,7 @@ def watching_titles():
         return time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime(row.get("at") or 0)) if row.get("at") else ""
 
     try:
-        resumes = [r for r in tracker.paused() if r.get("type") == "episode"]
+        resumes = [r for r in tracker.paused(without_dropped=True) if r.get("type") == "episode"]
     except util.HttpError:
         resumes = []
     try:
@@ -1558,6 +1558,12 @@ def _run(argv):
             return transfer.run()
         if action == "resume_forget":
             return forget_resume(params)
+        if action == "drop_show":                     # series menu and Continue watching (issue #15)
+            import dropshow
+            return dropshow.drop(params["tmdb"])
+        if action == "dropped_shows":                 # Hidden series: bring a dropped series back
+            import dropshow
+            return dropshow.manage()
         if action == "tonight_add":
             import prefetch
             return prefetch.add_tonight(params)

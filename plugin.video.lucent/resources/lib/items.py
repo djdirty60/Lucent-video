@@ -233,6 +233,7 @@ def context(meta, watched, resumable=False):
         if _credits_known(meta["tmdb"]):
             run(util.T("Aftiteling vergeten", "Forget the credits"), action="credits_forget", tmdb=meta["tmdb"])
         run(util.T("Afleveringsvolgorde voor zoeken", "Order of episodes for searching"), action="episode_order", tmdb=meta["tmdb"])
+        run(util.T("Serie laten vallen", "Drop this series"), action="drop_show", tmdb=meta["tmdb"])
     if meta["kind"] in ("movie", "tvshow"):
         # one window with ticks for the watchlist, the collection, your own Trakt lists and the library (issue #10)
         run(util.T("Bibliotheek en lijsten", "Library and lists"), action="lists", type=meta["kind"], tmdb=meta["tmdb"])

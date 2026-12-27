@@ -2,6 +2,36 @@
  "_comment": "Lucent Video: what's new per update, same item format as the skin's resources/whatsnew.json ([icon, heading nl, text nl, heading en, text en]). 'v' is the add-on version, 'label' what to show.",
  "versions": [
   {
+   "v": "1.0.44",
+   "label": "1.0.44",
+   "label_en": "1.0.44",
+   "date": "2026-12-27",
+   "at": "2026-12-27T09:09:24Z",
+   "items": [
+    [
+     "list",
+     "Serie laten vallen",
+     "Gestopt met een serie? Kies in het menu van de serie of in Verder kijken 'Serie laten vallen'. Hij verdwijnt uit Verder kijken en Volgende aflevering, op dit apparaat en bij Trakt, Simkl en MDBList, zodat ook andere apps hem weglaten.",
+     "Drop a series",
+     "Stopped watching a series? Choose 'Drop this series' in the menu of the series or in Continue watching. It leaves Continue watching and Next up, on this device and at Trakt, Simkl and MDBList, so other apps leave it out too."
+    ],
+    [
+     "trakt",
+     "Ook wat je op Trakt verborg",
+     "Series die je op de Trakt-site of in een andere app verborg of liet vallen, laat Lucent nu ook weg.",
+     "Also what you hid on Trakt",
+     "Series you hid or dropped on the Trakt site or in another app are now left out by Lucent too."
+    ],
+    [
+     "settings",
+     "Verborgen series",
+     "Onder Instellingen > Account > Verborgen series zie je alle series die je liet vallen. Kies er een om hem overal terug te halen.",
+     "Hidden series",
+     "Under Settings > Account > Hidden series you see every series you dropped. Pick one to bring it back everywhere."
+    ]
+   ]
+  },
+  {
    "v": "1.0.43",
    "label": "1.0.43",
    "label_en": "1.0.43",
