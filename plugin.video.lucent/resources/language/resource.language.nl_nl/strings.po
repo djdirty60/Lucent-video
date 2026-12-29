@@ -1025,8 +1025,8 @@ msgid "Keeps descriptions like [door opens] in the subtitle when translating."
 msgstr "Houdt bij het vertalen beschrijvingen als [deur gaat open] in de ondertitel."
 
 msgctxt "#32382"
-msgid "Skip intros, recaps and previews: built into Lucent Video, with data from TheIntroDB."
-msgstr "Intro's, terugblikken en previews overslaan: zit in Lucent Video zelf, met gegevens van TheIntroDB."
+msgid "Skip intros, recaps and previews: built into Lucent Video, with data from TheIntroDB and IntroDB (introdb.app)."
+msgstr "Intro's, terugblikken en previews overslaan: zit in Lucent Video zelf, met gegevens van TheIntroDB en IntroDB (introdb.app)."
 
 msgctxt "#32383"
 msgid "Set up skipping intros step by step."

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Skip intro, recap and preview, built into Lucent Video (data from TheIntroDB, see tidb.py).
+"""Skip intro, recap and preview, built into Lucent Video (data from TheIntroDB, else IntroDB, see tidb.py).
 
 Per part a setting: off, a button, or by itself. 'By itself' shows the card with a countdown and 'Watch' to stay.
 A series can be set to skip by itself in its menu ('Skip intro by itself', introskip.py).
@@ -124,14 +124,14 @@ class Watch:
         parts = tidb.segments(meta, total)
         if "credits" in parts and meta.get("kind") == "movie":
             import credits
-            if any(credits.stingers(meta["tmdb"])):
+            if parts.get("post_credits") or any(credits.stingers(meta["tmdb"])):
                 parts.pop("credits")                        # 'Stay seated' says it there; no skipping past that scene
         self.parts = parts
         self.player.skip_parts = parts                       # for adding a missing intro at a pause (Marker)
         todo = sorted((start, end, kind) for kind in wanted for start, end in parts.get(kind) or [])
         if not todo:
             return
-        util.log("skip: %s" % ", ".join("%s %d-%s" % (k, s, int(e) if e else "end") for s, e, k in todo))
+        util.log("skip (%s): %s" % (parts.get("source") or "TheIntroDB", ", ".join("%s %d-%s" % (k, s, int(e) if e else "end") for s, e, k in todo)))
         for start, end, kind in todo:
             stop_at = end if end is not None else total
             while True:
@@ -181,7 +181,7 @@ class Watch:
         props = {"kicker": "%s · %s" % (names[kind], _clock(target - start)), "skip": skip_label, "watch": T("Kijken", "Watch"),
                  "sub": T("Druk op OK om over te slaan", "Press OK to skip") if not following else
                  T("S%dE%d staat klaar", "S%dE%d is ready") % following,
-                 "report": T("Klopt niet", "Wrong") if util.setting("tidb_key") and util.setting("skip_report").lower() != "false" else ""}
+                 "report": T("Klopt niet", "Wrong") if util.setting("tidb_key") and not self.parts.get("source") and util.setting("skip_report").lower() != "false" else ""}
         seconds, shown = wait_seconds(), show_seconds()
         if auto:
             props["sub"] = T("Slaat over in %d sec", "Skips in %d sec") % seconds
@@ -284,7 +284,7 @@ class Marker:
             return util.notify(T("Alleen bij films en afleveringen van Lucent", "Only with films and episodes of Lucent"))
         if not util.setting("tidb_key"):
             return util.notify(T("Vul eerst je TheIntroDB-sleutel in (Intro overslaan)", "Fill in your TheIntroDB key first (Skip intro)"))
-        if (parts or {}).get("intro"):
+        if (parts or {}).get("intro") and not parts.get("source"):      # from IntroDB: TheIntroDB does not have it yet
             return util.notify(T("TheIntroDB kent deze intro al. Kloppen de tijden niet? Druk op Klopt niet.",
                                  "TheIntroDB knows this intro already. Times wrong? Press Wrong."))
         if self.done:

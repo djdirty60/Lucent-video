@@ -22,6 +22,7 @@ import trakt      # noqa: E402
 
 util.save_json("trakt.json", {"access_token": "A", "refresh_token": "R", "expires_at": time.time() + 9e5,
                               "client_id": trakt.client()[0]})
+UP_NEXT = []           # what sync/progress/up_next gives; empty: the old way, one question per series
 STATE = {"mode": "ok", "wait": None, "episode": 2}
 real_time = time.time
 
@@ -42,6 +43,10 @@ def http(url, data=None, headers=None, method=None, **kwargs):
         raise util.HttpError(429, wait="1")
     if "sync/watched/movies" in url:
         return [{"movie": {"ids": {"tmdb": 5}}, "last_watched_at": "2026-12-01T00:00:00Z"}], {}
+    if "progress/up_next" in url:
+        if STATE["mode"] == "broken":
+            raise util.HttpError(500)
+        return list(UP_NEXT), {"X-Pagination-Page-Count": "1337"}
     if "progress/watched" in url:
         return {"next_episode": {"season": 1, "number": STATE["episode"]}}, {}
     if "extended=noseasons" in url:
@@ -122,6 +127,26 @@ time.time = real_time
 reset("busy")
 util.cache_clear()
 check("first start while busy: empty row, no error", trakt.watched_movies() == {} and trakt.next_up is not None)
+
+# 8. Next up in one question (sync/progress/up_next)
+def show(tmdb_id, when, following):
+    return {"show": {"ids": {"tmdb": tmdb_id}}, "progress": {"last_watched_at": when, "next_episode": following}}
+
+
+UP_NEXT += [show(3, "2026-12-01", {"season": 2, "number": 4}), show(4, "2026-12-20", {"season": 1, "number": 9}),
+            show(5, "2026-12-21", None), show(6, "2026-12-22", {"season": 0, "number": 1}), show(None, "2026-12-23", {"season": 1, "number": 1}),
+            show(999, "2015-01-01", {"season": 1, "number": 2}), {"show": None, "progress": None}]
+reset("ok")
+util.cache_clear()
+check("one question: newest first; finished, specials, unknown and long ago left out", trakt.next_up() == [(4, 1, 9), (3, 2, 4)])
+check("two questions in all instead of eleven (%d)" % len(ASKED), len(ASKED) == 2)
+reset("busy", "60")
+check("too busy: the same row from last time", trakt.next_up() == [(4, 1, 9), (3, 2, 4)])
+reset("broken")
+check("the new address fails: the old way", len(trakt.next_up()) == 10)
+reset("ok")
+UP_NEXT.clear()
+check("the new address is empty: the old way", len(trakt.next_up()) == 10)
 
 print("\nALLES GOED" if not FAILS else "\n%d FOUT" % len(FAILS))
 raise SystemExit(1 if FAILS else 0)

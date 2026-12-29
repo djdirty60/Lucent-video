@@ -6,7 +6,7 @@
 
 <p align="center">
   Movies and series for Kodi – made for the <a href="https://github.com/djdirty60/Lucent">Lucent</a> skin, working in any skin.<br>
-  <b>1.0.45</b> · Kodi 20 and newer · MIT licence
+  <b>1.0.46</b> · Kodi 20 and newer · MIT licence
 </p>
 
 <p align="center">
@@ -39,7 +39,7 @@
 - Sources for the next episode, or for *tonight*, are looked up beforehand, so playback starts at once.
 
 **While watching**
-- **Skip intro, recap, preview and credits** with TheIntroDB, and a button to report a missing intro.
+- **Skip intro, recap, preview and credits** with [TheIntroDB](https://theintrodb.org) and [IntroDB](https://introdb.app), and a button to report a missing intro.
 - **Stay seated:** a card tells you when a film has a scene during or after the credits.
 - **Pause recap:** after a long pause it shows the last lines that were said.
 - **Next episode** card at the credits.

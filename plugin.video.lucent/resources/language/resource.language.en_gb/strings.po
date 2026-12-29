@@ -1025,7 +1025,7 @@ msgid "Keeps descriptions like [door opens] in the subtitle when translating."
 msgstr ""
 
 msgctxt "#32382"
-msgid "Skip intros, recaps and previews: built into Lucent Video, with data from TheIntroDB."
+msgid "Skip intros, recaps and previews: built into Lucent Video, with data from TheIntroDB and IntroDB (introdb.app)."
 msgstr ""
 
 msgctxt "#32383"

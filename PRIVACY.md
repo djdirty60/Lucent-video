@@ -15,6 +15,7 @@ Lucent Video only talks to a service when you use a feature that needs it:
 - **Subtitle services** you switch on – the title and episode you search a subtitle for.
 - **AI translation** (only if you add your own key) – the subtitle text to translate.
 - **TheIntroDB** – the title and episode, to find the intro and credits.
+- **IntroDB** (introdb.app) – the title and episode, only when TheIntroDB does not know them.
 - **Homey** (only if you set it up) – a short signal when a film or episode starts, pauses, goes on or ends, to your own Homey.
 
 Each of these services has its own privacy policy.

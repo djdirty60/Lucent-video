@@ -37,7 +37,7 @@ def stingers(tmdb_id):
 
 
 def credits_start(meta, total):
-    """Second at which the credits begin (TheIntroDB), or None."""
+    """Second at which the credits begin (TheIntroDB or IntroDB), or None."""
     import tidb
     for start, _end in tidb.segments(meta, total).get("credits") or []:
         if total * 0.5 < start < total:                   # a credits block in the second half of this video
@@ -112,8 +112,11 @@ class Watch:
             return
         during, after = stingers(meta["tmdb"]) if wanted() else (False, False)
         start = credits_start(meta, total)
+        if start is not None and wanted() and not after:
+            import tidb
+            after = bool(tidb.segments(meta, total).get("post_credits"))     # IntroDB knows a scene TMDB does not
         if start is None:
-            util.log("credits: TheIntroDB does not know where the credits of %s begin" % meta["tmdb"])
+            util.log("credits: not known where the credits of %s begin" % meta["tmdb"])
             return
         util.log("credits at %ds, scene during %s, after %s" % (start, during, after))
         while True:

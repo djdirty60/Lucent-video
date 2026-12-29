@@ -386,11 +386,52 @@ def list_pairs(owner, list_id, page, size):
 
 
 NEXT = "traktnextlast"
+def _recent_shows():
+    return sorted(cached(SHOWS_ONLY), key=lambda s: s.get("last_watched_at") or "", reverse=True)[:40]
+
+
+UP_NEXT = "sync/progress/up_next?page=1&limit=100"
 
 
 def next_up():
+    """[(show tmdb id, season, episode)], the series you watched last first. One request (sync/progress/up_next) (and one for
+    the series you watched) instead of one per series: Trakt allows 500 per 5 minutes, for all your devices together. When that one gives nothing
+    usable, the old way."""
+    try:
+        rows = call(UP_NEXT)[0]
+    except util.HttpError as error:
+        if error.status == 429:                 # too busy: the next episodes Trakt gave last time
+            last = util.cache_last(NEXT)
+            if isinstance(last, dict) and last:
+                return [(int(show), found[0], found[1]) for show, found in last.items() if found]
+            raise
+        util.log("Trakt up next: %s, asked per series" % error)
+        rows = None
+    found = []
+    for row in rows if isinstance(rows, list) else []:
+        try:
+            show, progress = row["show"]["ids"].get("tmdb"), row["progress"]
+            following = progress.get("next_episode")
+            if show and following and int(following["season"]) > 0:
+                found.append((progress.get("last_watched_at") or "", show, int(following["season"]), int(following["number"])))
+        except (KeyError, TypeError, ValueError, AttributeError):
+            continue
+    if not found:
+        return _next_up_per_show()
+    try:                                        # as before: only the 40 series you watched last, not those of years ago
+        recent = {str(show["show"]["ids"].get("tmdb")) for show in _recent_shows()}
+        found = [entry for entry in found if str(entry[1]) in recent]
+    except (util.HttpError, KeyError, TypeError):
+        pass
+    found.sort(key=lambda entry: entry[0], reverse=True)
+    out = [entry[1:] for entry in found[:40]]
+    util.cache_set(NEXT, {str(show): [season, episode] for show, season, episode in out})
+    return out
+
+
+def _next_up_per_show():
     from concurrent.futures import ThreadPoolExecutor
-    shows = sorted(cached(SHOWS_ONLY), key=lambda s: s.get("last_watched_at") or "", reverse=True)[:40]
+    shows = _recent_shows()
 
     last = util.cache_last(NEXT)
     last = last if isinstance(last, dict) else {}
