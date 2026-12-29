@@ -96,6 +96,8 @@ def remote():
     if isinstance(saved, dict) and isinstance(saved.get("shows"), dict):
         if saved.get("complete") or time.time() - saved.get("at", 0) < RETRY:
             return saved["shows"]
+    before = util.cache_last(CACHE)
+    before = before.get("shows") if isinstance(before, dict) else None
     out, complete = {}, True
     for name, _module in _accounts():
         try:
@@ -104,6 +106,9 @@ def remote():
         except util.HttpError as error:
             complete = False
             util.log("dropped series, %s: %s" % (name, error))
+    if not complete and isinstance(before, dict):      # what was dropped last time stays away until it answers again
+        for tmdb_id, title in before.items():
+            out.setdefault(tmdb_id, title)
     util.cache_set(CACHE, {"shows": out, "complete": complete, "at": time.time()})
     return out
 

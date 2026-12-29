@@ -12,6 +12,7 @@ STORE, CACHE = {}, {}
 util.load_json = lambda name, default=None: STORE.get(name, default if default is not None else {})
 util.save_json = lambda name, value: STORE.__setitem__(name, value)
 util.cache_get = lambda key, ttl: CACHE.get(key)
+util.cache_last = lambda key: CACHE.get(key)
 util.cache_set = lambda key, value: CACHE.__setitem__(key, value)
 util.cache_drop = lambda key: CACHE.pop(key, None)
 LOGS, NOTES = [], []

@@ -19,6 +19,7 @@ import threading
 import time
 import urllib.parse
 
+import anyskin
 import subconf
 import xbmc
 import xbmcaddon
@@ -344,7 +345,7 @@ class SubsWindow(xbmcgui.WindowXMLDialog):
             li.setProperty("pillcol", "FF2E8B5E" if code2 == my_code() else "33FFFFFF")
             li.setProperty("source", t("In the film", "In de film"))
             if on and sub.get("index") == current:
-                li.setProperty("badges", t("✓ showing now", "✓ staat nu aan"))
+                li.setProperty("badges", anyskin.plain(t("✓ showing now", "✓ staat nu aan")))
             li.setProperty("path", f"stream:{sub.get('index')}")
             if code2 in wanted or (on and sub.get("index") == current):
                 items.append(li)
@@ -405,8 +406,8 @@ class SubsWindow(xbmcgui.WindowXMLDialog):
             if r["hi"]:
                 badges.append(t("CC hearing impaired", "CC slechthorend"))
             if r["rating"]:
-                badges.append("★" * min(r["rating"], 5))
-            li.setProperty("badges", "   ".join(badges))
+                badges.append("★" * min(r["rating"], 5) if anyskin.lucent() else "%d/5" % min(r["rating"], 5))
+            li.setProperty("badges", anyskin.plain("   ".join(badges)))
             li.setProperty("path", r["path"])
             li.setProperty("mine", "1" if r["code"] == my_code() else "")
             items.append(li)
@@ -715,7 +716,7 @@ def enter_key():
     for p in order:
         name, key_setting, _m, _d = subs_ai.PROVIDERS[p]
         state = t("key set", "sleutel ingesteld") if subs_ai.skin_string(key_setting) else t("no key", "geen sleutel")
-        rows.append(xbmcgui.ListItem(("✓ " if p == current else "") + name, f"{hints[p]}  ·  {state}"))
+        rows.append(xbmcgui.ListItem(anyskin.plain("✓ " if p == current else "") + name, f"{hints[p]}  ·  {state}"))
     pick = xbmcgui.Dialog().select(t("AI translation: which service?", "AI-vertaling: welke dienst?"), rows, useDetails=True,
                                    preselect=order.index(current))
     if pick < 0:
@@ -774,7 +775,7 @@ def choose_mode():
         now = "list"
         if subconf.text("lucent.subs.mode") == "background":
             now = "background_ai" if subconf.on("lucent.subs.bg.ai") else "background"
-    rows = [xbmcgui.ListItem(("✓ " if k == now else "") + label, hint) for k, label, hint in options]
+    rows = [xbmcgui.ListItem(anyskin.plain("✓ " if k == now else "") + label, hint) for k, label, hint in options]
     pick = xbmcgui.Dialog().select(t("Search subtitles automatically", "Automatisch ondertitels zoeken"), rows,
                                    useDetails=True, preselect=[o[0] for o in options].index(now))
     if pick < 0:

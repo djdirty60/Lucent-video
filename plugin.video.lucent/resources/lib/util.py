@@ -73,10 +73,14 @@ def url_for(**params):
 
 
 class HttpError(Exception):
-    def __init__(self, status, detail=None):
+    def __init__(self, status, detail=None, wait=None):
         Exception.__init__(self, "HTTP %s" % status)
         self.status = status
         self.detail = detail or {}
+        try:
+            self.wait = max(0.0, float(wait)) if wait else None      # Retry-After: seconds the server asks to wait
+        except (TypeError, ValueError):
+            self.wait = None
 
 
 def _unpack(raw):
@@ -166,7 +170,7 @@ def _keepalive(url, body, head, timeout, method):
         if response.status in REDIRECTS:
             raise _Fallback()
         if not 200 <= response.status < 300:
-            raise HttpError(response.status, _detail(raw))
+            raise HttpError(response.status, _detail(raw), response.headers.get("Retry-After"))
         return _unpack(raw), dict(response.msg)
     raise _Fallback()
 
@@ -197,7 +201,7 @@ def http(url, data=None, headers=None, timeout=20, method=None, form=None, raw=N
         with urllib.request.urlopen(request, timeout=timeout) as response:
             return _unpack(response.read()), dict(response.headers)
     except urllib.error.HTTPError as error:
-        raise HttpError(error.code, _detail(error.read())) from None
+        raise HttpError(error.code, _detail(error.read()), (error.headers or {}).get("Retry-After")) from None
     except (urllib.error.URLError, OSError, ValueError, EOFError, httpclient.HTTPException) as error:
         raise HttpError(type(error).__name__) from None
 
@@ -239,6 +243,19 @@ def cache_set(key, value):
         write_text(_cache_path(key), json.dumps(value))
     except (OSError, TypeError, ValueError):
         pass
+
+
+def cache_old(key):
+    """The copy counts as too old for every reader, but stays for cache_last()."""
+    try:
+        os.utime(_cache_path(key), (1, 1))
+    except OSError:
+        pass
+
+
+def cache_last(key):
+    """The last copy, however old (for when a service is too busy to answer). None when there is none."""
+    return cache_get(key, float("inf"))
 
 
 def cache_drop(key):

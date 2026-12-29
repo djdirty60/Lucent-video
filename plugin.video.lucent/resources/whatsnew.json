@@ -2,6 +2,29 @@
  "_comment": "Lucent Video: what's new per update, same item format as the skin's resources/whatsnew.json ([icon, heading nl, text nl, heading en, text en]). 'v' is the add-on version, 'label' what to show.",
  "versions": [
   {
+   "v": "1.0.45",
+   "label": "1.0.45",
+   "label_en": "1.0.45",
+   "date": "2026-12-29",
+   "at": "2026-12-29T14:17:00Z",
+   "items": [
+    [
+     "trakt",
+     "Rustig als Trakt te druk is",
+     "Heeft Trakt het te druk, dan vraagt Lucent niet meer bij elke rij opnieuw. Het wacht even en laat zolang je laatste gegevens zien, zodat je vinkjes en Volgende aflevering blijven staan.",
+     "Calm when Trakt is too busy",
+     "When Trakt is too busy, Lucent no longer asks again at every row. It waits a moment and shows your last known data, so your watched marks and Next up stay."
+    ],
+    [
+     "list",
+     "Netter in andere skins",
+     "In het ondertitelvenster staan geen lege blokjes meer, en bij Profielen is de hele uitleg te lezen.",
+     "Tidier in other skins",
+     "The subtitle window no longer shows empty boxes, and Profiles shows the full description."
+    ]
+   ]
+  },
+  {
    "v": "1.0.44",
    "label": "1.0.44",
    "label_en": "1.0.44",

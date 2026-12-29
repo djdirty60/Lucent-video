@@ -69,7 +69,7 @@ def main():
     (ok if code == 0 else fail)("pyflakes: no problems" if code == 0 else "pyflakes:\n" + out[:2000])
 
     env = dict(os.environ, PYTHONPATH=os.pathsep.join([os.path.join(ROOT, "tools", "kodistub"), LIB]))
-    for test in ("ranking_test.py", "name_test.py", "aio_test.py", "drop_test.py"):
+    for test in ("ranking_test.py", "name_test.py", "aio_test.py", "drop_test.py", "busy_test.py"):
         code, out = run([sys.executable, os.path.join("tools", test)], env=env)
         last = out.splitlines()[-1] if out else ""
         (ok if code == 0 and last.startswith("ALLES GOED") else fail)("%s: %s" % (test, last[:120]))

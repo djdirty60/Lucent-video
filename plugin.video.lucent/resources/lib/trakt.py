@@ -184,8 +184,32 @@ def refresh_quietly():
     _access()
 
 
+BUSY = "trakt_busy"              # {"until": seconds}: Trakt said 'too many requests' (429); reading waits until then
+BUSY_WAIT = 60                  # when Trakt does not say how long
+BUSY_MAX = 300
+
+
+def busy():
+    """Seconds Trakt is still left alone after a 429 (0: ask away)."""
+    saved = util.cache_last(BUSY)
+    left = (saved.get("until") or 0) - time.time() if isinstance(saved, dict) else 0
+    return left if 0 < left <= BUSY_MAX else 0         # more than the maximum: the clock was changed
+
+
+def _set_busy(error):
+    if busy():
+        return
+    wait = min(BUSY_MAX, max(5, error.wait or BUSY_WAIT))
+    util.cache_set(BUSY, {"until": time.time() + wait})
+    util.log("Trakt is too busy (429): left alone for %d s, the last known lists are used" % wait)
+
+
 def call(path, data=None, method=None, auth=True, retry=True):
-    """Returns (json, headers). Raises util.HttpError."""
+    """Returns (json, headers). Raises util.HttpError. After a 429 reading fails at once until Trakt may be asked again
+    (every row asking again kept it busy); what you change yourself (watched, lists) is always tried."""
+    reading = data is None and method is None
+    if reading and busy():
+        raise util.HttpError(429)
     cid, _ = client()
     head = {"trakt-api-version": "2", "trakt-api-key": cid}
     if auth:
@@ -197,9 +221,13 @@ def call(path, data=None, method=None, auth=True, retry=True):
     except util.HttpError as error:
         if error.status == 401 and auth and retry and head.get("Authorization") and _refresh(token):
             return call(path, data, method, auth, False)
-        if error.status == 429 and retry:
-            xbmc.sleep(1500)
-            return call(path, data, method, auth, False)
+        if error.status == 429:
+            wait = error.wait or 1.5
+            if retry and (wait <= 2 or not reading):    # a short limit (one change per second): once more
+                xbmc.sleep(int(min(wait, 5) * 1000))
+                return call(path, data, method, auth, False)
+            if reading:
+                _set_busy(error)
         raise
 
 
@@ -217,7 +245,13 @@ def cached(path, ttl=300):
     most 100 items per request, so with only the first page most of your history was missing."""
     value = util.cache_get("trakt" + path, ttl)
     if value is None:
-        value = all_pages(path, limit=PAGED[path]) if path in PAGED else call(path)[0]
+        try:
+            value = all_pages(path, limit=PAGED[path]) if path in PAGED else call(path)[0]
+        except util.HttpError as error:
+            last = util.cache_last("trakt" + path) if error.status == 429 and ttl else None
+            if last is None:
+                raise
+            return last                          # Trakt is too busy: what it said last time, so nothing disappears
         util.cache_set("trakt" + path, value)
     return value
 
@@ -351,21 +385,34 @@ def list_pairs(owner, list_id, page, size):
     return pairs_from(cached("users/%s/lists/%s/items/movie,show?limit=%d&page=%d" % (owner, list_id, size, page), 900))
 
 
+NEXT = "traktnextlast"
+
+
 def next_up():
     from concurrent.futures import ThreadPoolExecutor
     shows = sorted(cached(SHOWS_ONLY), key=lambda s: s.get("last_watched_at") or "", reverse=True)[:40]
+
+    last = util.cache_last(NEXT)
+    last = last if isinstance(last, dict) else {}
+    known = {}                                  # {tmdb id: [season, episode], or None when there is no next one}
 
     def load(row):
         ids = row["show"]["ids"]
         if not ids.get("tmdb"):
             return None
+        key = str(ids["tmdb"])
         try:
             following = (call("shows/%s/progress/watched?hidden=false&specials=false" % ids["trakt"])[0] or {}).get("next_episode")
-        except util.HttpError:
-            return None
-        return (ids["tmdb"], following["season"], following["number"]) if following else None
+            known[key] = [following["season"], following["number"]] if following else None
+        except util.HttpError as error:
+            if error.status == 429 and key in last:     # too busy: the next episode Trakt gave last time
+                known[key] = last[key]
+        return (ids["tmdb"], known[key][0], known[key][1]) if known.get(key) else None
     with ThreadPoolExecutor(max_workers=6) as pool:
-        return [r for r in pool.map(load, shows) if r]
+        out = [r for r in pool.map(load, shows) if r]
+    if known:
+        util.cache_set(NEXT, known)
+    return out
 
 
 def all_pages(path, limit=250):
@@ -580,7 +627,7 @@ def scrobble(state, meta, percent):
 def forget_lists():
     for path in ("sync/watched/movies", WATCHED_SHOWS, SHOWS_ONLY, "sync/playback", "sync/watchlist/movies",
                  "sync/watchlist/shows", "sync/collection/movies", "sync/collection/shows"):
-        util.cache_drop("trakt" + path)
+        util.cache_old("trakt" + path)          # asked again; the last copy stays for when Trakt is too busy
     util.cache_drop("nextup")
 
 

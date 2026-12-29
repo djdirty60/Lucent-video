@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <addons>
-<addon id="plugin.video.lucent" version="1.0.44" name="Lucent Video" provider-name="Wilfried van der Voort">
+<addon id="plugin.video.lucent" version="1.0.45" name="Lucent Video" provider-name="Wilfried van der Voort">
     <requires>
         <import addon="xbmc.python" version="3.0.1"/>
     </requires>
@@ -101,7 +101,8 @@
         <disclaimer lang="nl_NL">Dit product gebruikt de TMDB API, maar is niet goedgekeurd of gecertificeerd door TMDB. Lucent gebruikt Trakt, maar is niet goedgekeurd of gecertificeerd door Trakt.</disclaimer>
         <platform>all</platform>
         <license>MIT</license>
-        <news>1.0.44: Drop a series (issue #15): Drop this series in the menu of a series and in Continue watching. It leaves Continue watching and Next up, is hidden on Trakt (progress and dropped), Simkl and MDBList, and comes back under Settings > Account > Hidden series. Series you hid on Trakt elsewhere are left out too.
+        <news>1.0.45: When Trakt is too busy (HTTP 429), Lucent leaves it alone for a moment and uses your last known lists: watched marks, Next up and dropped series stay, and rows no longer wait. Subtitle window: no more empty boxes in other skins. Profiles: the full description is visible.
+1.0.44: Drop a series (issue #15): Drop this series in the menu of a series and in Continue watching. It leaves Continue watching and Next up, is hidden on Trakt (progress and dropped), Simkl and MDBList, and comes back under Settings > Account > Hidden series. Series you hid on Trakt elsewhere are left out too.
 1.0.43: Trakt works with its new sign-in. Renewals happen once for all of Kodi (Trakt renewal codes now work only once), an old link Trakt no longer accepts asks you to link again instead of retrying endlessly, and linking says what Trakt answered.
 1.0.42: Viper Scrapers (script.module.viperscrapers) is used as a scraper pack, like CocoScrapers, when it is installed and a debrid service is set up (issue #55); scraper packs no longer mix up providers with the same name.
 1.0.41: With the Lucent skin's setting 'Large text in lists' on, the rows in the sources list, the subtitle list and 'Why on top?' are bigger too: bigger letters, 4 rows per screen.
@@ -219,7 +220,8 @@
 1.0.0~rc1: release candidate 1. Background search skips titles that found nothing for 3 hours; the NZB of the two best Usenet releases is fetched while the source list is open; audio languages show per release right away; fast reader 0.1.4 (precise skips from the MKV index, chapter pictures wait for the film).
 1.0.0 beta 1, update 91: searching no longer waits for a slow subtitle source (at most 2 s); Podnapisi removed.
 1.0.0 beta 1, update 90: the skin's own menu on an episode in the series page gets the Lucent options of that episode.</news>
-        <news lang="nl_NL">1.0.44: Serie laten vallen (issue #15): Serie laten vallen in het menu van een serie en in Verder kijken. Hij verdwijnt uit Verder kijken en Volgende aflevering, wordt verborgen op Trakt (voortgang en dropped), Simkl en MDBList, en komt terug via Instellingen > Account > Verborgen series. Series die je elders op Trakt verborg, blijven ook weg.
+        <news lang="nl_NL">1.0.45: Als Trakt te druk is (HTTP 429), laat Lucent het even met rust en gebruikt het je laatst bekende lijsten: vinkjes, Volgende aflevering en verborgen series blijven staan en rijen wachten niet meer. Ondertitelvenster: geen lege blokjes meer in andere skins. Profielen: de hele uitleg is te lezen.
+1.0.44: Serie laten vallen (issue #15): Serie laten vallen in het menu van een serie en in Verder kijken. Hij verdwijnt uit Verder kijken en Volgende aflevering, wordt verborgen op Trakt (voortgang en dropped), Simkl en MDBList, en komt terug via Instellingen > Account > Verborgen series. Series die je elders op Trakt verborg, blijven ook weg.
 1.0.43: Trakt werkt met het nieuwe inlogsysteem. Vernieuwen gebeurt één keer voor heel Kodi (een vernieuwingscode van Trakt werkt nu maar één keer), een oude koppeling die Trakt niet meer accepteert vraagt je opnieuw te koppelen in plaats van eindeloos te proberen, en bij koppelen zie je wat Trakt antwoordde.
 1.0.42: Viper Scrapers (script.module.viperscrapers) wordt gebruikt als scraperpakket, net als CocoScrapers, als het geïnstalleerd is en er een debriddienst is ingesteld (issue #55); scraperpakketten halen providers met dezelfde naam niet meer door elkaar.
 1.0.41: Staat in de Lucent-skin 'Grote tekst in lijsten' aan, dan zijn de regels in de bronnenlijst, de ondertitellijst en 'Waarom bovenaan' ook groter: grotere letters, 4 regels per scherm.
