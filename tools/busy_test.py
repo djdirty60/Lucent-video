@@ -22,6 +22,7 @@ import trakt      # noqa: E402
 
 util.save_json("trakt.json", {"access_token": "A", "refresh_token": "R", "expires_at": time.time() + 9e5,
                               "client_id": trakt.client()[0]})
+ACTIVITY = {}
 UP_NEXT = []           # what sync/progress/up_next gives; empty: the old way, one question per series
 STATE = {"mode": "ok", "wait": None, "episode": 2}
 real_time = time.time
@@ -43,6 +44,8 @@ def http(url, data=None, headers=None, method=None, **kwargs):
         raise util.HttpError(429, wait="1")
     if "sync/watched/movies" in url:
         return [{"movie": {"ids": {"tmdb": 5}}, "last_watched_at": "2026-12-01T00:00:00Z"}], {}
+    if "last_activities" in url:
+        return ACTIVITY, {}
     if "progress/up_next" in url:
         if STATE["mode"] == "broken":
             raise util.HttpError(500)
@@ -139,7 +142,7 @@ UP_NEXT += [show(3, "2026-12-01", {"season": 2, "number": 4}), show(4, "2026-12-
 reset("ok")
 util.cache_clear()
 check("one question: newest first; finished, specials, unknown and long ago left out", trakt.next_up() == [(4, 1, 9), (3, 2, 4)])
-check("two questions in all instead of eleven (%d)" % len(ASKED), len(ASKED) == 2)
+check("three questions in all (one: did anything change) instead of eleven (%d)" % len(ASKED), len(ASKED) == 3)
 reset("busy", "60")
 check("too busy: the same row from last time", trakt.next_up() == [(4, 1, 9), (3, 2, 4)])
 reset("broken")
@@ -147,6 +150,76 @@ check("the new address fails: the old way", len(trakt.next_up()) == 10)
 reset("ok")
 UP_NEXT.clear()
 check("the new address is empty: the old way", len(trakt.next_up()) == 10)
+
+# 9. the watched history is read again only when something changed (sync/last_activities)
+def later(seconds):
+    now = real_time()
+    for name in os.listdir(util.CACHE):
+        path = os.path.join(util.CACHE, name)
+        if os.path.getmtime(path) > 10:
+            os.utime(path, (now - seconds,) * 2)
+
+
+def asked():
+    out = [url.split("trakt.tv/")[1].split("?")[0] for url, _data in ASKED]
+    ASKED.clear()
+    return out
+
+
+def look():
+    return trakt.watched_movies(), trakt.watched_episodes()
+
+
+reset("ok")
+util.cache_clear()
+ACTIVITY.update(movies={"watched_at": "A"}, episodes={"watched_at": "B"})
+look()
+check("first time: everything read", asked() == ["sync/last_activities", "sync/watched/movies", "sync/watched/shows"])
+look()
+check("within five minutes: nothing asked", asked() == [])
+later(400)
+check("later, nothing changed: one question, same answer", list(look()[0]) == ["5"] and asked() == ["sync/last_activities"])
+look()
+check("and then five minutes nothing again", asked() == [])
+later(400)
+ACTIVITY["movies"] = {"watched_at": "A2"}
+look()
+check("a film watched: only the films are read again", asked() == ["sync/last_activities", "sync/watched/movies"])
+trakt.forget_lists()
+look()
+check("after a video, nothing new at Trakt: one question", asked() == ["sync/last_activities"])
+trakt.call("sync/history/remove", data={"movies": []})
+trakt.forget_lists()
+asked()
+look()
+check("you changed your history here: read in full", asked() == ["sync/last_activities", "sync/watched/movies", "sync/watched/shows"])
+later(400)
+trakt._history_changed()
+plain = trakt.all_pages
+
+
+def changing(path, limit=100, **more):
+    rows = plain(path, limit=limit, **more)
+    trakt._history_changed()                    # you take a film out of your history while a row is being read
+    return rows
+
+
+trakt.all_pages = changing
+look()
+trakt.all_pages = plain
+later(400)
+asked()
+look()
+check("changed while a row was read: read in full again", len(asked()) == 3)
+later(400)
+marks = util.cache_last(trakt.MARKS)
+util.cache_set(trakt.MARKS, {path: dict(row, full=real_time() - 7 * 3600) for path, row in marks.items()})
+look()
+check("after six hours: read in full, to be sure", len(asked()) == 3)
+later(400)
+ACTIVITY.clear()
+look()
+check("Trakt does not say when: read in full, as before", asked()[-2:] == ["sync/watched/movies", "sync/watched/shows"])
 
 print("\nALLES GOED" if not FAILS else "\n%d FOUT" % len(FAILS))
 raise SystemExit(1 if FAILS else 0)

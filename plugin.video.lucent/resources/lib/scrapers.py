@@ -190,8 +190,19 @@ def _outcome(selection, jobs):
     util.log("scrapers: " + ", ".join(parts))
 
 
-def search(meta, again=True):
+def search(meta):
     """Returns (ranked sources, None) or (None, 'address' or 'failed')."""
+    if meta.get("background") or meta.get("no_subcheck"):       # nobody waits for this one
+        return _search(meta)
+    import speedtest
+    speedtest.searching(True)               # the weekly speed measurement makes way for a search
+    try:
+        return _search(meta)
+    finally:
+        speedtest.searching(False)
+
+
+def _search(meta, again=True):
     import subcheck
     subtitles = subcheck.start(meta) if not meta.get("no_subcheck") else None
     if meta.get("kind") == "episode":
@@ -229,7 +240,7 @@ def search(meta, again=True):
                 # filled in, yet the search saw nothing: read too early or a hiccup; once more, then 'failed'
                 util.log("search: scrapers are filled in (%s), but said 'not set up'" % ", ".join(filled))
                 if again:
-                    return search(meta, again=False)
+                    return _search(meta, again=False)
                 return None, "failed"
         return None, "address" if unset else "failed"
     import twins

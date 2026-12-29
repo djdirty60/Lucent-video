@@ -2,6 +2,29 @@
  "_comment": "Lucent Video: what's new per update, same item format as the skin's resources/whatsnew.json ([icon, heading nl, text nl, heading en, text en]). 'v' is the add-on version, 'label' what to show.",
  "versions": [
   {
+   "v": "1.0.47",
+   "label": "1.0.47",
+   "label_en": "1.0.47",
+   "date": "2026-12-29",
+   "at": "2026-12-29T14:52:01Z",
+   "items": [
+    [
+     "settings",
+     "Niet meer wachten op de snelheidsmeting",
+     "Eén keer per week meet Lucent hoe snel je debrid-dienst en Easynews zijn, voor het teken 'mogelijk te zwaar'. Dat gebeurde tijdens het zoeken en kostte een paar seconden. Nu gebeurt het later, als er niets speelt en je niet zoekt. Na een nieuwe installatie zie je het teken daarom pas bij een latere zoekopdracht.",
+     "No more waiting for the speed measurement",
+     "Once a week Lucent measures how fast your debrid service and Easynews are, for the mark 'may be too heavy'. That happened during the search and took a few seconds. Now it happens later, when nothing plays and you are not searching. After a new installation you therefore see the mark only at a later search."
+    ],
+    [
+     "trakt",
+     "Trakt: alleen ophalen wat veranderd is",
+     "Lucent vraagt Trakt eerst of je iets nieuws hebt gekeken. Is er niets veranderd, dan wordt je kijkgeschiedenis niet opnieuw opgehaald. Dat scheelt veel vragen, vooral bij een lange geschiedenis. Haal je ergens anders iets uit je geschiedenis, dan kan het tot zes uur duren voor Lucent dat ziet.",
+     "Trakt: only fetch what changed",
+     "Lucent first asks Trakt whether you watched something new. If nothing changed, your watched history is not fetched again. That saves many requests, above all with a long history. If you remove something from your history elsewhere, it can take up to six hours before Lucent sees it."
+    ]
+   ]
+  },
+  {
    "v": "1.0.46",
    "label": "1.0.46",
    "label_en": "1.0.46",

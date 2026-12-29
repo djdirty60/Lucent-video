@@ -3,7 +3,6 @@
 import re
 import time
 import urllib.parse
-import urllib.request
 
 import mylang
 import util
@@ -358,50 +357,34 @@ def with_bitrate(sources, meta):
 
 DEBRID_SPEED = "debrid_speed.json"          # {"rate": bytes per second of one debrid download, "at": when measured}
 DEBRID_SPEED_DAYS = 7
-DEBRID_SPEED_SIZE = 64 * 1048576
 
 
 def debrid_speed(sources):
-    """1.0.36: bytes per second this box gets from your debrid service, measured once a week like Easynews: one
-    file that is ready (in your library first), one connection, the clock from the first byte, up to 64 MB or 5
-    seconds. Only debrid files that are ready are used: those cost nothing (no torrent is added, no Usenet import).
-    0 when unknown. The address is never written in the log."""
+    """1.0.36: bytes per second this box gets from your debrid service, from the last weekly measurement; 0 when there
+    is none yet. When it is time again, one file that is ready (in your library first) is written down for
+    speedtest.py, which measures later, never during the search. Only debrid files that are ready are used: those cost
+    nothing (no torrent is added, no Usenet import)."""
     saved = util.load_json(DEBRID_SPEED, {}) or {}
-    if saved.get("rate") and time.time() - saved.get("at", 0) < DEBRID_SPEED_DAYS * 86400:
-        return saved["rate"]
-    ready = [s for s in sources if s.get("kind") == "debrid" and s.get("cached") is True and s.get("url")]
-    if not ready:
-        return saved.get("rate") or 0
-    ready.sort(key=lambda s: not s.get("library"))
-    url, _, extra = ready[0]["url"].partition("|")
-    head = {"User-Agent": USER_AGENT, "Range": "bytes=0-%d" % (DEBRID_SPEED_SIZE - 1)}
-    for key, value in urllib.parse.parse_qsl(extra):
+    if not (saved.get("rate") and time.time() - saved.get("at", 0) < DEBRID_SPEED_DAYS * 86400):
+        ready = [s for s in sources if s.get("kind") == "debrid" and s.get("cached") is True and s.get("url")]
+        if ready:
+            ready.sort(key=lambda s: not s.get("library"))
+            url, _, extra = ready[0]["url"].partition("|")
+            import speedtest
+            speedtest.want("debrid", url, extra=extra)
+    return saved.get("rate") or 0
+
+
+def speed_head(row):
+    head = {"User-Agent": USER_AGENT}
+    for key, value in urllib.parse.parse_qsl(row.get("extra") or ""):
         if key.lower() != "range":
             head[key] = value
-    asked, started, got = time.time(), None, 0
-    try:
-        with urllib.request.urlopen(urllib.request.Request(url, headers=head), timeout=8) as response:
-            while True:
-                block = response.read(262144)
-                if not block:
-                    break
-                if started is None:
-                    started = time.time()
-                else:
-                    got += len(block)
-                if time.time() - started >= 5:
-                    break
-    except (OSError, ValueError) as error:
-        util.log("Debrid speed: not measured (%s)" % type(error).__name__)
-        return saved.get("rate") or 0
-    seconds = time.time() - (started or asked)
-    if got < 4 * 1048576 or seconds <= 0.2:
-        util.log("Debrid speed: too little to measure (%.1f MB)" % (got / 1048576))
-        return saved.get("rate") or 0
-    rate = got / seconds
+    return head
+
+
+def save_speed(rate, _row):
     util.save_json(DEBRID_SPEED, {"rate": rate, "at": time.time()})
-    util.log("Debrid speed: %.1f MB/s (%.1f MB in %.1f s)" % (rate / 1048576, got / 1048576, seconds))
-    return rate
 
 
 def _log_errors(raw):

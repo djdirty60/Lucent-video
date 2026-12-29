@@ -253,6 +253,14 @@ def cache_old(key):
         pass
 
 
+def cache_renew(key):
+    """The copy is still right: its time starts again."""
+    try:
+        os.utime(_cache_path(key), None)
+    except OSError:
+        pass
+
+
 def cache_last(key):
     """The last copy, however old (for when a service is too busy to answer). None when there is none."""
     return cache_get(key, float("inf"))

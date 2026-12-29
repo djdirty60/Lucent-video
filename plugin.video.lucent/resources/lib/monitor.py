@@ -733,6 +733,10 @@ def run():
                 threading.Thread(target=newseason.run, daemon=True).start()
             if seconds >= 60 and seconds % 30 == 0 and not watcher.isPlaying() and prefetch.due() and not prefetch.busy():
                 threading.Thread(target=prefetch.run, daemon=True).start()
+            if seconds >= 90 and seconds % 30 == 20 and not watcher.isPlaying():
+                import speedtest
+                if speedtest.due():                             # the weekly speed measurement, never while you wait
+                    threading.Thread(target=speedtest.run, daemon=True).start()
             if seconds >= 150 and seconds % 600 == 150 and not watcher.isPlaying() and kompas.due():
                 threading.Thread(target=kompas.run, daemon=True).start()
             if seconds >= 240 and seconds % 600 == 240 and not watcher.isPlaying():

@@ -31,7 +31,7 @@ Je mag nieuwe Lucent Video-versies publiceren zonder het te vragen, maar alleen 
    - Dit zet de versie, `<news>` (EN en nl_NL), whatsnew.json en de README-regel.
    - Elke "at" in whatsnew is de echte UTC-tijd, en een hogere versie heeft altijd een latere tijd.
 2. Draai `python3 tools/check_release.py`. Dat moet eindigen met **ALLES GOED**.
-   - Het controleert: XML, het nieuws, de whatsnew-tijden, de README, pyflakes, de zes tests in `tools/` en of er sleutels zijn toegevoegd.
+   - Het controleert: XML, het nieuws, de whatsnew-tijden, de README, pyflakes, de zeven tests in `tools/` en of er sleutels zijn toegevoegd.
 3. Draai `python3 tools/release.py build`.
 4. Commit en push: `git push https://github.com/djdirty60/Lucent-video.git main`.
 5. Draai `python3 tools/release.py verify`. Die wacht 5 minuten (CDN van raw.githubusercontent) en vergelijkt de online zip.
@@ -44,8 +44,9 @@ De hook `.claude/hooks/before_push.py` houdt een push tegen als stap 2 niet goed
 - `ranking_test.py`: de volgorde van bronnen.
 - `name_test.py`: het lezen van release-namen.
 - `aio_test.py`: AIOStreams-gegevens, met nep-antwoorden.
-- `busy_test.py`: wat Lucent doet als Trakt te druk is (HTTP 429), met nep-antwoorden.
+- `busy_test.py`: wat Lucent doet als Trakt te druk is (HTTP 429), en dat de kijkgeschiedenis alleen opnieuw gelezen wordt als er iets veranderd is, met nep-antwoorden.
 - `drop_test.py`: een serie laten vallen en terughalen (Trakt, Simkl, MDBList), met nep-antwoorden.
+- `speed_test.py`: de wekelijkse snelheidsmeting (nooit tijdens zoeken of kijken), met een klein eigen servertje.
 - `skip_test.py`: intro en aftiteling via TheIntroDB en IntroDB, met nep-antwoorden.
 - Test een rangorde altijd met een profiel dat echt sorteert (`ranking.presets()["fel"]` of `["best"]`). Het profiel "Zoals AIOStreams" laat de volgorde staan zoals hij binnenkomt.
 - Niet op zijn kastje getest? Zeg dat er altijd bij.

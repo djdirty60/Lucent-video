@@ -229,6 +229,9 @@ def call(path, data=None, method=None, auth=True, retry=True):
             if reading:
                 _set_busy(error)
         raise
+    finally:
+        if not reading and path.startswith("sync/history"):     # also when the answer got lost: Trakt may have done it
+            _history_changed()
 
 
 # Since July 2026 Trakt pages its watched lists (250 per page at most) and only gives the seasons and episodes of
@@ -240,11 +243,63 @@ PAGED = {"sync/watched/movies": 250, WATCHED_SHOWS: 100, SHOWS_ONLY: 250, "sync/
          "sync/watchlist/movies": 250, "sync/watchlist/shows": 250, "sync/collection/movies": 250, "sync/collection/shows": 250}
 
 
+# 1.0.47: your watched history is many pages (9 requests with 1700 films and 130 series). Trakt says in one request when
+# something was last watched: the same as at the last copy = the copy is still right.
+MARK_OF = {"sync/watched/movies": "movies", WATCHED_SHOWS: "episodes", SHOWS_ONLY: "episodes"}
+MARKS = "traktmarks"
+ACTIVITIES = "traktactivities"
+CHANGED = "traktchanged"        # when you last changed your history from here
+SURE_FOR = 6 * 3600             # at least this often everything is read again (something taken out of your history elsewhere)
+
+
+def _mark(path):
+    """When Trakt last saw something watched of this kind, or None. One request for all rows that load together."""
+    data = util.cache_get(ACTIVITIES, 30)
+    if data is None:
+        try:
+            data = call("sync/last_activities")[0]
+        except util.HttpError as error:
+            if error.status != 429:
+                util.log("Trakt last activities: %s" % error)
+            data = {}                           # not asked again for every row
+        util.cache_set(ACTIVITIES, data)
+    part = data.get(MARK_OF[path]) if isinstance(data, dict) else None
+    return part.get("watched_at") if isinstance(part, dict) else None
+
+
+def _marks():
+    saved = util.cache_last(MARKS)
+    return saved if isinstance(saved, dict) else {}
+
+
+def _unchanged(path, mark):
+    """The last copy when nothing was watched since, else None."""
+    row = _marks().get(path) or {}
+    if not mark or row.get("mark") != mark or not 0 <= time.time() - row.get("full", 0) < SURE_FOR:
+        return None
+    last = util.cache_last("trakt" + path)
+    if last is not None:
+        util.cache_renew("trakt" + path)
+    return last
+
+
+def _history_changed():
+    """You changed your history from here: read it again in full, whatever last_activities says."""
+    util.cache_set(CHANGED, time.time())
+    util.cache_drop(MARKS)
+    util.cache_drop(ACTIVITIES)
+
+
 def cached(path, ttl=300):
     """A Trakt answer kept for a few minutes. Watched lists and playback are read page by page: Trakt gives at
     most 100 items per request, so with only the first page most of your history was missing."""
     value = util.cache_get("trakt" + path, ttl)
     if value is None:
+        mark = _mark(path) if ttl and path in MARK_OF else None     # asked before the pages: never newer than the copy
+        changed = util.cache_last(CHANGED) if mark else None
+        value = _unchanged(path, mark)
+        if value is not None:
+            return value
         try:
             value = all_pages(path, limit=PAGED[path]) if path in PAGED else call(path)[0]
         except util.HttpError as error:
@@ -253,6 +308,8 @@ def cached(path, ttl=300):
                 raise
             return last                          # Trakt is too busy: what it said last time, so nothing disappears
         util.cache_set("trakt" + path, value)
+        if mark and util.cache_last(CHANGED) == changed:        # changed while reading: this copy may miss it
+            util.cache_set(MARKS, dict(_marks(), **{path: {"mark": mark, "full": time.time()}}))
     return value
 
 
@@ -669,6 +726,7 @@ def forget_lists():
     for path in ("sync/watched/movies", WATCHED_SHOWS, SHOWS_ONLY, "sync/playback", "sync/watchlist/movies",
                  "sync/watchlist/shows", "sync/collection/movies", "sync/collection/shows"):
         util.cache_old("trakt" + path)          # asked again; the last copy stays for when Trakt is too busy
+    util.cache_drop(ACTIVITIES)
     util.cache_drop("nextup")
 
 
