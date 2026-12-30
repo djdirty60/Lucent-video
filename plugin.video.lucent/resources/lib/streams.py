@@ -31,12 +31,22 @@ def base_url(address):
     return url.rstrip("/")
 
 
+NAMED_RES = re.compile(r"(?<!\d)(4320|2160|1440|1080|720)(?:p|i(?![a-z]))")
+UHD_RE = re.compile(r"(?<![a-z0-9])(?:uhd|8k|(?:3840|4096)x\d{3,4})(?![a-z0-9])")      # 'UHD.BluRay' without 2160p in the name
+
+
 def resolution(parsed, name):
     value = parsed.get("resolution") or ""
     if value:
-        return "4K" if value == "2160p" else value
+        return "4K" if value in ("2160p", "4320p") else value
     lower = name.lower()
-    for mark, label in (("2160", "4K"), ("4k", "4K"), ("1080", "1080p"), ("720", "720p")):
+    # what the name says with a p goes first: 'Film.4K.Remastered.1080p' is 1080p, made from a 4K scan
+    named = [int(number) for number in NAMED_RES.findall(lower)]
+    if named:
+        return "4K" if max(named) >= 2160 else "%dp" % max(named)
+    if UHD_RE.search(lower):
+        return "4K"
+    for mark, label in (("2160", "4K"), ("4k", "4K"), ("x1440", "1440p"), ("1080", "1080p"), ("720", "720p")):
         if mark in lower:
             return label
     return "SD"

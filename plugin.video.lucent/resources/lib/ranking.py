@@ -204,7 +204,7 @@ STATE_NAMES = {"pref": T("Voorkeur", "Preferred"), "need": T("Verplicht", "Requi
 
 
 def _preset(name, about, rules, hide=None, tags=None, first=None, lead=None, **limits):
-    filters = {"hide": hide or [], "size_movie": [0, 0], "size_episode": [0, 0], "min_res": "", "max_per_res": 0, "prefer_groups": [], "hide_groups": [],
+    filters = {"hide": hide or [], "size_movie": [0, 0], "size_episode": [0, 0], "min_res": "", "max_res": "", "max_per_res": 0, "prefer_groups": [], "hide_groups": [],
                "trash_groups": True, "per_res_src": 0, "lower_if_needed": 0, "keep_lang": 0}
     filters.update(limits)
     groups = default_groups(rules)
@@ -370,6 +370,34 @@ def _match(rule_id, tags):
     return bool(set(RULES[rule_id][1]) & tags)
 
 
+LADDER = ["4k", "1440p", "1080p", "720p", "sd"]
+
+
+def _step(tags):
+    """Where a source stands on the ladder of qualities (0 = 4K); every source has one of them, 'sd' when unknown."""
+    return LADDER.index(next(t for t in LADDER if t in tags))
+
+
+def _above_max(tags, filters):
+    """'Maximum quality' (1.0.48, GitHub #16): better than you want to see."""
+    top = filters.get("max_res")
+    return top in LADDER and _step(tags) < LADDER.index(top)
+
+
+def within_max(sources):
+    """Sources that were kept earlier, without the ones above the maximum quality of the profile in use now."""
+    filters = active()["filters"]
+    return [s for s in sources if not _above_max(tags_of(s), filters)]
+
+
+def only_above_max(sources, profile, kind):
+    """True when nothing is left because of the maximum quality: without it there would be sources."""
+    if profile["filters"].get("max_res") not in LADDER:
+        return False
+    free = dict(profile, filters=dict(profile["filters"], max_res=""))
+    return any(_passes(s, tags_of(s), free, kind) for s in sources)
+
+
 def _passes(source, tags, profile, kind):
     filters = profile["filters"]
     if set(filters.get("hide") or []) & tags:
@@ -384,12 +412,9 @@ def _passes(source, tags, profile, kind):
     gigabytes = (source.get("size") or 0) / 1073741824.0
     if gigabytes and ((low and gigabytes < low) or (high and gigabytes > high)):
         return False
-    ladder = ["4k", "1440p", "1080p", "720p", "sd"]
-    if filters.get("min_res"):
-        floor = ladder.index(filters["min_res"])
-        if ladder.index(next(t for t in ladder if t in tags)) > floor:
-            return False
-    return True
+    if filters.get("min_res") and _step(tags) > LADDER.index(filters["min_res"]):
+        return False
+    return not _above_max(tags, filters)
 
 
 def _size_key(rule_id, source):

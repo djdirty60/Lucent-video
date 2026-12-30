@@ -497,6 +497,11 @@ def find(meta_out, params):
         meta_out["error"] = util.T("In je profiel '%s' staan al je scrapers uit. Zet er een aan of kies een ander profiel.",
                                    "All your scrapers are switched off in your profile '%s'. Switch one on or pick another profile.") % (
                                        __import__("ranking").active().get("name") or "")
+    elif problem == "above":
+        import ranking
+        top = ranking.rule_label(ranking.active()["filters"]["max_res"])
+        meta_out["error"] = util.T("Alleen bronnen boven je maximale kwaliteit (%s). Aan te passen bij Filters.",
+                                   "Only sources above your maximum quality (%s). You can change it in Filters.") % top
     else:
         meta_out["sources"] = sources
 

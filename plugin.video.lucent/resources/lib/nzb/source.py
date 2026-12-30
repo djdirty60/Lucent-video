@@ -578,6 +578,8 @@ def _real_resolution(found):
         return ""
     if width >= 3200 or height >= 1700:
         return "4K"
+    if 2500 <= width <= 2600 or height >= 1400:
+        return "1440p"
     if width >= 1700 or height >= 950:
         return "1080p"
     if width >= 1100 or height >= 650:

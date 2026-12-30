@@ -162,6 +162,64 @@ heavy = dict(remux_nosub, heavy=True)
 expect("Te zwaar zakt naar het eind van zijn resolutie (bewuste uitzondering)",
        [heavy, web_sub], profile("fel", FEL, FEL_ORDERS), ["WEBS", "RMX"])
 
+print("7. Maximale kwaliteit (GitHub #16)")
+import streams
+import usenet
+
+
+def named(name, **extra):
+    return src(name, 6, res=streams.resolution({}, name), flags=["WEB"], **extra)
+
+
+def exact(title, sources, prof, wanted):
+    got = sorted(s["name"].split("-")[-1] for s in chain(sources, prof))
+    print("%s  %s" % ("ok  " if got == sorted(wanted) else "FOUT", title))
+    if got != sorted(wanted):
+        print("        verwacht: %s\n        kreeg:    %s" % (wanted, got))
+        FAILED.append(title)
+
+
+ALL = [named("Film.2026.2160p.WEB-DL.x265-UHD"), named("Film.2026.1440p.WEB-DL.x265-QHD"), named("Film.2026.1080p.WEB-DL.x264-FHD"),
+       named("Film.1990.4K.Remastered.1080p.BluRay.x264-REMA"), named("Film.2026.720p.WEB-DL.x264-HD"), named("Film.2026.WEB-DL.x264-SD")]
+for base in ("fel", "best"):
+    exact("%s, geen maximum: alles blijft" % base, ALL, profile(base, lower_if_needed=0, per_res_src=0), ["UHD", "QHD", "FHD", "REMA", "HD", "SD"])
+    exact("%s, maximum 1080p: 4K en 1440p weg" % base, ALL, profile(base, lower_if_needed=0, per_res_src=0, max_res="1080p"), ["FHD", "REMA", "HD", "SD"])
+    exact("%s, maximum 1440p: alleen 4K weg" % base, ALL, profile(base, lower_if_needed=0, per_res_src=0, max_res="1440p"), ["QHD", "FHD", "REMA", "HD", "SD"])
+    exact("%s, minimum en maximum 1080p: alleen 1080p" % base, ALL, profile(base, min_res="1080p", max_res="1080p"), ["FHD", "REMA"])
+exact("Ook bij 'Zoals AIOStreams'", ALL, profile("aio", max_res="1080p"), ["FHD", "REMA", "HD", "SD"])
+nl4k = named("Film.2026.2160p.DUTCH.WEB-DL.x265-NL4K")
+exact("'Altijd in jouw taal' haalt geen 4K terug", [nl4k] + ALL, profile("fel", max_res="1080p", keep_lang=3, lower_if_needed=0), ["FHD", "REMA", "HD", "SD"])
+old = profile("fel", lower_if_needed=0, per_res_src=0)
+old["filters"].pop("max_res")
+exact("Een profiel van voor deze versie: niets verborgen", ALL, old, ["UHD", "QHD", "FHD", "REMA", "HD", "SD"])
+
+
+def yes(title, ok):
+    print("%s  %s" % ("ok  " if ok else "FOUT", title))
+    if not ok:
+        FAILED.append(title)
+
+
+top = profile("fel", max_res="1080p")
+yes("Alleen 4K gevonden: dat komt door het maximum", ranking.only_above_max(ALL[:2], top, "movie"))
+yes("Alleen een CAM in 4K: dat komt niet door het maximum", not ranking.only_above_max([src("Film.2160p.HDCAM-C", 3, flags=["CAM"])], top, "movie"))
+yes("Niets gevonden: geen melding over het maximum", not ranking.only_above_max([], top, "movie"))
+for text, want in (("Film.2160p.x265", "4K"), ("Film.4K.HDR", "4K"), ("Film.1440p", "1440p"), ("Film 2560x1440", "1440p"), ("Film.4K.Remastered.1080p", "1080p"),
+                   ("Film.4k.restoration.720p", "720p"), ("Film.1080i.HDTV", "1080p"), ("Film.1920x1080", "1080p"), ("Film.DVDRip", "SD"), ("Film.2160p.from.1080p", "4K"),
+                   ("Film.UHD.BluRay.REMUX", "4K"), ("Film.UHD.BluRay.1080p", "1080p"), ("COMPLETE.UHD.BLURAY-X", "4K"), ("Film.3840x1600", "4K"),
+                   ("Film.4320p", "4K"), ("Film.8K", "4K"), ("Film.4K.1080pWEB", "1080p"), ("Film.UHDTV.x264", "SD")):
+    yes("%s = %s" % (text, want), streams.resolution({}, text) == want)
+for wide, high, name, want in ((3840, 1600, "Film.2160p", "4K"), (2560, 1440, "Film.x264", "1440p"), (2560, 1440, "Film.2160p", "1440p"), (1920, 800, "Film.2160p", "1080p"),
+                               (1920, 1080, "Film.1440p", "1080p"), (1280, 720, "Film", "720p"), (3840, 2160, "Film.1080p", "4K"),
+                               (2880, 2160, "Film.2160p", "4K"), (1920, 1440, "Film", "1440p")):
+    item = {"name": name, "resolution": streams.resolution({}, name), "flags": [], "meta": ""}
+    usenet._en_tech({"xres": wide, "yres": high}, item)
+    yes("Easynews %s met beeld %dx%d = %s" % (name, wide, high, want), item["resolution"] == want)
+
+from nzb import source as nzb_source
+for wide, high, want in ((3840, 1600, "4K"), (2560, 1440, "1440p"), (2560, 1072, "1440p"), (1920, 1080, "1080p"), (1920, 800, "1080p"), (1440, 1080, "1080p"), (1280, 720, "720p"), (720, 576, "SD")):
+    yes("Usenet-bestand %dx%d = %s" % (wide, high, want), nzb_source._real_resolution({"width": wide, "height": high}) == want)
+
 print()
 print("ALLES GOED" if not FAILED else "%d FOUT: %s" % (len(FAILED), "; ".join(FAILED)))
 sys.exit(1 if FAILED else 0)

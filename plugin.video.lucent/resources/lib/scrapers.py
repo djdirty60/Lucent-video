@@ -191,7 +191,7 @@ def _outcome(selection, jobs):
 
 
 def search(meta):
-    """Returns (ranked sources, None) or (None, 'address' or 'failed')."""
+    """Returns (ranked sources, None) or (None, 'address', 'failed', 'off' or 'above')."""
     if meta.get("background") or meta.get("no_subcheck"):       # nobody waits for this one
         return _search(meta)
     import speedtest
@@ -248,6 +248,9 @@ def _search(meta, again=True):
     import learn
     fitting = subcheck.mark(subtitles, found)          # before ranking, so the order of sources can use NL-SUBS
     ranked = ranking.heavy_last(learn.adjust(ranking.apply(found, profile, meta["kind"], order, meta.get("lang") or "")))
+    if not ranked and ranking.only_above_max(found, profile, meta["kind"]):
+        util.log("search: %d sources, all above the maximum quality or hidden by the filters" % len(found))
+        return None, "above"
     # ranking.apply hands back copies: the sources that fit a subtitle are known by their mark, not by the old objects
     return subcheck.first(ranked, {id(s) for s in ranked if s.get("subs_online")} if fitting else set()), None
 

@@ -2,6 +2,29 @@
  "_comment": "Lucent Video: what's new per update, same item format as the skin's resources/whatsnew.json ([icon, heading nl, text nl, heading en, text en]). 'v' is the add-on version, 'label' what to show.",
  "versions": [
   {
+   "v": "1.0.48",
+   "label": "1.0.48",
+   "label_en": "1.0.48",
+   "date": "2026-12-30",
+   "at": "2026-12-30T11:42:43Z",
+   "items": [
+    [
+     "settings",
+     "Maximale kwaliteit",
+     "Nieuwe regel in het scherm Filters, onder Minimale kwaliteit. Kies je 1080p, dan verdwijnen 4K en 1440p uit de lijst, bij al je scrapers. Zijn er alleen bronnen boven je maximum, dan zegt Lucent dat. Bestaande profielen staan op Geen: daar verandert niets.",
+     "Maximum quality",
+     "A new line in the Filters screen, below Minimum quality. Choose 1080p and 4K and 1440p disappear from the list, for all your scrapers. If there are only sources above your maximum, Lucent tells you so. Existing profiles are set to None: nothing changes there."
+    ],
+    [
+     "list",
+     "Kwaliteit beter herkend",
+     "Staat er 1440p in de naam van een bron, dan heet die niet meer SD. En '4K Remastered 1080p' telt nu als 1080p, niet als 4K. Dit speelde vooral bij Usenet en Easynews.",
+     "Quality recognised better",
+     "A source with 1440p in its name is no longer called SD. And '4K Remastered 1080p' now counts as 1080p, not as 4K. This mattered most for Usenet and Easynews."
+    ]
+   ]
+  },
+  {
    "v": "1.0.47",
    "label": "1.0.47",
    "label_en": "1.0.47",

@@ -362,6 +362,7 @@ class Filters(Options):
         none = T("Geen", "None")
         limits = [self.row(T("Grootte film", "Movie size"), range_text(f["size_movie"])), self.row(T("Grootte aflevering", "Episode size"), range_text(f["size_episode"])),
                   self.row(T("Minimale kwaliteit", "Minimum quality"), rule_label(f["min_res"]) if f["min_res"] else none),
+                  self.row(T("Maximale kwaliteit", "Maximum quality"), rule_label(f["max_res"]) if f.get("max_res") else none),
                   self.row(T("Maximaal per kwaliteit", "Maximum per quality"), T("%d bronnen", "%d sources") % f["max_per_res"] if f["max_per_res"] else none),
                   self.row(T("Per kwaliteit en bron", "Per quality and source"),
                            T("%d bronnen", "%d sources") % f.get("per_res_src", 0) if f.get("per_res_src") else none),
@@ -372,6 +373,13 @@ class Filters(Options):
                   self.row(T("Altijd in jouw taal (%s)" % mylang.short(), "Always in your language (%s)" % mylang.short()),
                            T("%d bronnen", "%d sources") % f.get("keep_lang", 0) if f.get("keep_lang") else none)]
         return left, limits, groups
+
+    def pick_quality(self, title, key, choices, fits):
+        """Only what fits the other limit: a maximum below the minimum would hide everything."""
+        choices = [""] + [c for c in choices if fits(ranking.LADDER.index(c))]
+        choice = xbmcgui.Dialog().select(title, [rule_label(c) if c else T("Geen", "None") for c in choices])
+        if choice >= 0:
+            self.profile["filters"][key] = choices[choice]
 
     def onClick(self, control):
         f = self.profile["filters"]
@@ -384,13 +392,14 @@ class Filters(Options):
                 key = "size_movie" if at == 0 else "size_episode"
                 f[key] = [self.number(T("Minimaal (GB), 0 = geen", "Minimum (GB), 0 = none"), f[key][0]), self.number(T("Maximaal (GB), 0 = geen", "Maximum (GB), 0 = none"), f[key][1])]
             elif at == 2:
-                ladder = ["", "720p", "1080p", "4k"]
-                choice = xbmcgui.Dialog().select(T("Minimale kwaliteit", "Minimum quality"), [T("Geen", "None"), "720p", "1080p", "4K"])
-                if choice >= 0:
-                    f["min_res"] = ladder[choice]
+                self.pick_quality(T("Minimale kwaliteit", "Minimum quality"), "min_res", ["720p", "1080p", "4k"],
+                                  lambda step: not f.get("max_res") or step >= ranking.LADDER.index(f["max_res"]))
             elif at == 3:
-                f["max_per_res"] = self.number(T("Maximaal aantal per kwaliteit, 0 = geen", "Maximum per quality, 0 = none"), f["max_per_res"])
+                self.pick_quality(T("Maximale kwaliteit", "Maximum quality"), "max_res", ["720p", "1080p", "1440p"],
+                                  lambda step: not f["min_res"] or step <= ranking.LADDER.index(f["min_res"]))
             elif at == 4:
+                f["max_per_res"] = self.number(T("Maximaal aantal per kwaliteit, 0 = geen", "Maximum per quality, 0 = none"), f["max_per_res"])
+            elif at == 5:
                 f["per_res_src"] = self.number(T("Maximaal per kwaliteit en bron (bijv. 3 x 4K Remux), 0 = geen",
                                                  "Maximum per quality and source (e.g. 3 x 4K Remux), 0 = none"), f.get("per_res_src", 0))
             else:

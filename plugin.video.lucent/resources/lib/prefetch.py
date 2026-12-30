@@ -170,8 +170,12 @@ def take(params):
     entry = util.load_json(FILE, {}).get(key)
     if not entry or not _fresh(entry):
         return None, None
+    import ranking
+    sources = ranking.within_max(entry["sources"])      # you may have set a maximum quality since
+    if not sources:
+        return None, None
     util.log("starting at once: sources were found beforehand")
-    return entry["meta"], entry["sources"]
+    return entry["meta"], sources
 
 
 # ------------------------------------------------------------------ ready for tonight

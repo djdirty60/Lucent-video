@@ -519,14 +519,14 @@ def _en_tech(raw, source):
         width, height = (_en_number(part) for part in str(raw["fullres"]).split("x", 1))
     if not width:
         return
-    real = "4K" if width >= 3200 else "1080p" if width >= 1800 else "720p" if width >= 1200 else "SD"
-    order = ["4K", "1080p", "720p", "SD"]
+    real = "4K" if width >= 3200 or height >= 2000 else "1440p" if 2500 <= width <= 2600 or height >= 1400 else "1080p" if width >= 1800 else "720p" if width >= 1200 else "SD"
+    order = ["4K", "1440p", "1080p", "720p", "SD"]
     named = source.get("resolution") or "SD"
     if named in order and order.index(real) > order.index(named):
         source["resolution"] = real             # the name promises more than the picture has
         source["meta"] += " · " + T("geen echte %s (%d×%d)", "not real %s (%d×%d)") % (named, width, height)
-    elif named == "SD" and real != "SD":
-        source["resolution"] = real             # the name says nothing: the picture tells
+    elif named in order and order.index(real) < order.index(named):
+        source["resolution"] = real             # the name says nothing, or less than the picture has: the picture tells
 
 
 def _version(stem, minutes, runtime):
